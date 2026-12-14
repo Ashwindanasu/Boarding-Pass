@@ -14,6 +14,11 @@ AddType application/javascript .js
 # "/login" -> "/login.html" (same as Cloudflare Pages)
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # http:// -> https:// (app install aaga https venum; "Not secure" varaadhu)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}.html -f

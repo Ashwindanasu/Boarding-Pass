@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}History - WhatsApp Sender{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>History</h1>
+  </div>
+  <input type="search" id="history-search" class="page-search" placeholder="Search by name / phone / PNR / product..." style="max-width:280px;">
+</div>
+
+<style>
+  .history-table th { font-size: 11.5px; }
+  .history-table td { font-size: 12.5px; }
+  .hf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .hf-bar .quick { display: inline-flex; gap: 3px; padding: 4px; border-radius: 13px; background: var(--bg-hover); border: 1px solid var(--border); }
+  .hf-bar .quick .btn { margin: 0; border: 0; background: transparent; color: var(--text-muted); box-shadow: none; padding: 7px 14px;
+                        border-radius: 10px; font-weight: 700; font-size: 12.5px; }
+  .hf-bar .quick .btn:hover { color: var(--primary); background: transparent; transform: none; }
+  .hf-bar .quick .btn.active { background: var(--grad); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, .28); }
+  .hf-range { display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 13px;
+              background: var(--card, #fff); border: 1px solid var(--border-strong); }
+  .hf-range > svg { width: 16px; height: 16px; color: var(--primary); flex: none; }
+  .hf-range label { display: flex; flex-direction: column; gap: 0; margin: 0; font-size: 9.5px; font-weight: 800; letter-spacing: .07em;
+                    text-transform: uppercase; color: var(--text-muted); }
+  .hf-range input[type="datetime-local"] { width: auto; border: 0; background: transparent; padding: 1px 0; font: 600 12.5px var(--font);
+                                          color: var(--text-dark); box-shadow: none; outline: none; }
+  .hf-range .to { color: var(--text-muted); font-weight: 800; }
+  .hf-range #btn-range-filter { margin: 0; padding: 8px 16px; border-radius: 10px; }
+  .dtp-btn { display: block; border: 0; background: none; padding: 2px 0; cursor: pointer; font: 700 13px var(--font); color: var(--text-dark);
+             text-align: left; white-space: nowrap; border-radius: 6px; }
+  .dtp-btn:hover, .dtp-btn.on { color: var(--primary); }
+  .dtp-btn.empty { color: var(--text-muted); font-weight: 600; }
+  .hf-range label { position: relative; text-transform: uppercase; }
+  .dtp-pop { position: absolute; top: calc(100% + 10px); left: -12px; z-index: 40; width: 300px; padding: 14px; border-radius: 16px;
+             background: var(--card, #fff); border: 1px solid var(--border); box-shadow: 0 18px 44px rgba(15, 23, 42, .18);
+             text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-dark); animation: dtp-in .14s ease-out; }
+  @keyframes dtp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .dtp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .dtp-head b { font-size: 14.5px; font-weight: 800; }
+  .dtp-nav { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--card, #fff); color: var(--text-2);
+             font-size: 18px; line-height: 1; cursor: pointer; }
+  .dtp-nav:hover { border-color: var(--primary); color: var(--primary); }
+  .dtp-week, .dtp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .dtp-week span { text-align: center; font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; padding: 4px 0 6px; }
+  .dtp-days { row-gap: 3px; }
+  .dtp-d { height: 34px; border: 0; background: none; border-radius: 10px; cursor: pointer; font: 700 12.5px var(--font); color: var(--text-dark); }
+  .dtp-d:hover { background: var(--bg-hover); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .dtp-d.today { box-shadow: inset 0 0 0 1.5px var(--primary); color: var(--primary); }
+  .dtp-d.sel { background: var(--grad); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, .3); }
+  .dtp-time { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .dtp-tl { font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-right: auto; }
+  .dtp-time select { width: auto; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card, #fff);
+                     font: 700 13px var(--font); color: var(--text-dark); cursor: pointer; }
+  .dtp-ap { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--bg-hover); border: 1px solid var(--border); margin-left: 4px; }
+  .dtp-ap button { border: 0; background: none; padding: 5px 9px; border-radius: 8px; font: 800 11.5px var(--font); color: var(--text-muted); cursor: pointer; }
+  .dtp-ap button.on { background: var(--grad); color: #fff; }
+  .dtp-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .dtp-link { border: 0; background: none; color: var(--primary); font: 700 12.5px var(--font); cursor: pointer; padding: 6px 4px; }
+  .dtp-done { border: 0; background: var(--grad); color: #fff; font: 700 12.5px var(--font); padding: 8px 18px; border-radius: 10px; cursor: pointer;
+              box-shadow: 0 4px 12px rgba(79, 70, 229, .28); }
+  @media (max-width: 760px) {
+    .dtp-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; }
+    .dtp-btn { font-size: 15px; padding: 6px 0; }
+  }
+  .hf-bar .spacer { flex: 1; }
+  .hf-bar #btn-export { margin: 0; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 11px; }
+  .hf-bar #btn-export svg { width: 15px; height: 15px; }
+  .hf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .hf-stat { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg-hover);
+             border: 1px solid var(--border); min-width: 0; }
+  .hf-stat .si { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+  .hf-stat .si svg { width: 20px; height: 20px; }
+  .hf-stat .value { font-size: 1.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-dark); }
+  .hf-stat .label { font-size: .7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
+  .hf-stat.t .si { background: var(--primary-light); color: var(--primary); }
+  .hf-stat.ok .si { background: var(--c-ecfdf5, #ecfdf5); color: var(--c-059669, #059669); } .hf-stat.ok .value { color: var(--c-059669, #059669); }
+  .hf-stat.err .si { background: var(--c-fff1f3, #fff1f3); color: var(--danger); } .hf-stat.err .value { color: var(--danger); }
+  .showing-text { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 11px; border-radius: 999px;
+                  font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--bg-hover); border: 1px solid var(--border); }
+  .showing-text:empty { display: none; }
+  .showing-text::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+  @media (max-width: 760px) {
+    .hf-bar { gap: 10px; }
+    .hf-bar .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+    .hf-bar .quick .btn { padding: 9px 4px; }
+    .hf-range { width: 100%; flex-wrap: wrap; padding: 10px 12px; }
+    .hf-range > svg, .hf-range .to { display: none; }
+    .hf-range label { flex: 1 1 140px; }
+    .hf-range input[type="datetime-local"] { width: 100%; font-size: 16px; }
+    .hf-range #btn-range-filter { flex: 1 1 100%; min-height: 42px; }
+    .hf-bar .spacer { display: none; }
+    .hf-bar #btn-export { width: 100%; justify-content: center; min-height: 42px; }
+    .hf-stats { gap: 8px; }
+    .hf-stat { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+    .hf-stat .si { width: 34px; height: 34px; }
+  }
+  /* ===== Stylish date-time filter: From / To cards + arrow circle + gradient Apply ===== */
+  .hf-bar .quick { height: 50px; align-items: center; box-sizing: border-box; }
+  .hf-bar .quick .btn { height: 40px; }
+  .hf-range { gap: 6px; padding: 5px; border-radius: 15px; background: var(--bg-hover); border: 1px solid var(--border); }
+  .hf-range .hf-seg { display: flex; flex-direction: row; align-items: center; gap: 10px; height: 40px; padding: 0 14px 0 6px; border-radius: 11px;
+                      background: var(--card, #fff); border: 1px solid var(--border); cursor: pointer; transition: .15s ease;
+                      box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .hf-range .hf-seg:hover, .hf-range .hf-seg:has(.dtp-btn.on) { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .hf-range .hf-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none;
+                     background: var(--primary-light); color: var(--primary); }
+  .hf-range .hf-ic.to-ic { background: var(--c-ecfdf5, #ecfdf5); color: var(--c-059669, #059669); }
+  .hf-range .hf-ic svg { width: 16px; height: 16px; }
+  .hf-range .hf-lv { display: flex; flex-direction: column; gap: 1px; position: relative; font-size: 9.5px; font-weight: 800;
+                     letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); line-height: 1.1; }
+  .hf-range .dtp-btn { font-size: 12.5px; padding: 0; letter-spacing: 0; text-transform: none; }
+  .hf-range .to { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                  background: var(--card, #fff); border: 1px solid var(--border); color: var(--primary); }
+  .hf-range .to svg { width: 13px; height: 13px; }
+  .hf-range #btn-range-filter { height: 40px; padding: 0 20px; border-radius: 11px; border: 0; background: var(--grad); color: #fff;
+                                font-weight: 800; box-shadow: 0 4px 12px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  .hf-range #btn-range-filter:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(var(--b1rgb, 59, 111, 182), .35); }
+  .hf-range .dtp-pop { left: -44px; }
+  @media (max-width: 760px) {
+    .hf-bar .quick { height: auto; }
+    .hf-range .to { display: none; }
+    .hf-range .hf-seg { flex: 1 1 140px; }
+    .hf-range .dtp-pop { left: 12px; }
+  }
+</style>
+
+<div class="card">
+  <div class="hf-bar time-filter">
+    <div class="quick" role="tablist">
+      <button type="button" class="btn" data-range="today">Today</button>
+      <button type="button" class="btn" data-range="yesterday">Yesterday</button>
+      <button type="button" class="btn" data-range="hour">Last 1 Hour</button>
+      <button type="button" class="btn" data-range="all">All</button>
+    </div>
+    <div class="hf-range">
+      <div class="hf-seg"><i class="hf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i><span class="hf-lv">From<input type="datetime-local" id="range-from" step="60" data-dtp></span></div>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-range-filter">Apply</button>
+    </div>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-accent btn-sm" id="btn-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Excel</button>
+  </div>
+
+  <div class="hf-stats">
+    <div class="hf-stat t"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg></div>
+      <div><div class="value" id="hist-total">—</div><div class="label">Total</div></div></div>
+    <div class="hf-stat ok"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div><div class="value" id="hist-success">—</div><div class="label">Success</div></div></div>
+    <div class="hf-stat err"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+      <div><div class="value" id="hist-failed">—</div><div class="label">Failed</div></div></div>
+  </div>
+  <div class="showing-text" id="showing-text"></div>
+</div>
+
+<div class="card">
+  <p class="scroll-hint">Swipe sideways to see all columns &rarr;</p>
+  <div class="history-table-wrap">
+    <table class="data-table history-table">
+      <thead>
+        <tr>
+          <th>First Name</th><th>Last Name</th><th>Phone Number</th><th>PNR</th>
+          <th>Content</th><th>PDF File</th><th>Product</th><th>Status</th><th>Sent Date</th>
+        </tr>
+      </thead>
+      <tbody id="history-body">
+        <tr class="empty-row"><td colspan="9">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/history.js"></script>
+<script src="/static/js/dtpicker.js?v=1"></script>
+<script>
+  // From / To card-la enga click pannaalum picker open (popup ullae click panna onnum illa)
+  document.querySelectorAll(".hf-seg").forEach((seg) => seg.addEventListener("click", (e) => {
+    if (e.target.closest(".dtp-pop, .dtp-btn")) return;
+    const b = seg.querySelector(".dtp-btn");
+    if (b) b.click();
+  }));
+</script>
+{% endblock %}

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="/config.js"></script>
+<script src="/assets/js/ash.js?v=8" data-svc="wa"></script>
+<link rel="stylesheet" href="/assets/css/theme.css?v=6">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>TeSePr</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png?v=8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/whatsapp/static/css/style.css?v=21">
+  
+<style>
+  /* Refresh Folder: soft pill + icon circle; scan aagumbodhu icon suthum */
+  #btn-sync-bp.rf-btn { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 5px; margin: 0;
+                        border-radius: 999px; border: 1px solid var(--border-strong); background: var(--white); color: var(--primary);
+                        font: 800 .84rem var(--font); cursor: pointer; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); transition: .18s ease; }
+  #btn-sync-bp .rf-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                        background: var(--grad); color: #fff; box-shadow: 0 3px 10px rgba(var(--b1rgb, 59, 111, 182), .35); }
+  #btn-sync-bp .rf-ic svg { width: 15px; height: 15px; transition: transform .45s ease; }
+  #btn-sync-bp:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); transform: translateY(-1px);
+                                      box-shadow: 0 8px 18px rgba(var(--b1rgb, 59, 111, 182), .18); }
+  #btn-sync-bp:hover:not(:disabled) .rf-ic svg { transform: rotate(180deg); }
+  #btn-sync-bp:disabled { opacity: 1; cursor: progress; color: var(--text-muted); }
+  #btn-sync-bp.spin .rf-ic svg { animation: rf-spin .8s linear infinite; }
+  @keyframes rf-spin { to { transform: rotate(360deg); } }
+
+  /* Boarding Pass files: Records page maadhiri tiles + "Any status" dropdown */
+  .bp-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .bp-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--card, #fff); border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(15, 23, 42, .04); min-width: 0; }
+  .bp-tile .bi { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .bp-tile .bi svg { width: 20px; height: 20px; }
+  .bp-tile b { display: block; font-size: 1.55rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--text-dark, #0f172a); }
+  .bp-tile small { display: block; margin-top: 3px; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+  .bp-tile { cursor: pointer; user-select: none; transition: .15s ease; }
+  .bp-tile:hover { border-color: var(--border-strong, #cbd5e1); }
+  .bp-tile.on { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .14); }
+  .bp-sdd[hidden] { display: none; }
+  .bp-tile.t .bi { background: var(--primary-light); color: var(--primary); }
+  .bp-tile.w .bi { background: #fffbeb; color: #d97706; } .bp-tile.w b { color: #d97706; }
+  .bp-tile.ok .bi { background: #ecfdf5; color: #059669; } .bp-tile.ok b { color: #059669; }
+  .bp-tile.bad .bi { background: #fff1f3; color: #e11d48; } .bp-tile.bad b { color: #e11d48; }
+  .bp-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .bp-bar h3 { margin: 0 6px 0 0; font-size: 1.02rem; font-weight: 800; color: var(--text-dark, #0f172a); }
+  .bp-bar #bp-search { width: 220px; max-width: 100%; height: 38px; margin: 0; padding: 0 12px; border-radius: 12px; }
+  .bp-bar .bp-sp { flex: 1; }
+  .topnav { grid-template-columns: minmax(0, 1fr) auto; }   /* tabs illa: title left, search right (Web Checkin maadhiri) */
+  .bp-bar #btn-sync-bp.rf-btn { width: 40px; padding: 0; justify-content: center; }
+  .bp-bar #btn-sync-bp.rf-btn .rf-t { display: none; }
+  .bp-bar .bp-live { font-size: .76rem; color: var(--text-muted); white-space: nowrap; }
+  .bp-sdd { position: relative; flex: none; }
+  .bp-sdd-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; margin: 0; padding: 0 11px 0 13px; border-radius: 12px; border: 1px solid var(--border-strong, #cbd5e1);
+                background: var(--card, #fff); font: 700 .8rem var(--font, inherit); color: var(--text-2, #334155); cursor: pointer; white-space: nowrap; box-shadow: none; }
+  .bp-sdd-btn:hover, .bp-sdd-btn[aria-expanded="true"] { border-color: var(--primary); background: var(--card, #fff); color: var(--text-2, #334155); transform: none; box-shadow: none; }
+  .bp-sdd-btn.on, .bp-sdd-btn.on:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .bp-sdd i, .bp-sdd .n { font-style: normal; min-width: 22px; padding: 1px 6px; border-radius: 99px; background: var(--bg-hover); border: 1px solid var(--border); color: var(--text-muted); font-size: .7rem; font-weight: 800; text-align: center; }
+  .bp-sdd-btn .chev { width: 14px; height: 14px; transition: transform .15s ease; }
+  .bp-sdd-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .bp-sdd .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, #94a3b8); flex: none; }
+  .bp-sdd-btn .dot { display: none; } .bp-sdd-btn.on .dot { display: inline-block; }
+  .bp-sdd-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; display: flex; flex-direction: column; gap: 2px; min-width: 210px; padding: 6px;
+                 background: var(--card, #fff); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 40px rgba(15, 23, 42, .16); }
+  .bp-sdd-menu[hidden] { display: none; }
+  .bp-sdd-menu .bp-filter { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 8px 8px 8px 12px; border: 0; border-radius: 10px; background: none;
+                            font: 700 .8rem var(--font, inherit); color: var(--text-2, #334155); cursor: pointer; text-align: left; box-shadow: none; transform: none; }
+  .bp-sdd-menu .bp-filter .n { margin-left: auto; }
+  .bp-sdd-menu .bp-filter:hover { background: var(--bg-hover); }
+  .bp-sdd-menu .bp-filter.active { background: var(--primary-light); color: var(--primary); }
+  @media (max-width: 900px) { .bp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bp-bar .bp-sp { display: none; } }
+</style>
+<link rel="stylesheet" href="/assets/css/polish.css?v=5">
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Header: Boarding Pass app maadhiriye (logo | tabs | status) -->
+    <header class="topnav">
+      <div class="brand">
+        <h1>WhatsApp Sender</h1>
+      </div>
+      <div class="hright">
+        <form class="qsearch" id="waSearch" autocomplete="off" role="search"><span class="qs-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search by PNR, name or file" aria-label="Search by PNR, name or file"><button type="button" class="qs-x" title="Clear" aria-label="Clear" hidden>&times;</button></span><button type="submit" class="qs-btn" disabled>Search</button></form>
+<div class="mode-switch" id="mode-switch" role="tablist" data-locked="0">
+          <button type="button" class="mode-btn on" data-mode="manual" role="tab"
+            >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            Manual</button>
+          <button type="button" class="mode-btn" data-mode="auto" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
+            Automatic</button>
+        </div>
+      </div>
+    </header>
+<!-- Automatic view (queue of passengers sent by the automatic run) -->
+<section id="auto-view" class="auto-view" hidden>
+  <div class="card auto-card">
+    <div class="auto-stats">
+      <div class="astat t on" data-f="all" role="button" tabindex="0" title="Show all">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+        <div><div class="n" id="auto-total">0</div><div class="l">Total</div></div>
+      </div>
+      <div class="astat ok" data-f="success" role="button" tabindex="0" title="Show sent only">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div><div class="n" id="auto-sent">0</div><div class="l">Sent</div></div>
+      </div>
+      <div class="astat warn" data-f="pending" role="button" tabindex="0" title="Show pending only">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div><div class="n" id="auto-pending">0</div><div class="l">Pending</div></div>
+      </div>
+      <div class="astat err" data-f="failed" role="button" tabindex="0" title="Show failed only">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+        <div><div class="n" id="auto-failed">0</div><div class="l">Failed</div></div>
+      </div>
+    </div>
+
+    <div class="auto-progress">
+      <div class="bar"><i id="auto-bar"></i></div>
+      <span class="pct" id="auto-pct">0%</span>
+    </div>
+
+    <div class="auto-head">
+      <h2>Automatic Queue <span class="auto-count" id="auto-count"></span></h2>
+      <div class="auto-file" id="auto-file"></div>
+    </div>
+
+    <div class="auto-list" id="auto-list">
+      <div class="auto-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        <div>Loading…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    <main class="main" id="manual-view">
+      
+
+<div id="alert-box"></div>
+
+<style>
+  /* Web Checkin / Boarding Pass / Flown maadhiri: left = Bulk Upload / Single Upload, right = list */
+  .sm-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .sm-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; }
+  .sm-main > .card:first-child, .sm-main > .issue-card + .card { margin-top: 0; }
+  .sm-main .issue-card { margin-bottom: 16px; }
+  .sm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--card, #fff); border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
+  .sm-modes button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; margin: 0; border: 0; border-radius: 10px; background: transparent; color: var(--text-muted); font: 700 .88rem var(--font, inherit); cursor: pointer; box-shadow: none; transition: .2s ease; }
+  .sm-modes button svg { width: 16px; height: 16px; }
+  .sm-modes button.on { background: var(--grad); color: #fff; box-shadow: 0 6px 16px -4px rgba(var(--b1rgb, 59, 111, 182), .45); }
+  .sm-modes button:not(.on):hover { color: var(--primary); background: var(--primary-light); }
+  .sm-card { margin: 0 !important; }
+  .sm-card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+  .sm-ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--grad); flex: none; }
+  .sm-ic svg { width: 15px; height: 15px; }
+  .sm-from { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 8px 12px; border-radius: 10px; background: var(--bg-hover); border: 1px solid var(--border); }
+  .sm-from span { font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+  .sm-from input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; font-weight: 700; color: var(--brand, var(--primary)); cursor: default; box-shadow: none !important; }
+  .sm-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 16px; border: 2px dashed var(--border-strong, #cbd5e1); border-radius: 16px; text-align: center; cursor: pointer;
+             background: linear-gradient(180deg, rgba(var(--b3rgb, 24, 188, 212), .05), transparent); transition: .2s ease; }
+  .sm-drop:hover, .sm-drop.over { border-color: var(--primary); background: var(--primary-light); }
+  .sm-drop strong { font-size: .98rem; color: var(--text); }
+  .sm-drop > span:last-child { font-size: .8rem; color: var(--text-muted); }
+  .sm-dico { width: 50px; height: 50px; margin-bottom: 8px; border-radius: 14px; display: grid; place-items: center; color: #16a34a; background: #ecfdf5; border: 1px solid #bbf7d0; }
+  .sm-dico svg { width: 24px; height: 24px; }
+  .sm-to { width: 100%; box-sizing: border-box; margin-top: 10px; border: 0 !important; background: transparent !important; padding: 0 2px !important; font-size: .84rem; font-weight: 600; color: var(--text-2); box-shadow: none !important; }
+  .sm-to:placeholder-shown { display: none; }
+  .sm-counts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .sm-counts[style*="none"] { display: none !important; }
+  .sm-pick { margin-top: 14px; }
+  #su-card .sm-pick { margin-top: 14px; }
+  .sm-pickbtn { width: 100%; height: 44px; margin: 0; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; cursor: pointer; flex: none;
+                background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; font: 700 .88rem var(--font, inherit); box-shadow: 0 4px 12px -2px rgba(22, 163, 74, .4); transition: .18s ease; }
+  .sm-pickbtn svg { width: 15px; height: 15px; }
+  .sm-pickbtn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 18px -4px rgba(22, 163, 74, .5); }
+  .sm-pickbtn:disabled { opacity: .7; cursor: progress; }
+  .sm-picknote { margin: 8px 0 0; font-size: .78rem; font-weight: 600; color: var(--text-muted); overflow-wrap: anywhere; }
+  .sm-picknote:empty { display: none; }
+  .sm-picknote.ok { color: #15803d; } .sm-picknote.bad { color: var(--danger, #be123c); }
+  #su-card .su-go { display: inline-flex; align-items: center; justify-content: center; }
+  .sm-go { width: 100%; height: 46px; margin-top: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; }
+  .sm-go:disabled { opacity: .55; cursor: not-allowed; }
+  #su-card .su-grid { grid-template-columns: 1fr; gap: 12px; }
+  #su-card .su-go { width: 100%; height: 46px; margin-top: 12px; border-radius: 12px; }
+  #su-card .su-go:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+  @media (max-width: 1000px) { .sm-grid { grid-template-columns: 1fr; } .sm-side { position: static; } }
+  /* Boarding Pass Files list: Web Checkin maadhiri - card rows, left align, orey font (colours appadiye) */
+  @media (min-width: 761px) {
+    .bp-list-wrap { border: 0; border-radius: 0; padding-right: 4px; max-height: 62vh; }
+    table.data-table.bp-table { border-collapse: separate; border-spacing: 0 8px; margin-top: -8px; font-family: var(--font); font-size: 14.4px; }
+    table.data-table.bp-table th, table.data-table.bp-table td { text-align: left !important; }
+    table.data-table.bp-table thead th { padding: 10px 14px; font-size: .7rem; font-weight: 800; letter-spacing: .07em; color: var(--text-muted);
+      background: var(--bg-hover); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    table.data-table.bp-table thead th:first-child { border-left: 4px solid var(--border); border-radius: 10px 0 0 10px; }
+    table.data-table.bp-table thead th:last-child { border-right: 1px solid var(--border); border-radius: 0 10px 10px 0; }
+    table.data-table.bp-table tbody td { padding: 12px 14px; font-weight: 600; color: var(--text-2, #334155); background: var(--card, #fff);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); transition: background-color .2s, box-shadow .2s; }
+    table.data-table.bp-table tbody td:first-child { border-left: 4px solid var(--border-strong, #cbd5e1); border-radius: 12px 0 0 12px; color: var(--text-muted); width: 36px; }
+    table.data-table.bp-table tbody td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; text-align: right !important; }
+    table.data-table.bp-table tbody tr:hover { background: transparent; }
+    table.data-table.bp-table tbody tr:hover td { background: var(--c-fafbff, #fafbff); }
+    table.data-table.bp-table td.bp-file { font-family: var(--font); font-size: inherit; font-weight: 600; color: var(--text-2, #334155); letter-spacing: 0; overflow-wrap: anywhere; }
+    table.data-table.bp-table tr.empty-row td { text-align: center !important; border: 1px dashed var(--border-strong, #cbd5e1); border-radius: 12px; color: var(--text-muted); }
+    table.data-table.bp-table thead th:nth-child(4), table.data-table.bp-table tbody tr.bp-row td:nth-child(4) { width: 130px; }
+    table.data-table.bp-table tbody tr.bp-row td:nth-child(3) { width: 30%; }
+    table.data-table.bp-table tbody tr.bp-row td.bp-tg-c { width: 54px; text-align: right !important; }
+    /* Open aana row + details: orey card maadhiri join aagum */
+    table.data-table.bp-table tbody tr.bp-row.open td { border-bottom-color: transparent; }
+    table.data-table.bp-table tbody tr.bp-row.open td:first-child { border-radius: 12px 0 0 0; }
+    table.data-table.bp-table tbody tr.bp-row.open td:last-child { border-radius: 0 12px 0 0; }
+    table.data-table.bp-table tbody tr.bp-det td { padding: 0 14px 14px 18px; border-radius: 0 0 12px 12px; border-left: 4px solid var(--border-strong, #cbd5e1);
+      border-top: 0; text-align: left !important; }
+    table.data-table.bp-table tbody tr.bp-row.open + tr.bp-det td { position: relative; top: -8px; }
+    table.data-table.bp-table tbody tr.bp-det:hover td { background: var(--card, #fff); }
+  }
+  tr.bp-row { cursor: pointer; }
+  /* All files pakkathula Download + X (Web Checkin maadhiri) */
+  .bp-bar .afp-dl { margin: 0; }
+  .bp-x { display: inline-grid; place-items: center; width: 38px; height: 38px; min-width: 0; flex: none; margin: 0; padding: 0; border-radius: 12px;
+    border: 1px solid var(--border-strong, #cbd5e1); background: var(--card, #fff); color: var(--text-muted); cursor: pointer; box-shadow: none;
+    transition: border-color .18s, color .18s, background-color .18s, transform .15s; }
+  .bp-x:hover:not(:disabled) { border-color: #e11d48; color: #e11d48; background: #fff1f2; }
+  .bp-x:active:not(:disabled) { transform: scale(.95); }
+  .bp-x:disabled { opacity: .45; cursor: not-allowed; }
+  .bp-tg { width: 30px; height: 30px; margin: 0; padding: 0; border-radius: 9px; border: 1px solid var(--border); background: var(--card, #fff); color: var(--text-muted);
+    display: inline-grid; place-items: center; cursor: pointer; box-shadow: none; transition: border-color .15s, color .15s, background-color .15s; }
+  .bp-tg svg { width: 16px; height: 16px; transition: transform .22s cubic-bezier(.2,.8,.2,1); }
+  tr.bp-row:hover .bp-tg, tr.bp-row.open .bp-tg { border-color: var(--primary); color: var(--primary); }
+  tr.bp-row.open .bp-tg svg { transform: rotate(180deg); }
+  tr.bp-det[hidden] { display: none !important; }
+  .bp-dinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  tr.bp-det.anim .bp-dinfo { animation: p-rise .22s cubic-bezier(.2,.8,.2,1) both; }
+  .bp-dinfo span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .bp-dinfo small { font-size: .64rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); }
+  .bp-dinfo b { font-size: .86rem; font-weight: 700; color: var(--text-dark); overflow-wrap: anywhere; }
+  .bp-dinfo .bp-miss { font-style: normal; color: var(--danger); }
+  .bp-dinfo .bp-view { margin: 0 0 0 auto; }
+  @media (max-width: 760px) {
+    table.data-table.bp-table tbody tr.bp-row td:nth-child(3)::before { content: "Sent to"; }
+    table.data-table.bp-table tbody tr.bp-row td:nth-child(4)::before { content: "Status"; }
+    table.data-table.bp-table tbody tr.bp-row td:nth-child(5)::before { content: none; }
+    table.data-table.bp-table tbody tr.bp-row { position: relative; }
+    table.data-table.bp-table tbody tr.bp-row td:nth-child(5) { position: absolute; top: 10px; right: 10px; width: auto !important; padding: 0 !important; border: 0 !important; background: none !important; }
+    table.data-table.bp-table tbody tr.bp-row td.bp-file { padding-right: 44px !important; font-family: inherit; font-size: .92rem; font-weight: 700; color: var(--text-dark); overflow-wrap: anywhere; }
+    table.data-table.bp-table tbody tr.bp-row td:nth-child(6)::before { content: none; }
+    table.data-table.bp-table tbody tr.bp-det td::before { content: none !important; }
+    table.data-table.bp-table tbody tr.bp-det td { display: block !important; }
+    table.data-table.bp-table tbody tr.bp-det td { padding: 0 0 6px !important; }
+    .bp-dinfo .bp-view { margin: 4px 0 0; width: 100%; }
+  }
+</style>
+<style>
+  .su-grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr auto; gap: 12px; align-items: end; }
+  .su-f label { display: block; margin: 0 0 6px; font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+  .su-f input { width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--card, #fff); }
+  .su-f input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+  .su-ph { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--card, #fff); overflow: hidden; }
+  .su-ph span { padding: 0 10px; height: 42px; display: grid; place-items: center; font-weight: 700; color: var(--text-muted); background: var(--bg-hover); border-right: 1px solid var(--border); }
+  .su-ph input { border: 0; border-radius: 0; }
+  .su-ph:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+  .su-ph:focus-within input { box-shadow: none; }
+  .su-go { height: 42px; white-space: nowrap; }
+  .su-err { margin-top: 10px; color: var(--danger, #be123c); font-size: .84rem; font-weight: 600; }
+  .su-back { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; padding: 16px; background: rgba(15, 23, 42, .45); backdrop-filter: blur(3px); }
+  .su-back.show { display: grid; }
+  .su-box { width: min(440px, 100%); padding: 22px; border-radius: 18px; background: var(--card, #fff); box-shadow: 0 30px 70px -20px rgba(15, 23, 42, .45); animation: su-in .22s ease; }
+  @keyframes su-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+  .su-box h3 { margin: 0 0 4px; font-size: 1.1rem; }
+  .su-box p { margin: 0 0 14px; color: var(--text-muted); font-size: .86rem; }
+  .su-dl { margin: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .su-dl div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: .9rem; }
+  .su-dl div + div { border-top: 1px solid var(--border); }
+  .su-dl dt { color: var(--text-muted); font-weight: 600; }
+  .su-dl dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+  .su-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  @media (max-width: 900px) { .su-grid { grid-template-columns: 1fr; } }
+</style>
+<div class="sm-grid">
+<aside class="sm-side">
+<nav class="sm-modes" role="tablist">
+  <button type="button" class="on" data-sm="bulk" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l4 4M12 13l-4 4"/></svg>Bulk Upload</button>
+  <button type="button" data-sm="single" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Single Upload</button>
+</nav>
+<section class="card sm-card" id="sm-bulk">
+  <h2><span class="sm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></span>Upload Excel</h2>
+  <input type="hidden" id="from-display" value="">
+  <label class="sm-drop" id="sm-drop" for="excel-input">
+    <span class="sm-dico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l4 4M12 13l-4 4"/></svg></span>
+    <strong>Drop your Excel file here</strong>
+    <span>or click to browse · .xlsx</span>
+  </label>
+  <input type="file" id="excel-input" accept=".xlsx,.xls" style="display:none">
+  <span id="btn-bulk-excel" hidden></span>
+  <input type="text" id="to-display" class="sm-to" placeholder="No Excel chosen yet" readonly tabindex="-1">
+  <div id="excel-chip-area"></div>
+  <div class="count-strip sm-counts" id="count-strip" style="display:none">
+    <div class="count-pill">Total Excel Count<b id="count-total">0</b></div>
+    <div class="count-pill">After Filtration Count<b id="count-filtered">0</b></div>
+  </div>
+  <div class="sm-pick"><button type="button" class="sm-pickbtn" id="pk-bulk-btn" title="Choose boarding pass PDF files to upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Choose file</span></button><input type="file" id="pk-bulk-in" accept=".pdf,application/pdf" multiple hidden></div>
+  <div class="sm-picknote" id="pk-bulk-note"></div>
+  <button type="button" class="btn btn-primary sm-go" id="btn-show" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Verify &amp; Send</button>
+</section>
+<section class="card sm-card" id="su-card" hidden>
+  <h2><span class="sm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Single Upload</h2>
+  <div class="su-grid">
+    <div class="su-f"><label for="su-name">Name</label><input type="text" id="su-name" maxlength="120" placeholder="Passenger name" autocomplete="off"></div>
+    <div class="su-f"><label for="su-phone">Phone Number</label><div class="su-ph"><span>+91</span><input type="tel" id="su-phone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" autocomplete="off"></div></div>
+    <input type="hidden" id="su-file">   <!-- Choose file-la upload panna PDF per (box illa) -->
+  </div>
+  <div class="sm-pick"><button type="button" class="sm-pickbtn" id="pk-single-btn" title="Choose the boarding pass PDF to send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Choose file</span></button><input type="file" id="pk-single-in" accept=".pdf,application/pdf" hidden></div>
+  <div class="sm-picknote" id="pk-single-note"></div>
+  <div>
+    <button type="button" class="btn btn-primary su-go" id="su-verify">Verify &amp; Send</button>
+  </div>
+  <div class="su-err" id="su-err" hidden></div>
+</section>
+</aside>
+<div class="sm-main">
+<div class="card issue-card" id="issue-card" hidden>
+  <!-- Problems found in the Excel / during matching / during sending -->
+  <div class="issue-panel" id="issue-panel" style="display:none">
+    <div class="issue-head">
+      <span class="issue-title" id="issue-title">Problems</span>
+      <button type="button" class="issue-close" id="issue-close" title="Hide">✕</button>
+    </div>
+    <div class="issue-wrap">
+      <table class="data-table issue-table">
+        <thead>
+          <tr>
+            <th>Excel Row</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>File Name</th>
+            <th>Problem</th>
+          </tr>
+        </thead>
+        <tbody id="issue-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- Boarding Pass Folder Counts -->
+<div class="card">
+  <div class="bp-tiles">
+    <div class="bp-tile t on" data-f="all" role="button" tabindex="0" title="Show all"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><div><b id="bp-total">0</b><small>Total in folder</small></div></div>
+    <div class="bp-tile w" data-f="Pending" role="button" tabindex="0" title="Show only these"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b id="bp-available">0</b><small>Unsent</small></div></div>
+    <div class="bp-tile ok" data-f="Sent" role="button" tabindex="0" title="Show only these"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><div><b id="bp-t-sent">0</b><small>Success</small></div></div>
+    <div class="bp-tile bad" data-f="Failed" role="button" tabindex="0" title="Show only these"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span><div><b id="bp-t-failed">0</b><small>Failed</small></div></div>
+  </div>
+  <div class="bp-bar">
+    <h3>Boarding Pass Files</h3>
+    <div class="bp-sdd" id="bpDd" hidden>
+      <button type="button" class="bp-sdd-btn" id="bpDdBtn" aria-haspopup="listbox" aria-expanded="false" title="Show one status"><span class="dot"></span><span id="bpDdTxt">Any status</span><i id="bpDdN">0</i><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="bp-sdd-menu" id="bpDdMenu" role="listbox" hidden>
+        <button type="button" class="bp-filter active" data-filter="all"><span class="dot"></span>Any status <span class="n" id="bp-f-all">0</span></button>
+        <button type="button" class="bp-filter" data-filter="Pending" style="--c:#f59e0b"><span class="dot"></span>Pending <span class="n" id="bp-f-pending">0</span></button>
+        <button type="button" class="bp-filter" data-filter="Sent" style="--c:#16a34a"><span class="dot"></span>Success <span class="n" id="bp-f-sent">0</span></button>
+        <button type="button" class="bp-filter" data-filter="Failed" style="--c:#e11d48"><span class="dot"></span>Failed <span class="n" id="bp-f-failed">0</span></button>
+      </div>
+    </div>
+    <span class="bp-sp"></span>
+    <span class="bp-live" id="bp-last-updated" hidden></span>
+    <button class="btn btn-sm rf-btn" id="btn-sync-bp" type="button"
+      title="Refresh the boarding pass folder" aria-label="Refresh the boarding pass folder"><i class="rf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></i><span class="rf-t" hidden>Refresh Folder</span></button>
+    <input type="search" id="bp-search" placeholder="Search file / name / phone...">
+    <div id="bp-file"></div>
+  </div>
+  <div class="bp-list-wrap">
+    <table class="data-table bp-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>File Name</th>
+          <th>Sent To</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="bp-list-body">
+        <tr class="empty-row"><td colspan="5">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+</div>
+<div class="su-back" id="su-modal" role="dialog" aria-modal="true" aria-labelledby="su-title">
+  <div class="su-box">
+    <h3 id="su-title">Send WhatsApp?</h3>
+    <p>The boarding pass will be sent to this customer on WhatsApp.</p>
+    <dl class="su-dl" id="su-dl"></dl>
+    <div class="su-err" id="su-merr" hidden></div>
+    <div class="su-acts"><button type="button" class="btn" id="su-cancel">Cancel</button><button type="button" class="btn btn-primary" id="su-send">Send</button></div>
+  </div>
+</div>
+
+
+<!-- Full screen matched-records overlay -->
+<div class="fullscreen-overlay" id="fs-overlay">
+  <div class="fs-header">
+    <h2>Matched Recipients</h2>
+    <button class="btn btn-outline btn-sm" id="fs-close">✕ Close</button>
+  </div>
+  <div class="fs-body">
+    <div class="select-all-row">
+      <input type="checkbox" id="select-all"> <label for="select-all" style="margin:0;cursor:pointer;">Select
+        All</label>
+      <span style="color:var(--text-muted); font-weight:500; margin-left:10px;" id="selected-count-label">0
+        selected</span>
+    </div>
+    <div class="fs-table-wrap">
+      <table class="data-table fs-table">
+        <thead>
+          <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Phone Number</th>
+            <th>SPNR</th>
+            <th>Document</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="fs-table-body">
+          <tr class="empty-row">
+            <td colspan="6">No records</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <h2>WhatsApp Message Content & Live Preview</h2>
+        <div class="tag-row" style="font-size:12.5px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+          <span>Insert Variable:</span>
+          <button type="button" class="btn btn-outline btn-sm tag-insert" data-tag="{name}"
+            style="padding:2px 8px; font-size:11.5px;">+ {name}</button>
+          <button type="button" class="btn btn-outline btn-sm tag-insert" data-tag="{sector}"
+            style="padding:2px 8px; font-size:11.5px;">+ {sector}</button>
+          <button type="button" class="btn btn-outline btn-sm tag-insert" data-tag="{date}"
+            style="padding:2px 8px; font-size:11.5px;">+ {date}</button>
+        </div>
+      </div>
+
+      <div class="msg-editor-preview-grid">
+        <!-- Message Editor -->
+        <div>
+          <div class="editor-toolbar">
+            <button type="button" data-cmd="bold"><b>B</b></button>
+            <button type="button" data-cmd="italic"><i>I</i></button>
+            <button type="button" data-cmd="underline"><u>U</u></button>
+            <select id="font-name">
+              <option value="Calibri">Calibri</option>
+              <option value="Arial">Arial</option>
+              <option value="Verdana">Verdana</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Times New Roman">Times New Roman</option>
+            </select>
+            <select id="font-size">
+              <option value="2">12</option>
+              <option value="3" selected>14</option>
+              <option value="4">16</option>
+              <option value="5">18</option>
+              <option value="6">24</option>
+            </select>
+          </div>
+          <div class="editor-body" id="editor-body" contenteditable="true"
+            style="min-height:280px; max-height:400px; white-space:pre-wrap;"
+            data-placeholder="Type message content here (optional)..."></div>
+        </div>
+
+        <!-- WhatsApp Preview Bubble (Matching Image 1) -->
+        <div class="wa-preview-wrapper">
+          <div class="wa-preview-title">📱 WhatsApp Message Preview</div>
+          <div class="wa-bubble-container">
+            <div class="wa-chat-bubble">
+              <div class="wa-doc-header">
+                <div class="wa-doc-badge">PDF</div>
+                <div class="wa-doc-meta">
+                  <div class="wa-doc-name" id="wa-preview-doc-name">Boardingpass.pdf</div>
+                  <div class="wa-doc-links">
+                    <span>View</span>
+                    <span>Save as...</span>
+                  </div>
+                </div>
+                <div class="wa-doc-time">6:32 pm</div>
+              </div>
+              <div class="wa-bubble-text" id="wa-preview-text"><span style="color:#8696a0; font-style:italic;">Your
+                  message content will appear here...</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fs-footer">
+    <div class="help-text" id="fs-footer-info">—</div>
+    <button class="btn btn-accent" id="btn-send">Send WhatsApp Message</button>
+  </div>
+</div>
+
+<!-- Scrollable PDF viewer popup modal -->
+<!-- "Success Download BP" folder picker -->
+<div class="modal-backdrop" id="folder-modal">
+  <div class="modal folder-modal-card">
+    <div class="folder-modal-header">
+      <div>
+        <h3>📂 Success Download BP</h3>
+        <div class="folder-path" id="folder-path"></div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="folder-modal-close" type="button">✕ Close</button>
+    </div>
+    <div class="folder-toolbar">
+      <button class="btn btn-outline btn-sm" id="folder-up" type="button" style="display:none;">⬆ Back</button>
+      <input type="search" id="folder-search" placeholder="Search file name...">
+      <button class="btn btn-outline btn-sm" id="folder-refresh" type="button">🔄 Refresh</button>
+    </div>
+    <div class="folder-list-wrap">
+      <table class="data-table folder-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Date modified</th>
+            <th>Size</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="folder-list-body">
+          <tr class="empty-row"><td colspan="4">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="folder-hint">Click an Excel file to upload it to <b>To</b>. Folders open on click.</div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pdf-modal">
+  <div class="modal pdf-modal-card">
+    <div class="pdf-modal-header">
+      <h3 id="pdf-modal-title">Boarding Pass Document</h3>
+      <button class="btn btn-outline btn-sm" id="pdf-modal-close-x" type="button"
+        style="padding: 4px 10px; font-weight:600;">✕ Close</button>
+    </div>
+    <div class="pdf-modal-body">
+      <iframe id="pdf-frame" src=""></iframe>
+    </div>
+    <div class="pdf-modal-footer">
+      <button class="btn btn-outline" id="pdf-close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+  <script src="/whatsapp/static/js/common.js?v=2"></script>
+  <script src="/assets/js/filepick.js?v=7"></script>
+  <script src="/whatsapp/static/js/auto_mode.js?v=20"></script>
+  <script src="/whatsapp/static/js/header_search.js?v=1"></script>
+  
+<script src="/whatsapp/static/js/send_message.js?v=11"></script>
+<script src="/whatsapp/static/js/single_send.js?v=6"></script>
+<script>
+// Bulk Upload / Single Upload tabs + drop zone + Verify & Send enable (Web Checkin page maadhiri)
+(function () {
+  const $ = (id) => document.getElementById(id);
+  document.querySelectorAll(".sm-modes [data-sm]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".sm-modes [data-sm]").forEach((x) => x.classList.toggle("on", x === b));
+    $("sm-bulk").hidden = b.dataset.sm !== "bulk"; $("su-card").hidden = b.dataset.sm !== "single";
+  }));
+  const drop = $("sm-drop"), inp = $("excel-input");
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files; if (!f || !f.length) return;
+    try { inp.files = f; } catch (x) { return; }
+    inp.dispatchEvent(new Event("change"));
+  });
+  // Excel load aanadhum (count strip theriyum) Verify & Send on; problems panel irundhaa right card theriyum
+  const sync = () => {
+    $("btn-show").disabled = $("count-strip").style.display === "none";
+    $("issue-card").hidden = $("issue-panel").style.display === "none";
+  };
+  // Choose PDF: Verify button mela (Bulk = niraya PDFs, Single = oru PDF -> File Name box-la fill) -> Boarding Pass folder-ku upload
+  async function upPdfs(files, key) {
+    const btn = $(key + "-btn"), txt = btn.querySelector("span"), note = $(key + "-note"), label = txt.textContent;
+    const pdfs = files.filter((f) => /\.pdf$/i.test(f.name));
+    note.className = "sm-picknote";
+    if (!pdfs.length) { note.textContent = "Choose PDF files (boarding passes)."; note.classList.add("bad"); return null; }
+    btn.disabled = true;
+    let added = 0, dup = 0, bad = 0, failed = 0;
+    for (let i = 0; i < pdfs.length; i += 40) {
+      txt.textContent = pdfs.length > 1 ? `Uploading ${Math.min(i + 40, pdfs.length)} / ${pdfs.length}…` : "Uploading…";
+      const fd = new FormData();
+      pdfs.slice(i, i + 40).forEach((f) => fd.append("files", f, f.name));
+      try {
+        const r = await fetch("/api/boardingpass/upload", { method: "POST", body: fd });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+        added += j.added || 0; dup += (j.skipped_duplicate || []).length; bad += (j.invalid_format || []).length;
+      } catch (e) { failed += Math.min(40, pdfs.length - i); }
+    }
+    btn.disabled = false; txt.textContent = label;
+    const parts = [`${added} of ${pdfs.length} PDF${pdfs.length > 1 ? "s" : ""} uploaded`];
+    if (dup) parts.push(`${dup} already in the folder`);
+    if (bad) parts.push(`${bad} not valid`);
+    if (failed) parts.push(`${failed} failed — try again`);
+    note.textContent = parts.join(" · ");
+    note.classList.add(failed || (!added && !dup) ? "bad" : "ok");
+    if (typeof loadBoardingPassCounts === "function") loadBoardingPassCounts();
+    return failed || (!added && !dup) ? null : pdfs;
+  }
+  ["pk-bulk", "pk-single"].forEach((key) => {
+    $(key + "-btn").addEventListener("click", () => $(key + "-in").click());
+    $(key + "-in").addEventListener("change", async () => {
+      const files = Array.from($(key + "-in").files || []); $(key + "-in").value = "";
+      if (!files.length) return;
+      const ok = await upPdfs(files, key);
+      if (key === "pk-single") {   // Single: upload panna PDF dhaan andha Name + Mobile-ku pogum
+        $("su-file").value = ok ? ok[0].name.replace(/[<>:"/\\|?*]/g, "") : "";
+        $("su-file").dispatchEvent(new Event("input"));
+        if (ok) { const n = $("pk-single-note"); n.className = "sm-picknote ok"; n.textContent = "File: " + $("su-file").value; }
+      }
+    });
+  });
+  // Boarding Pass files: "Any status" dropdown (filter buttons send_message.js-la) + tiles
+  const dd = $("bpDdBtn"), menu = $("bpDdMenu");
+  const ddOpen = (on) => { menu.hidden = !on; dd.setAttribute("aria-expanded", on); };
+  dd.addEventListener("click", (e) => { e.stopPropagation(); ddOpen(menu.hidden); });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#bpDd")) ddOpen(false); });
+  const ddPaint = () => {
+    const on = menu.querySelector(".bp-filter.active") || menu.querySelector(".bp-filter");
+    $("bpDdTxt").textContent = on.childNodes[1].textContent.trim();
+    $("bpDdN").textContent = on.querySelector(".n").textContent;
+    dd.classList.toggle("on", on.dataset.filter !== "all");
+    dd.style.setProperty("--c", on.style.getPropertyValue("--c") || "#94a3b8");
+    $("bp-t-sent").textContent = $("bp-f-sent").textContent;
+    $("bp-t-failed").textContent = $("bp-f-failed").textContent;
+    document.querySelectorAll(".bp-tile[data-f]").forEach((t) => t.classList.toggle("on", t.dataset.f === on.dataset.filter));
+  };
+  // Tiles: Web Checkin maadhiri click = filter (adhe tile thirumba click = ellaam)
+  document.querySelectorAll(".bp-tile[data-f]").forEach((t) => {
+    const go = () => {
+      const cur = (menu.querySelector(".bp-filter.active") || {}).dataset?.filter || "all";
+      const want = cur === t.dataset.f ? "all" : t.dataset.f;
+      const b = menu.querySelector(`.bp-filter[data-filter="${want}"]`); if (b) { b.click(); }
+    };
+    t.addEventListener("click", go);
+    t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  menu.addEventListener("click", (e) => { if (e.target.closest(".bp-filter")) setTimeout(() => { ddPaint(); ddOpen(false); }); });
+  new MutationObserver(ddPaint).observe(menu, { subtree: true, childList: true, characterData: true });
+  ddPaint();
+  const mo = new MutationObserver(sync);
+  mo.observe($("count-strip"), { attributes: true, attributeFilter: ["style"] });
+  mo.observe($("issue-panel"), { attributes: true, attributeFilter: ["style"] });
+  sync();
+})();
+</script>
+
+
+<script>
+fetch("/api/dashboard/stats").then(r => r.ok ? r.json() : null).then(j => {
+  const el = document.getElementById("from-display");
+  if (j && el && !el.value.replace(/[\s()]|MapId:/g, "")) el.value = `${j.default_product || ""} (MapId: ${j.default_map_id || ""})`;
+}).catch(() => {});
+</script>
+</body>
+
+</html>

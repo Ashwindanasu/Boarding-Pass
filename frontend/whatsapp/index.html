@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script>location.replace("/whatsapp/send-message.html" + location.search);   // Dashboard / History remove: Send Message mattum</script>
+<script src="/config.js"></script>
+<script src="/assets/js/ash.js?v=8" data-svc="wa"></script>
+<link rel="stylesheet" href="/assets/css/theme.css?v=6">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>TeSePr</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png?v=8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/whatsapp/static/css/style.css?v=22">
+  
+<link rel="stylesheet" href="/assets/css/polish.css?v=5">
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Header: Boarding Pass app maadhiriye (logo | tabs | status) -->
+    <header class="topnav">
+      <div class="brand">
+        <h1>WhatsApp Sender</h1>
+      </div>
+      <nav class="tabs">
+        <a href="/whatsapp/index.html" class="on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Dashboard</a>
+        <a href="/whatsapp/send-message.html" class="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          Send Message</a>
+        <a href="/whatsapp/history.html" class="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          History</a>
+      </nav>
+      <div class="hright">
+<div class="mode-switch" id="mode-switch" role="tablist" data-locked="0">
+          <button type="button" class="mode-btn on" data-mode="manual" role="tab"
+            >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            Manual</button>
+          <button type="button" class="mode-btn" data-mode="auto" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
+            Automatic</button>
+        </div>
+      </div>
+    </header>
+<!-- Automatic view (queue of passengers sent by the automatic run) -->
+<section id="auto-view" class="auto-view" hidden>
+  <div class="card auto-card">
+    <div class="auto-stats">
+      <div class="astat t on" data-f="all" role="button" tabindex="0" title="Show all">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+        <div><div class="n" id="auto-total">0</div><div class="l">Total</div></div>
+      </div>
+      <div class="astat ok" data-f="success" role="button" tabindex="0" title="Show sent only">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div><div class="n" id="auto-sent">0</div><div class="l">Sent</div></div>
+      </div>
+      <div class="astat warn" data-f="pending" role="button" tabindex="0" title="Show pending only">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div><div class="n" id="auto-pending">0</div><div class="l">Pending</div></div>
+      </div>
+      <div class="astat err" data-f="failed" role="button" tabindex="0" title="Show failed only">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+        <div><div class="n" id="auto-failed">0</div><div class="l">Failed</div></div>
+      </div>
+    </div>
+
+    <div class="auto-progress">
+      <div class="bar"><i id="auto-bar"></i></div>
+      <span class="pct" id="auto-pct">0%</span>
+    </div>
+
+    <div class="auto-head">
+      <h2>Automatic Queue <span class="auto-count" id="auto-count"></span></h2>
+      <div class="wdp" id="auto-date"></div>
+      <div class="auto-file" id="auto-file"></div>
+    </div>
+
+    <div class="auto-list" id="auto-list">
+      <div class="auto-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        <div>Loading…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    <main class="main" id="manual-view">
+      
+<style>
+  /* Manual Dashboard: Web Checkin / History maadhiri icon tiles + clean table (Automatic view-ku illa) */
+  #manual-view .ws-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  #manual-view .ws-head h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; color: var(--text-dark); }
+  #manual-view .ws-head p { margin: 4px 0 0; font-size: .84rem; color: var(--text-muted); }
+  #manual-view .ws-live { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+                          color: var(--text-2); background: var(--card, #fff); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  #manual-view .ws-live i { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .18); }
+  .ws-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .ws-stat { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 16px 18px; border-radius: 16px; background: var(--card, #fff);
+             border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease; }
+  .ws-stat:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgba(15, 23, 42, .35); }
+  .ws-stat .si { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; flex: none; }
+  .ws-stat .si svg { width: 22px; height: 22px; }
+  .ws-stat .tx { min-width: 0; }
+  .ws-stat .value { font-size: 1.7rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--text-dark);
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ws-stat .label { margin-top: 4px; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted);
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ws-stat.prod .si { background: var(--grad); color: #fff; box-shadow: 0 6px 16px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  .ws-stat.prod .value { font-size: 1.15rem; letter-spacing: .01em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ws-stat.today .si { background: var(--c-ecfdf5, #ecfdf5); color: var(--c-059669, #059669); }
+  .ws-stat.today .value { color: var(--c-059669, #059669); }
+  .ws-stat.all .si { background: var(--primary-light); color: var(--primary); }
+  .ws-stat.avail .si { background: var(--c-e0f2fe, #e0f2fe); color: #0369a1; }
+  .ws-stat.pdfs .si { background: var(--c-fffbeb, #fffbeb); color: var(--c-d97706, #d97706); }
+  @media (max-width: 1200px) { .ws-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .ws-stats { grid-template-columns: 1fr 1fr; } .ws-stat.prod { grid-column: 1 / -1; } }
+
+  .ws-card .ws-ch { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .ws-card .ws-ch h2 { margin: 0; display: flex; align-items: center; gap: 10px; }
+  .ws-card .ws-ch h2 .ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--grad); color: #fff; }
+  .ws-card .ws-ch h2 .ic svg { width: 15px; height: 15px; }
+  .ws-card .ws-ch h2 small { padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; color: var(--primary); background: var(--primary-light); }
+  .ws-card .ws-all { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 700; color: var(--primary); text-decoration: none;
+                     padding: 6px 10px; border-radius: 9px; }
+  .ws-card .ws-all:hover { background: var(--primary-light); }
+  .ws-card .ws-all svg { width: 14px; height: 14px; }
+  @media (min-width: 641px) {
+    #manual-view table.recent-table { border-collapse: separate; border-spacing: 0 6px; margin-top: -6px; }
+    #manual-view table.recent-table thead th { background: rgba(59, 111, 182, .08);
+                             color: var(--b1d, #2f5596); border: 0; padding: 11px 14px; text-align: left; }
+    #manual-view table.recent-table thead th:first-child { border-radius: 10px 0 0 10px; }
+    #manual-view table.recent-table thead th:last-child { border-radius: 0 10px 10px 0; }
+    #manual-view table.recent-table tbody td { padding: 11px 14px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--card, #fff);
+                             text-align: left; transition: background-color .15s ease; }
+    #manual-view table.recent-table tbody td:first-child { border-left: 1px solid var(--border); border-radius: 12px 0 0 12px; }
+    #manual-view table.recent-table tbody td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; }
+    #manual-view table.recent-table tbody tr:hover td { background: var(--c-fafbff, #fafbff); }
+    #manual-view table.recent-table .empty-row td { text-align: center; border-radius: 12px; border: 1px dashed var(--border-strong); color: var(--text-muted); }
+  }
+  .ws-pax { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text-dark); }
+  .ws-av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: .75rem; font-weight: 800;
+           color: var(--primary); background: var(--primary-light); }
+  .ws-ph { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-2); }
+  .ws-pdf { display: inline-flex; align-items: center; gap: 7px; max-width: 280px; padding: 4px 10px 4px 6px; border-radius: 9px; font-size: .8rem;
+            font-weight: 600; color: var(--text-2); background: var(--bg-hover); border: 1px solid var(--border); }
+  .ws-pdf b { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; flex: none; background: #fee2e2; color: #dc2626;
+              font-size: .55rem; font-weight: 900; letter-spacing: .02em; }
+  .ws-pdf span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ws-prod { font-size: .76rem; font-weight: 800; letter-spacing: .03em; color: var(--text-2); }
+  .ws-when { white-space: nowrap; color: var(--text-muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
+  #manual-view table.recent-table .badge { display: inline-flex; align-items: center; gap: 6px; }
+  #manual-view table.recent-table .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+</style>
+
+<div class="ws-stats">
+  <div class="ws-stat prod">
+    <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg></div>
+    <div class="tx"><div class="value" id="stat-product">—</div><div class="label">WaaS Product</div></div>
+  </div>
+  <div class="ws-stat today">
+    <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></div>
+    <div class="tx"><div class="value" id="stat-sent-today">—</div><div class="label">Sent Today</div></div>
+  </div>
+  <div class="ws-stat all">
+    <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7 9.5 15.5 6 12"/><path d="m22 7-8.5 8.5-1-1"/></svg></div>
+    <div class="tx"><div class="value" id="stat-sent">—</div><div class="label">Messages Sent (All Time)</div></div>
+  </div>
+  <div class="ws-stat avail">
+    <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg></div>
+    <div class="tx"><div class="value" id="stat-bp-available">—</div><div class="label">Boarding Passes Available</div></div>
+  </div>
+  <div class="ws-stat pdfs">
+    <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg></div>
+    <div class="tx"><div class="value" id="stat-bp-total">—</div><div class="label">Total Uploaded PDFs</div></div>
+  </div>
+</div>
+
+<div class="card ws-card">
+  <div class="ws-ch">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Recent Activity <small id="recent-count" hidden></small></h2>
+    <a class="ws-all" href="/whatsapp/history.html">View all history<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+  <p class="scroll-hint">Swipe sideways to see all columns &rarr;</p>
+  <div class="table-scroll">
+  <table class="data-table recent-table">
+    <thead>
+      <tr>
+        <th>First Name</th>
+        <th>Last Name</th>
+        <th>Phone Number</th>
+        <th>PDF File</th>
+        <th>Product</th>
+        <th>Status</th>
+        <th>Sent Date</th>
+      </tr>
+    </thead>
+    <tbody id="recent-body">
+      <tr class="empty-row">
+        <td colspan="7">Loading...</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+    </main>
+  </div>
+  <script src="/whatsapp/static/js/common.js?v=2"></script>
+  <script src="/assets/js/filepick.js?v=7"></script>
+  <script src="/whatsapp/static/js/auto_mode.js?v=18"></script>
+  <script src="/whatsapp/static/js/header_search.js?v=1"></script>
+  
+<script src="/whatsapp/static/js/dashboard.js?v=2"></script>
+
+</body>
+
+</html>

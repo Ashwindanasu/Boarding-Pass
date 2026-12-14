@@ -1,0 +1,159 @@
+/* Modern & clean layer - ellaa pages-um kadaisiyaa load pannum (page-oda <style>-ku apram).
+   Layout maaraadhu: radius, shadow, buttons, inputs, scrollbar, focus ring, header glass mattum polish.
+   Dark theme (html[data-theme="dark"]) theme.css-la irukkura values-e use pannum - inga light mattum. */
+
+:root {
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 2px 8px rgba(15, 23, 42, .03), 0 16px 36px -14px rgba(15, 23, 42, .12);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h1, h2, h3, .card h2 { letter-spacing: -.012em; }
+::selection { background: rgba(var(--b1rgb, 59, 111, 182), .18); }
+
+/* ---------- Header: soft glass ---------- */
+html:not([data-theme="dark"]) body > .app > header,
+html:not([data-theme="dark"]) body > header {
+  background: rgba(255, 255, 255, .86);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+  border-color: rgba(226, 232, 240, .9);
+}
+
+/* ---------- Cards ---------- */
+html:not([data-theme="dark"]) .card { border-color: rgba(226, 232, 240, .95); }
+.card { transition: box-shadow .25s var(--ease), border-color .25s var(--ease); }
+
+/* ---------- Pudhu look (light): floating cards, soft brand background ---------- */
+html:not([data-theme="dark"]) body {
+  background:
+    radial-gradient(900px 520px at -8% -12%, rgba(var(--b1rgb, 59, 111, 182), .14), transparent 62%),
+    radial-gradient(800px 520px at 108% 112%, rgba(var(--b3rgb, 24, 188, 212), .13), transparent 62%),
+    radial-gradient(600px 380px at 60% -20%, rgba(var(--b2rgb, 62, 135, 199), .07), transparent 70%),
+    var(--bg, #f4f6fb);
+  background-attachment: fixed;
+}
+html:not([data-theme="dark"]) .card,
+html:not([data-theme="dark"]) body > .app > header,
+html:not([data-theme="dark"]) body > header {
+  border-color: rgba(255, 255, 255, .9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 3px rgba(15, 23, 42, .05), 0 22px 44px -26px rgba(30, 58, 138, .30);
+}
+/* Section title (Check-in Queue, Results ...) */
+.head h2 { position: relative; }
+/* Stat tiles: white cards, coloured icon */
+html:not([data-theme="dark"]) .stat {
+  background: #fff; border-color: rgba(226, 232, 240, .9);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 24px -18px rgba(15, 23, 42, .28);
+}
+html:not([data-theme="dark"]) .stat.on { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .14), 0 14px 28px -18px rgba(var(--b1rgb, 59, 111, 182), .55); }
+.stat .si { border-radius: 12px; }
+/* Queue / list header: brand tint */
+html:not([data-theme="dark"]) .qhead {
+  background: linear-gradient(90deg, rgba(var(--b1rgb, 59, 111, 182), .09), rgba(var(--b3rgb, 24, 188, 212), .06));
+  border-color: rgba(var(--b1rgb, 59, 111, 182), .14); border-left-color: var(--accent); color: var(--b1d, #2f5596);
+}
+html:not([data-theme="dark"]) .qrow { border-color: rgba(226, 232, 240, .95); box-shadow: 0 1px 2px rgba(15, 23, 42, .03); }
+html:not([data-theme="dark"]) .qrow:hover { box-shadow: 0 10px 24px -16px rgba(15, 23, 42, .3); }
+/* Dropzone: konjam premium */
+html:not([data-theme="dark"]) .drop { border-radius: 16px; background: linear-gradient(180deg, rgba(var(--b1rgb, 59, 111, 182), .05), rgba(var(--b3rgb, 24, 188, 212), .05)); }
+html:not([data-theme="dark"]) .drop:hover, html:not([data-theme="dark"]) .drop.over { box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .08); }
+.drop .ico { transition: transform .25s var(--ease); }
+.drop:hover .ico { transform: translateY(-3px); }
+
+/* ---------- Tabs / segmented ---------- */
+.tabs a, .tabs button { transition: color .2s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+.tabs a.on, .tabs button.on, .tabs .on { box-shadow: 0 6px 18px -4px rgba(var(--b1rgb, 59, 111, 182), .45); }
+
+/* ---------- Buttons ---------- */
+.btn, button.btn, a.btn { transition: transform .18s var(--ease), box-shadow .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease); }
+.btn:active:not(:disabled), button:active:not(:disabled) { transform: translateY(0) scale(.985); }
+:where(button, a, [role="button"], [role="switch"], [tabindex="0"]):focus-visible {
+  outline: 2px solid rgba(var(--b1rgb, 59, 111, 182), .55); outline-offset: 2px;
+}
+
+/* ---------- Inputs ---------- */
+input, select, textarea { transition: border-color .15s var(--ease), box-shadow .15s var(--ease), background-color .15s var(--ease); }
+html:not([data-theme="dark"]) input:hover:not(:focus):not(:disabled):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html:not([data-theme="dark"]) select:hover:not(:focus):not(:disabled),
+html:not([data-theme="dark"]) textarea:hover:not(:focus):not(:disabled) { border-color: var(--c-cbd5e1, #cbd5e1); }
+
+/* ---------- Stat tiles / list rows ---------- */
+.stat { transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease); }
+.stat:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .22); }
+.qrow { transition: background-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+.qrow:hover { transform: translateX(2px); }
+
+/* ---------- Popups ---------- */
+.rm { box-shadow: 0 30px 80px -20px rgba(15, 23, 42, .35), 0 2px 8px rgba(15, 23, 42, .06); }
+.rm-back { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+
+/* ---------- Scrollbars (light) ---------- */
+html:not([data-theme="dark"]) { scrollbar-color: #cbd3e1 transparent; }
+html:not([data-theme="dark"]) ::-webkit-scrollbar { width: 10px; height: 10px; }
+html:not([data-theme="dark"]) ::-webkit-scrollbar-thumb { background: #cfd6e3; border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+html:not([data-theme="dark"]) ::-webkit-scrollbar-thumb:hover { background: #b4bfd1; border: 3px solid transparent; background-clip: content-box; }
+html:not([data-theme="dark"]) ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Smooth popups: open / close / step maarumbodhu ---------- */
+@keyframes p-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes p-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes p-rise { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes p-sink { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes p-drop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes p-step { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rm-back.show, .modal-backdrop.open { animation: p-fade .24s ease both; }
+.rm-back.show .rm, .modal-backdrop.open .modal { animation: p-rise .36s var(--ease) both; }
+.rm-back.closing { animation: p-fade-out .2s ease both; pointer-events: none; }
+.rm-back.closing .rm { animation: p-sink .2s ease both; }
+.rm { transition: width .34s var(--ease); }   /* step 1 -> times step: width smooth-aa */
+#rmStep1:not([hidden]), #rmStep2:not([hidden]), #vfBox:not([hidden]) { animation: p-step .32s var(--ease) both; }
+.rm-mset:not([hidden]), .rm-tm:not([hidden]), .rm-tg:not([hidden]) { animation: p-step .24s var(--ease) both; }
+.sdp:not([hidden]), .afp-pop:not([hidden]) { animation: p-drop .2s var(--ease) both; }
+.rt-row { transition: border-color .25s var(--ease), background-color .25s var(--ease), box-shadow .25s var(--ease); }
+.rt-fields { transition: opacity .25s var(--ease), filter .25s var(--ease); }
+.rt-gate { transition: opacity .2s var(--ease); }
+#rmErr:not(:empty) { animation: p-step .22s var(--ease) both; }
+
+/* ---------- Page maarumbodhu smooth ---------- */
+@keyframes p-page { from { opacity: 0; } to { opacity: 1; } }
+body { animation: p-page .35s ease both; }   /* ovvoru page open aagumbodhum fade-in */
+/* Bulk / Single Upload, Manual / Automatic maathumbodhu */
+#bulkCard, #singleCard, #bulk, #single, #manualView, #autoView { animation: p-step .3s var(--ease) both; }
+
+/* ---------- Ellaa page-um orey maadhiri: font / size / smooth (colours maaraadhu) ---------- */
+/* Font: ellaa page-layum Plus Jakarta Sans (PNR maadhiri mono class irukkuradhu appadiye) */
+body, body button, body input, body select, body textarea { font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { letter-spacing: -.005em; }
+/* Left column (Bulk / Single Upload) ellaa page-layum 360px, gap 16px */
+@media (min-width: 1001px) { #manualView { grid-template-columns: 360px minmax(0, 1fr); } }
+.sm-grid { gap: 16px; }
+/* Stat tiles: Web Checkin / Boarding Pass / Flown / WhatsApp / History - orey size */
+.stat, .bp-tile, .ftile, .hf-stat { min-height: 76px; box-sizing: border-box; padding: 14px 16px !important; border-radius: 14px; gap: 12px; }
+.stat .si, .bp-tile .bi, .ftile .fi, .hf-stat .si { width: 42px !important; height: 42px !important; border-radius: 12px !important; }
+.stat .si svg, .bp-tile .bi svg, .ftile .fi svg, .hf-stat .si svg { width: 20px; height: 20px; }
+.stat .n, .bp-tile b, .ftile b, .hf-stat .value { font-size: 1.55rem !important; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
+.stat .l, .bp-tile small, .ftile small, .hf-stat .label { font-size: .68rem !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-top: 3px; }
+.stats, .bp-tiles, .ftiles, .hf-stats { gap: 12px !important; }
+/* Click panna smooth: tiles hover-la mela ezhum, press-la ulla pogum */
+.bp-tile, .ftile, .hf-stat, .astat { transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease); }
+:is(.stat, .bp-tile, .ftile, .astat)[data-f]:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .22); }
+:is(.stat, .bp-tile, .ftile, .astat)[data-f]:active { transform: translateY(0) scale(.985); transition-duration: .08s; }
+/* Bulk / Single tabs: orey height, smooth */
+.tabs.modes a, .sm-modes button, .utabs button { min-height: 40px; transition: color .22s var(--ease), background-color .22s var(--ease), box-shadow .22s var(--ease), transform .18s var(--ease); }
+.tabs.modes a:active, .sm-modes button:active, .utabs button:active { transform: scale(.97); }
+/* Upload card buttons: orey height */
+.sm-go, .su-go, .sm-pickbtn { height: 44px !important; border-radius: 12px; }
+/* Dropdown / picker / list: smooth open + row hover */
+.bp-sdd-menu:not([hidden]), .sdd-menu:not([hidden]), .airdd-menu:not([hidden]) { animation: p-drop .2s var(--ease) both; }
+#sm-bulk:not([hidden]), #su-card:not([hidden]) { animation: p-step .3s var(--ease) both; }
+tbody td { transition: background-color .18s var(--ease); }
+.afp-btn, .sdd-btn, .bp-sdd-btn, .qs-btn, .rbtn, .aretry, .waretry { transition: border-color .18s var(--ease), background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), transform .15s var(--ease); }
+:is(.afp-btn, .sdd-btn, .bp-sdd-btn, .rbtn, .aretry, .waretry):active:not(:disabled) { transform: scale(.97); }
+
+/* Animation pidikkaadhavangalukku (Windows "Show animations" off) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  .stat:hover, .qrow:hover, :is(.stat, .bp-tile, .ftile, .astat)[data-f]:hover { transform: none; }
+}

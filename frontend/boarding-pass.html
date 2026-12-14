@@ -1,0 +1,2554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="/config.js"></script>
+<script src="/assets/js/ash.js?v=8" data-svc="bp"></script>
+<script src="/assets/js/filepick.js?v=7"></script>
+<link rel="stylesheet" href="/assets/css/theme.css?v=6">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>TeSePr</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png?v=8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>try { if (window.top !== window.self) document.documentElement.classList.add("framed"); } catch (e) { document.documentElement.classList.add("framed"); }</script>
+<style>
+  :root {
+    --bg: var(--c-f4f6fb, #f4f6fb);
+    --card: #ffffff;
+    --soft: var(--c-f8f9fd, #f8f9fd);
+    --line: var(--c-e5e8f1, #e5e8f1);
+    --line-strong: var(--c-d3d8e6, #d3d8e6);
+    --text: var(--c-0f172a, #0f172a);
+    --text-2: var(--c-334155, #334155);
+    --muted: var(--c-64748b, #64748b);
+    --faint: var(--c-94a3b8, #94a3b8);
+    --accent: var(--b1, #3b6fb6);
+    --accent-2: var(--b3, #18bcd4);
+    --accent-soft: var(--c-eef0ff, var(--b1s, #e9f2fb));
+    --ok: var(--c-059669, #059669);   --ok-soft: var(--c-ecfdf5, #ecfdf5);   --ok-line: var(--c-a7f3d0, #a7f3d0);
+    --warn: var(--c-d97706, #d97706); --warn-soft: var(--c-fffbeb, #fffbeb); --warn-line: var(--c-fde68a, #fde68a);
+    --err: #e11d48;  --err-soft: var(--c-fff1f3, #fff1f3);  --err-line: var(--c-fecdd3, #fecdd3);
+    --info: var(--c-2563eb, #2563eb); --info-soft: var(--c-eff6ff, #eff6ff); --info-line: var(--c-bfdbfe, #bfdbfe);
+    --grad: linear-gradient(135deg, var(--b0, #4f3c99) 0%, var(--b2, #3e87c7) 50%, var(--b3, #18bcd4) 100%);
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+    --radius: 16px;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    overflow: hidden;   /* page scroll illa, queue list mattum scroll */
+    background:
+      radial-gradient(700px 400px at 0% 0%, rgba(var(--b2rgb, 62, 135, 199), .10), transparent 60%),
+      radial-gradient(700px 420px at 100% 100%, rgba(var(--b3rgb, 24, 188, 212), .10), transparent 60%),
+      var(--bg);
+  }
+
+  .app { height: 100vh; display: flex; flex-direction: column; gap: 16px; padding: 18px 24px; }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; flex: none;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: var(--grad);
+    box-shadow: 0 8px 20px rgba(var(--b1rgb, 59, 111, 182), .3);
+  }
+  .logo svg { width: 25px; height: 25px; color: #fff; transform: rotate(45deg); }
+  h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; margin: 0; color: var(--text); }
+  .flow { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .flow span { white-space: nowrap; }
+  .flow span {
+    font-size: .66rem; font-weight: 600; color: var(--text-2); padding: 3px 7px; border-radius: 99px;
+    background: var(--soft); border: 1px solid var(--line);
+  }
+  .flow span b { color: var(--accent); margin-right: 4px; }
+  .drive {
+    display: flex; align-items: center; gap: 10px; padding: 9px 15px; border-radius: 999px; min-width: 0; max-width: 100%;
+    background: var(--ok-soft); border: 1px solid var(--ok-line); font-size: .83rem; color: var(--c-047857, #047857);
+  }
+  .drive b { color: var(--c-064e3b, #064e3b); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Header: title | tabs (exact center) | Saving to — rendu page-layum tabs ore idathula */
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; }
+  header .tabs { justify-self: center; }
+  header .drive { justify-self: end; }
+  .drive.hide { display: none !important; }
+  .hright { justify-self: end; display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+  header .qsearch { margin: 0; width: 340px; max-width: 100%; }
+  header .qs-box, header .qs-btn { height: 38px; }
+  /* Boarding Pass: search + "Saving to" ore line-la (header uyaram maaradhu) */
+  .hright:has(.drive:not(.hide)) { flex-wrap: nowrap; }
+  .hright:has(.drive:not(.hide)) .qsearch { width: 300px; }
+  .hright:has(.drive:not(.hide)) .qs-btn { padding: 0 12px !important; }
+  .hright .drive { padding: 8px 12px; gap: 8px; }
+  .hright .drive > span:not(.dot) { display: none; }
+  @media (max-width: 760px) { header .qsearch { width: 100%; flex: 1 1 100%; order: 5; } }
+  /* Queue header: [Incomplete Checkin / Success Checkin] [Clear finished] */
+  .qfile { margin-left: auto; }
+  /* Queue header: file picker + buttons ellam ore height */
+  .head .afp-btn, .head .hacts .btn { height: 38px; min-height: 38px; box-sizing: border-box; }
+  @media (max-width: 600px) { .head .afp-btn, .head .hacts .btn { height: 42px; min-height: 42px; } }
+  .hacts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .pickbtn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 12px; cursor: pointer;
+    font-family: inherit; font-size: .8rem; font-weight: 700; transition: .2s ease; white-space: nowrap;
+  }
+  .pickbtn svg { width: 16px; height: 16px; }
+  .pickbtn.inc { color: var(--c-b45309, #b45309); background: var(--warn-soft); border: 1px solid var(--warn-line); }
+  .pickbtn.inc:hover { background: var(--c-fef3c7, #fef3c7); border-color: #f59e0b; box-shadow: 0 6px 16px rgba(217, 119, 6, .18); }
+  .pickbtn.suc { color: var(--c-047857, #047857); background: var(--ok-soft); border: 1px solid var(--ok-line); }
+  .pickbtn.suc:hover { background: var(--c-d1fae5, #d1fae5); border-color: #10b981; box-shadow: 0 6px 16px rgba(16, 185, 129, .18); }
+  .pickbtn:hover { transform: translateY(-1px); }
+  .pickbtn:disabled { opacity: .6; cursor: wait; transform: none; box-shadow: none; }
+  /* Web Checkin mattum: Bulk / Single toggle, Phone + Email */
+  body:not([data-kind="checkin"]) .ci-only { display: none !important; }
+  .modes { flex: none; background: var(--card); box-shadow: var(--shadow); }
+  .modes a { flex: 1; justify-content: center; }
+  aside[data-mode="bulk"] #singleCard,
+  aside[data-mode="single"] #bulkCard { display: none; }
+  .contact { display: grid; gap: 10px; margin-top: 10px; }
+  .phone { display: flex; align-items: stretch; }
+  .phone span { display: grid; place-items: center; padding: 0 12px; border: 1px solid var(--line-strong); border-right: 0;
+    border-radius: 11px 0 0 11px; background: var(--soft); font-weight: 700; color: var(--text-2); font-size: .9rem; }
+  .phone input { border-radius: 0 11px 11px 0 !important; }
+  .field label .req { color: var(--err); }
+  .fhint { font-size: .74rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
+  .fhint.ok { color: var(--ok); }
+  .fhint.bad { color: var(--err); }
+  input[type=tel], input[type=email] {
+    width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--line-strong);
+    background: var(--card, #fff); color: var(--text); font: 700 .94rem inherit; font-family: inherit; outline: none; transition: .2s;
+  }
+  input[type=tel] { letter-spacing: .05em; }
+  input[type=tel]::placeholder, input[type=email]::placeholder { color: var(--c-b6bdcc, #b6bdcc); font-weight: 500; }
+  input[type=tel]:focus, input[type=email]:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .12); }  /* idam irukkum, theriyaadhu -> tabs nagaraadhu */
+  @media (max-width: 1100px) {
+    header { display: flex; }
+    .hright { margin-left: auto; }
+  }
+  .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+  .tabs a {
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border-radius: 10px; text-decoration: none;
+    font-size: .85rem; font-weight: 700; color: var(--muted); transition: .2s ease; white-space: nowrap;
+  }
+  .tabs a svg { width: 17px; height: 17px; }
+  .tabs a:hover { color: var(--accent); background: var(--card, #fff); }
+  .tabs a.on { color: #fff; background: var(--grad); box-shadow: 0 6px 16px rgba(var(--b1rgb, 59, 111, 182), .28); }
+  /* BP Portal-kulla (iframe) open aana, portal tabs-e navigation -> inga header tabs theva illa */
+  .framed header > .tabs { display: none; }     /* portal-kulla: page tabs portal-laye irukku */
+  .framed header { grid-template-columns: minmax(0, 1fr) auto; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .2); flex: none; animation: glow 2s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, .08); } }
+
+  /* ---------- Layout ---------- */
+  .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; }
+  aside { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 1rem; font-weight: 800; margin: 0 0 4px; display: flex; align-items: center; gap: 9px; color: var(--text); }
+  .card h2 .ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--grad); }
+  .card h2 .ic svg { width: 15px; height: 15px; }
+  .card p.sub { color: var(--muted); font-size: .84rem; margin: 0 0 14px; line-height: 1.5; }
+  .card p.sub b { color: var(--text-2); }
+
+  /* ---------- Dropzone ---------- */
+  .drop {
+    display: block; position: relative; border: 2px dashed var(--c-c7cdf9, var(--b1s2, #c6def3)); border-radius: 14px;
+    padding: 24px 16px; text-align: center; cursor: pointer; transition: .2s ease; background: var(--c-f7f8ff, var(--b1s, #e9f2fb));
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop .ico {
+    width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 14px; display: grid; place-items: center;
+    background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-line);
+  }
+  .drop .ico svg { width: 26px; height: 26px; }
+  .drop strong { display: block; font-size: .95rem; color: var(--text); }
+  .drop span { color: var(--muted); font-size: .8rem; }
+  .picked { margin-top: 10px; font-size: .84rem; color: var(--accent); font-weight: 600; min-height: 1.2em; word-break: break-all; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    padding: 12px 18px; margin-top: 10px; border: 0; border-radius: 12px; cursor: pointer;
+    font: 700 .94rem inherit; font-family: inherit; color: #fff; text-decoration: none;
+    background: var(--grad); box-shadow: 0 6px 16px rgba(var(--b1rgb, 59, 111, 182), .28); transition: .2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(var(--b1rgb, 59, 111, 182), .35); }
+  .btn:disabled { background: var(--c-e2e5ef, #e2e5ef); color: var(--c-94a3b8, #94a3b8); cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn.ghost { background: var(--card, #fff); color: var(--text-2); border: 1px solid var(--line-strong); box-shadow: none; font-weight: 700; }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  /* Clear finished = X icon button (ellaa page-um) */
+  #clearBtn.xbtn { display: inline-grid; place-items: center; width: 38px; height: 38px; min-width: 0; padding: 0; border-radius: 12px; }
+  #clearBtn.xbtn:hover:not(:disabled) { border-color: #e11d48; color: #e11d48; background: #fff1f2; }
+  #clearBtn.xbtn:disabled { opacity: .45; cursor: not-allowed; }   /* clear panna onnum illa */
+  .link { color: var(--accent); font-size: .82rem; font-weight: 600; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; margin-top: 12px; }
+  .link:hover { text-decoration: underline; }
+
+  .field label { display: block; font-size: .72rem; color: var(--muted); margin: 0 0 6px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* Single Upload: same space between every row */
+  #singleForm { display: grid; gap: 14px; margin-top: 16px; }
+  #singleForm .contact { margin-top: 0; }
+  #singleForm .row2 { gap: 12px; }
+  #singleForm .field label { margin-bottom: 7px; }
+  #singleForm .fhint { margin-top: 6px; }
+  #singleForm .btn { margin-top: 4px; }
+  #singleForm .toast:empty { display: none; }
+  input[type=text] {
+    width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--line-strong);
+    background: var(--card, #fff); color: var(--text); font: 700 .94rem inherit; font-family: inherit;
+    text-transform: uppercase; letter-spacing: .05em; outline: none; transition: .2s;
+  }
+  input[type=text]::placeholder { color: var(--c-b6bdcc, #b6bdcc); font-weight: 500; }
+  input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .12); }
+
+  /* Verify -> Manual / Automatic popup */
+  .rm-opt.off { opacity: .5; }
+  #rmGo:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  #rmStep1 .rm-opts.two { grid-template-columns: 1fr; }   /* options one below the other */
+  .rm-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .rm-top .rm-file { margin-bottom: 0; min-width: 0; }
+  .rm-vt { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+           border: 1px solid var(--accent); background: var(--accent-soft, #eef4fb); color: var(--accent); font: 700 .8rem var(--font, inherit); }
+  .rm-vt svg { width: 15px; height: 15px; }
+  .rm-vt.on { background: var(--accent); color: #fff; }
+  .rm-vt[hidden] { display: none; }
+  .rm-tm-c.man { border-color: #fcd34d !important; background: #fffbeb !important; }
+  .rm-tm-c.man .rm-tm-r b { color: #b45309; }   /* TeSePr ID: View Timer illa */
+  .rm-tm { margin-bottom: 14px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--soft, #f8fafc); }
+  .rm-tm-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: .74rem; font-weight: 800;
+             letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .rm-tm-h small { text-transform: none; letter-spacing: 0; color: var(--accent); background: var(--accent-soft, #eef4fb); padding: 2px 9px; border-radius: 999px; font-size: .74rem; }
+  .rm-tm-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rm-tm-c { background: var(--card, #fff); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 6px; }
+  .rm-tm-c h5 { margin: 0 0 4px; padding-bottom: 7px; border-bottom: 1px dashed var(--line); font-size: .84rem; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+  .rm-tm-c h5 i { width: 8px; height: 8px; border-radius: 50%; }
+  .rm-tm-r { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: .78rem; color: var(--text-2, #475569); }
+  .rm-tm-r b { flex: none; font-size: .72rem; font-weight: 800; color: var(--text); background: var(--accent-soft, #eef4fb); padding: 2px 8px; border-radius: 999px; }
+  @media (max-width: 520px) { .rm-tm-g { grid-template-columns: 1fr; } }
+  .rm-back { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px;
+             background: rgba(15, 23, 42, .5); backdrop-filter: blur(4px); }
+  .rm-back.show { display: flex; }
+  /* Verify & Run (oru popup): 1 Excel check -> 2 Mobile number -> 3 How to run */
+  .rm.vf { width: 680px; }
+  .vf-sec { display: flex; align-items: center; gap: 10px; margin: 20px 0 10px; font-size: .76rem; font-weight: 800;
+            letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .vf-sec.first { margin-top: 0; }
+  .vf-sec::after { content: ""; flex: 1; height: 1px; background: var(--line); order: 2; }
+  .vf-sec .vf-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                  background: var(--accent); color: #fff; font-size: .72rem; letter-spacing: 0; }
+  .vf-sec .vf-both { order: 3; }
+  .vf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .vf-stat { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card, #fff); }
+  .vf-stat .vi { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none;
+                 background: var(--accent-soft); color: var(--accent); font: 900 .88rem var(--font, inherit); letter-spacing: -.02em; }
+  .vf-stat .vi svg { width: 20px; height: 20px; }
+  .vf-stat b { display: block; font-size: 1.45rem; font-weight: 800; line-height: 1.1; color: var(--text); }
+  .vf-stat small { display: block; margin-top: 2px; font-size: .74rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .vf-stat.e6 { border-color: var(--accent); background: var(--c-fafaff, #fafaff); box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .1); }
+  .vf-stat.e6 .vi { background: #28369c; color: #fff; }
+  .vf-stat.e6 b { color: var(--accent); }
+  .vf-stat.skip .vi { background: var(--warn-soft, #fff7ed); color: var(--warn, #b45309); }
+  .vf-stat.skip b { color: var(--warn, #b45309); }
+  .vf-stat.skip.zero .vi { background: var(--soft, #f1f5f9); color: var(--muted); }
+  .vf-stat.skip.zero b { color: var(--muted); }
+  .vf-note { margin-top: 10px; font-size: .8rem; font-weight: 600; color: var(--muted); line-height: 1.5; }
+  .vf-note:empty { display: none; }
+  .vf-note b { color: var(--text); }
+  .vf-note.warn { padding: 8px 12px; border-radius: 10px; background: var(--warn-soft, #fff7ed); color: var(--warn, #b45309); }
+  .vf-note.warn b { color: inherit; }
+  .vf-ph { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vf-pick { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; cursor: pointer;
+             border: 1.5px solid var(--line); border-radius: 14px; background: var(--card, #fff); font: inherit; color: var(--text); transition: .15s ease; }
+  .vf-pick:hover { border-color: var(--c-a5b4fc, var(--b1l2, #a9d0ef)); }
+  .vf-pick .ck { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line-strong); display: grid; place-items: center; flex: none; color: transparent; }
+  .vf-pick .ck svg { width: 14px; height: 14px; }
+  .vf-pick b { display: block; font-size: .9rem; font-weight: 800; }
+  .vf-pick small { display: block; margin-top: 2px; font-size: .74rem; font-weight: 600; color: var(--muted); }
+  .vf-pick.on { border-color: var(--accent); background: var(--c-fafaff, #fafaff); box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .vf-pick.on .ck { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .vf-both { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; cursor: pointer; text-transform: none; letter-spacing: 0;
+             border: 1px solid var(--line); background: var(--soft); color: var(--text-2); font: 700 .76rem var(--font, inherit); }
+  .vf-both.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .rm.vf #rmStep1 .rm-opts { grid-template-columns: 1fr 1fr; }
+  .rm.vf .rm-opt { padding: 14px 40px 14px 14px; gap: 12px; align-items: flex-start; }
+  .rm.vf .rm-opt .ri { width: 40px; height: 40px; border-radius: 12px; }
+  .rm.vf .rm-opt b { font-size: .95rem; }
+  .rm.vf .rm-opt small { font-size: .77rem; }
+  .rm.vf .rm-foot .flow { font-weight: 700; color: var(--accent); }
+  @media (max-width: 640px) { .vf-stats, .vf-ph, .rm.vf #rmStep1 .rm-opts { grid-template-columns: 1fr; } }
+  /* Verify & Run: compact - popup screen-kulla fit, scrollbar kaattaadhu */
+  .rm.vf .rm-top { margin-bottom: 12px; }
+  .rm.vf .rm-head { padding: 14px 24px; }
+  .rm.vf .rm-body { padding: 14px 24px 16px; scrollbar-width: none; }
+  .rm.vf .rm-body::-webkit-scrollbar { display: none; }
+  .rm.vf .rm-foot { padding: 12px 24px; }
+  .rm.vf .vf-sec { min-height: 26px; margin: 14px 0 8px; }
+  .rm.vf .vf-sec.first { margin-top: 0; }
+  .rm.vf .vf-stat { padding: 10px 14px; }
+  .rm.vf .vf-pick { padding: 10px 14px; }
+  .rm.vf .vf-note { margin-top: 8px; }
+  .rm .vf-sec .vf-pill { order: 3; margin: 0; padding: 4px 12px; border-radius: 999px; text-transform: none; letter-spacing: 0; font-size: .76rem; }
+  .vf-sec .vf-pill:not(.warn) { background: var(--soft, #f1f5f9); }
+  .rm.vf { position: relative; }
+  .rm.vf .rm-top { position: absolute; top: 20px; right: 74px; margin: 0; }   /* View Timer -> header-la; file name -> subtitle */
+  .rm.vf .rm-top .rm-file { display: none; }
+  .rm.vf #rmStep1 .rm-opts { gap: 10px; }
+  .rm.vf .rm-opt { padding: 12px 40px 12px 14px; }
+  .rm.vf .rm-vt { padding: 5px 12px; }
+  /* Web Checkin: International tile (thaniyaa) */
+  .vf-stat[hidden] { display: none; }
+  .vf-stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rm.vf.four { width: 800px; }
+  .vf-stat small.vf-sub { margin-top: 1px; font-size: .7rem; font-weight: 800; }
+  .vf-stat > div { min-width: 0; }
+  .vf-stat.e6 small.vf-sub { color: var(--ok, #16a34a); }
+  .vf-stat.intl .vi { background: var(--bad-soft, #fff1f2); color: var(--bad, #e11d48); }
+  .vf-stat.intl .vi svg { width: 21px; height: 21px; }
+  .vf-stat.intl b { color: var(--bad, #e11d48); }
+  .vf-stat.intl small.vf-sub { color: var(--bad, #e11d48); }
+  .vf-stat.skip small.vf-sub { color: var(--warn, #b45309); }
+  .vf-stat.skip.zero small.vf-sub { color: var(--muted); }
+  .vf-stat.intl.zero .vi { background: var(--soft, #f1f5f9); color: var(--muted); }
+  .vf-stat.intl.zero b, .vf-stat.intl.zero small.vf-sub { color: var(--muted); }
+  .rm { width: 560px; max-width: 100%; max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: var(--card, #fff);
+        border-radius: 22px; box-shadow: 0 30px 80px rgba(15, 23, 42, .35); animation: rm-in .2s ease; overflow: hidden; }
+  .rm.wide { width: 980px; }
+  @keyframes rm-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+  .rm-head { display: flex; align-items: center; gap: 14px; padding: 20px 24px; border-bottom: 1px solid var(--line);
+             background: linear-gradient(180deg, #f8f9ff, #fff); }
+  .rm-head .hi { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; flex: none; color: #fff;
+                 background: var(--grad); box-shadow: 0 8px 20px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  .rm-head .hi svg { width: 22px; height: 22px; }
+  .rm-head h3 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
+  .rm-head p { margin: 2px 0 0; color: var(--muted); font-size: .84rem; }
+  .rm-x { margin-left: auto; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card, #fff);
+          color: var(--muted); cursor: pointer; display: grid; place-items: center; flex: none; }
+  .rm-x:hover { color: var(--text); border-color: var(--line-strong); }
+  .rm-x svg { width: 16px; height: 16px; }
+  .rm-body { padding: 20px 24px; overflow-y: auto; }
+  .rm-file { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-bottom: 14px; padding: 7px 12px;
+             border-radius: 999px; background: var(--soft); border: 1px solid var(--line); font-size: .8rem; font-weight: 700;
+             color: var(--text-2); }
+  .rm-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rm-file svg { width: 15px; height: 15px; color: var(--accent); flex: none; }
+  .rm-opts { display: grid; gap: 12px; }
+  .rm-opts.two { grid-template-columns: 1fr 1fr; }
+  .rm-opt { position: relative; display: flex; gap: 14px; align-items: center; text-align: left; width: 100%; padding: 16px 44px 16px 16px;
+            cursor: pointer; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card, #fff); font: inherit; color: var(--text);
+            transition: .15s ease; }
+  .rm-opt:hover { border-color: var(--c-a5b4fc, var(--b1l2, #a9d0ef)); box-shadow: 0 6px 18px rgba(15, 23, 42, .06); transform: translateY(-1px); }
+  .rm-opt.on { border-color: var(--accent); background: var(--c-fafaff, #fafaff); box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .rm-opt::after { content: ""; position: absolute; right: 16px; top: 50%; width: 18px; height: 18px; margin-top: -9px;
+                   border-radius: 50%; border: 2px solid var(--line-strong); background: var(--card, #fff); transition: .15s ease; }
+  .rm-opt.on::after { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px #fff; }
+  .rm-opts:not(.two) .rm-opt::after { content: "›"; border: 0; background: none; width: auto; height: auto; margin-top: -14px;
+                                      font-size: 1.5rem; font-weight: 700; color: var(--faint, var(--c-94a3b8, #94a3b8)); box-shadow: none; }
+  .rm-opt .ri { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+  .rm-opt .ri svg { width: 22px; height: 22px; }
+  .rm-opt.m .ri { background: var(--accent-soft); color: var(--accent); }
+  .rm-opt.a .ri { background: var(--ok-soft); color: var(--ok); }
+  .rm-opt.d .ri { background: var(--warn-soft); color: var(--warn); }
+  .rm-opt b { display: block; font-size: 1rem; font-weight: 800; margin-bottom: 3px; }
+  /* "<Page> Only": (Immediately) / (Today, 10:55 AM) + keezha right-la Set time -> Today/Tomorrow + Time boxes */
+  #rmStep1 .rm-opt.m { padding-bottom: 52px; }
+  /* Set time row-um card keezha absolute -> Set time click pannaalum card height maaraadhu */
+  #rmStep1 .rm-opt.m .rm-mset { position: absolute; left: 76px; right: 40px; bottom: 9px; margin: 0; }
+  .rm.vf #rmStep1 .rm-opt.m .rm-mset { left: 66px; }
+  .rm-opt .rm-mwhen { font-size: .8em; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .rm-opt .rm-mwhen.set { color: var(--accent); }
+  .rm-mlink { position: absolute; right: 12px; bottom: 9px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+              border-radius: 8px; font-size: .78rem; font-weight: 800; color: var(--accent); cursor: pointer; }
+  .rm-mlink:hover { background: var(--accent-soft); }
+  .rm-mlink svg { width: 13px; height: 13px; }
+  .rm-mlink[hidden], .rm-mset[hidden] { display: none; }
+  .rm-mset { display: flex; align-items: center; gap: 8px; margin-top: 9px; cursor: default; }
+  .rm-mset select, .rm-mset input { height: 34px; padding: 0 8px; border: 1.5px solid var(--line-strong); border-radius: 10px;
+              background: var(--card, #fff); color: var(--text); font: inherit; font-size: .85rem; font-weight: 700; }
+  .rm-mset select:focus, .rm-mset input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .rm-mset input { width: 120px; }
+  .rm-mtime { height: 34px; display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; border: 1.5px solid var(--line-strong); border-radius: 10px;
+               background: var(--card, #fff); color: var(--muted); font-size: .85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .rm-mtime.set { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .rm-mtime:hover, .rm-mtime.open, .rm-mtime:focus-visible { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .rm-mtime svg { width: 15px; height: 15px; }
+  .rm-mtime { cursor: text; }
+  .rm-mtime.bad { color: #dc2626; border-color: #dc2626; background: #fef2f2; }
+  .rm-mset .rm-mtime input { width: 52px; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit;
+              font: inherit; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  .rm-mset .rm-mtime input:focus { box-shadow: none; }
+  .rm-mtime input::placeholder { color: var(--muted); opacity: .7; }
+  /* Digital time picker ("<Page> Only" Set time): Hour / Minute / AM-PM columns, scroll panni click */
+  .ckp { position: fixed; z-index: 130; width: 250px; padding: 12px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 18px;
+         box-shadow: 0 24px 60px rgba(15, 23, 42, .22), 0 2px 6px rgba(15, 23, 42, .08); font-family: var(--font, inherit); user-select: none; }
+  .ckp[hidden] { display: none; }
+  .ckp-top { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 10px; padding: 8px; border-radius: 12px;
+             background: var(--accent-soft); color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ckp-top svg { width: 16px; height: 16px; }
+  .ckp-top b { font-size: 1.25rem; letter-spacing: .02em; }
+  .ckp-cols { display: grid; grid-template-columns: 1fr 1fr .9fr; gap: 6px; }
+  .ckp-hd { text-align: center; font-size: .6rem; font-weight: 800; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; padding-bottom: 4px; }
+  .ckp-col { position: relative; height: 222px; overflow-y: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 2px; border-radius: 12px; background: var(--soft); }
+  .ckp-col::-webkit-scrollbar { display: none; }
+  .ckp-col button { display: block; width: 100%; height: 34px; margin: 0 0 2px; border: 0; border-radius: 9px; background: none; cursor: pointer;
+                    font: 700 .92rem var(--font, inherit); font-variant-numeric: tabular-nums; color: var(--text); transition: .1s ease; }
+  .ckp-col button:hover { background: var(--card, #fff); color: var(--accent); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .ckp-col button.on { background: var(--accent); color: #fff; box-shadow: 0 3px 8px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  .ckp-col.ap { height: auto; align-self: start; }
+  .ckp-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .ckp-foot button { height: 34px; padding: 0 16px; border-radius: 10px; cursor: pointer; font: 800 .82rem var(--font, inherit); }
+  .ckp-c { border: 1px solid var(--line-strong); background: var(--card, #fff); color: var(--text-2, #334155); }
+  .ckp-s { border: 0; color: #fff; background: var(--grad, linear-gradient(135deg, #4f3c99, #3e87c7 50%, #18bcd4)); }
+  /* All Process times step: file name keezha toggle - ON = Default Time / Set Time / times use panna mudiyaadhu */
+  .rm-tg { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px;
+           background: var(--card, #fff); cursor: pointer; transition: .15s ease; }
+  .rm-tg:hover { border-color: var(--c-a5b4fc, var(--b1l2, #a9d0ef)); }
+  .rm-tg.on { border-color: var(--accent); background: var(--accent-soft); }
+  .rm-tg .tx { flex: 1; min-width: 0; }
+  .rm-tg .tx b { display: block; font-size: .92rem; font-weight: 800; color: var(--text); }
+  .rm-tg .tx small { display: block; margin-top: 2px; font-size: .78rem; color: var(--muted); }
+  .rm-sw { position: relative; width: 44px; height: 24px; flex: none; border-radius: 99px; background: var(--line-strong); transition: .2s ease; }
+  .rm-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+                  box-shadow: 0 1px 3px rgba(15, 23, 42, .25); transition: .2s ease; }
+  .rm-tg.on .rm-sw { background: var(--accent); }
+  .rm-tg.on .rm-sw::after { left: 23px; }
+  .rm-tg[hidden] { display: none; }
+  .rm-tg.cl { margin: 12px 0 0; }   /* client: All Process keezha */
+  /* Step Run toggles (TESEPR, Set Time, Excel): ovvoru step row kadaisila. ON = andha page All files-la Run kudutha dhaan odum */
+  .rt-gate { display: none; flex-direction: column; align-items: center; gap: 7px; padding: 12px 18px 12px 4px; }
+  #rmTimes.gates .rt-gate { display: flex; }
+  #rmTimes.gates-off .rt-gate { visibility: hidden; }   /* Default Time: idam irukkum, toggle theriyaadhu */
+  #rmTimes.gates .rt-row { grid-template-columns: 172px auto minmax(0, 1fr); }   /* toggle: Current Date & Time box-ku udane right-la */
+  @media (min-width: 861px) { #rmTimes.gates .rt-fields { grid-template-columns: 185px 185px 125px 250px; } #rmTimes.gates .rt-gate { align-items: flex-start; padding-left: 10px; } }
+  .rt-gl { font-size: .74rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .rt-sw { position: relative; width: 44px; height: 24px; padding: 0; border: 0; border-radius: 99px; background: var(--line-strong); cursor: pointer; transition: .2s ease; }
+  .rt-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+                  box-shadow: 0 1px 3px rgba(15, 23, 42, .25); transition: .2s ease; }
+  .rt-sw.on { background: #f59e0b; }
+  .rt-sw.on::after { left: 23px; }
+  .rt-sw:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(245, 158, 11, .3); }
+  #rmTimes.gates .rt-row.gated { border-color: #f59e0b; background: rgba(245, 158, 11, .05); }
+  .rt-row.gated .rt-gl { color: #b45309; }
+  /* Toggle ON: andha step times maatha mudiyaadhu */
+  #rmTimes.gates .rt-row.gated .rt-fields { opacity: .45; pointer-events: none; filter: grayscale(.5); user-select: none; }
+  @media (min-width: 861px) { .rm.wide.gates { width: 1180px; } }
+  @media (max-width: 860px) { #rmTimes.gates .rt-row { grid-template-columns: 1fr; } #rmTimes.gates .rt-gate { flex-direction: row; justify-content: flex-start; padding: 0 16px 14px; } }
+  #rmWhen.lock > * { opacity: .4; pointer-events: none; filter: grayscale(.6); user-select: none; }
+  #rmStep2.lock .rm-opts, #rmStep2.lock .rt-title, #rmStep2.lock #rmTimes { opacity: .4; pointer-events: none; filter: grayscale(.6); user-select: none; }
+  .rm-mx { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); cursor: pointer; flex: none; }
+  .rm-mx:hover { background: var(--c-fff1f3, #fff1f3); color: var(--c-be123c, #be123c); }
+  .rm-mx svg { width: 13px; height: 13px; }
+  .rm-opt small { color: var(--muted); font-size: .82rem; line-height: 1.45; display: block; }
+
+  /* Times table: oru step = oru row (horizontal) */
+  .rt-title { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; font-size: .78rem; font-weight: 800;
+              color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; }
+  .rt-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .rt { display: grid; gap: 10px; }
+  .rt-row { position: relative; display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center;
+            border: 1px solid var(--line); border-radius: 16px; background: var(--card, #fff); transition: .15s ease; }
+  .rt-row:hover { border-color: var(--c-c7d2fe, var(--b1s2, #c6def3)); }
+  .rt-row + .rt-row::before { content: ""; position: absolute; left: 36px; top: -11px; width: 2px; height: 10px; background: var(--c-c7d2fe, var(--b1s2, #c6def3)); }
+  .rt-step { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+  .rt-step .si { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .rt-step .si svg { width: 20px; height: 20px; }
+  .rt-step b { display: block; font-size: .92rem; font-weight: 800; color: var(--text); }
+  .rt-step small { display: block; font-size: .7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .rt-row.g-checkin .si { background: var(--c-eef0ff, var(--b1s, #e9f2fb)); color: var(--b1d, #2f5596); }
+  .rt-row.g-bp .si { background: var(--c-e0f2fe, #e0f2fe); color: #0369a1; }
+  .rt-row.g-waas .si { background: var(--c-dcfce7, #dcfce7); color: var(--c-15803d, #15803d); }
+  .rt-row.g-flown .si { background: var(--c-fef3c7, #fef3c7); color: var(--c-b45309, #b45309); }
+  .rt-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 12px 18px 12px 0; }
+  .rt-f label { display: block; margin-bottom: 6px; font-size: .74rem; font-weight: 700; color: var(--muted);
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ig { display: inline-flex; align-items: stretch; height: 40px; border: 1.5px solid var(--line-strong); border-radius: 11px;
+        background: var(--card, #fff); overflow: hidden; transition: .15s ease; }
+  .ig:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .14); }
+  .ig input { width: 64px; border: 0; outline: none; padding: 0 10px; font: 800 .98rem var(--font, inherit); color: var(--text);
+              background: transparent; text-align: center; -moz-appearance: textfield; }
+  .ig input::-webkit-outer-spin-button, .ig input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .ig select, .ig .unit { border: 0; border-left: 1.5px solid var(--line); outline: none; padding: 0 10px; background: var(--soft);
+                          font: 700 .82rem var(--font, inherit); color: var(--text-2); cursor: pointer; }
+  .ig .unit { display: flex; align-items: center; cursor: default; }
+  /* Default Time: read-only (value mattum theriyum) */
+  .rt.ro .ig { border-color: transparent; background: var(--soft); }
+  .rt.ro .ig input, .rt.ro .ig select { pointer-events: none; }
+  .rt.ro .ig select { -webkit-appearance: none; appearance: none; border-left-color: var(--c-e2e5ef, #e2e5ef); padding-right: 12px; }
+  /* Step 1 row right side: Start on (Date + Time). Default Time-la kooda edit pannalaam */
+  .rt-start { min-width: 0; }   /* fields-ku adutha column (Web Checkin row-la romba right-la poagaadhu) */
+  /* Default Time: Start on / Download on fixed (Settings-la save pannadhu) - maaththa mudiyaadhu */
+  .sdt.ro { border-color: transparent; background: var(--soft); box-shadow: none; }
+  .sdt.ro.set { background: var(--accent-soft); }
+  .sdt.ro .sdt-btn { cursor: default; }
+  .sdt.ro .sdt-x { display: none; }
+  .sdt.ro:hover, .sdt.ro:focus-within { border-color: transparent; box-shadow: none; }   /* Default Time: hover-la colour maaradhu */
+  /* Desktop: 4 columns -> Boarding Pass row-la "Download on" ore line-la; Start on / Download on rendum 4th column-la align */
+  @media (min-width: 861px) {
+    .rm.wide { width: 1060px; }
+    .rt-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .rt-row { grid-template-columns: 172px minmax(0, 1fr); }   /* fields-ku konjam idam -> "Current Date & Time" muzhusaa */
+    /* Columns content-padi: 3rd (Stop after) narrow -> Download on pakkathula; Start on / Download on box-ku adhiga idam */
+    .rt-fields { grid-template-columns: 185px 185px 125px minmax(250px, 1fr); }
+    .rt-fields > .rt-start:nth-child(3) { grid-column: 3 / -1; }   /* Web Checkin row: 2 fields apram udane */
+    .sdt-btn { font-size: .76rem; padding: 0 8px; gap: 7px; letter-spacing: -.01em; }
+    .sdt-btn .ic { width: 24px; height: 24px; }
+  }
+  .sdt { position: relative; display: flex; align-items: center; height: 40px; max-width: 100%; border: 1.5px solid var(--line-strong);
+         border-radius: 11px; background: var(--card, #fff); transition: .15s ease; }
+  .sdt:hover, .sdt:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .sdt-btn { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 0; background: none;
+             cursor: pointer; font: 700 .88rem var(--font, inherit); color: var(--text-2); text-align: left; }
+  .sdt-btn .ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none;
+                 background: var(--accent-soft); color: var(--accent); }
+  .sdt-btn .ic svg { width: 15px; height: 15px; }
+  .sdt-btn span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sdt.set { border-color: var(--accent); background: var(--accent-soft); }
+  .sdt.set .sdt-btn { color: var(--accent); font-weight: 800; }
+  .sdt.set .sdt-btn .ic { background: var(--accent); color: #fff; }
+  .sdt-x { width: 30px; height: 30px; margin-right: 5px; border: 0; border-radius: 8px; background: none; cursor: pointer; flex: none;
+           color: var(--muted); display: grid; place-items: center; }
+  .sdt-x:hover { background: var(--c-fff1f3, #fff1f3); color: var(--c-be123c, #be123c); }
+  .sdt-x svg { width: 14px; height: 14px; }
+  .sdt-x[hidden] { display: none; }
+  /* Start on picker: calendar + time (namma style) */
+  .sdp { position: fixed; z-index: 120; width: 530px; max-width: calc(100vw - 16px); display: grid; grid-template-columns: minmax(0, 1fr) 204px;
+         background: var(--card, #fff); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+         box-shadow: 0 24px 60px rgba(15, 23, 42, .22), 0 2px 6px rgba(15, 23, 42, .08); font-family: var(--font, inherit); }
+  .sdp[hidden] { display: none; }
+  .sdp-cal { padding: 14px 14px 10px; }
+  .sdp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .sdp-head b { font-size: .95rem; font-weight: 800; color: var(--text); }
+  .sdp-nav { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--card, #fff); color: var(--text-2);
+             font: 700 1.2rem/1 var(--font, inherit); cursor: pointer; display: grid; place-items: center; padding-bottom: 3px; }
+  .sdp-nav:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .sdp-nav:disabled { opacity: .35; cursor: default; }
+  .sdp-week, .sdp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .sdp-week span { text-align: center; font-size: .64rem; font-weight: 800; color: var(--muted); text-transform: uppercase; padding: 4px 0 6px; }
+  .sdp-days { row-gap: 3px; }
+  .sdp-d { height: 34px; border: 0; background: none; border-radius: 10px; cursor: pointer; font: 700 .82rem var(--font, inherit); color: var(--text); }
+  .sdp-d:hover:not(:disabled) { background: var(--soft); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .sdp-d.out { color: var(--c-94a3b8, #94a3b8); }
+  .sdp-d:disabled { color: var(--c-cbd5e1, #cbd5e1); cursor: default; }
+  .sdp-d.now { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+  .sdp-d.on { background: var(--accent); color: #fff; box-shadow: 0 4px 10px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  .sdp-time { display: flex; flex-direction: column; gap: 12px; padding: 14px 12px; background: var(--soft); border-left: 1px solid var(--line); }
+  .sdp-tl { display: flex; align-items: center; gap: 6px; font-size: .68rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .sdp-tl svg { width: 13px; height: 13px; }
+  /* Time: normal white card - Hour / Minute type pannalaam (▲▼-um), AM / PM */
+  .sdp .sdp-face { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 10px; border-radius: 14px;
+             background: var(--card, #fff); border: 1px solid var(--line, #e5e8f1); box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
+  .sdp .sdp-clock { display: flex; align-items: center; gap: 6px; }
+  .sdp .sdp-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .sdp .sdp-col button { width: 36px; height: 20px; border: 0; border-radius: 6px; background: none; color: var(--muted, #64748b); cursor: pointer;
+                    display: grid; place-items: center; padding: 0; }
+  .sdp .sdp-col button:hover { background: var(--soft, #f8f9fd); color: var(--accent, #3b6fb6); }
+  .sdp .sdp-col button svg { width: 15px; height: 15px; }
+  .sdp .sdp-col input { width: 52px; height: 44px; box-sizing: border-box; margin: 0; padding: 0; text-align: center; border-radius: 10px;
+                   border: 1.5px solid var(--line-strong, #d3d8e6); background: var(--card, #fff); color: var(--text, #0f172a); outline: none;
+                   font: 800 1.3rem var(--font, inherit); font-variant-numeric: tabular-nums; transition: .12s ease; }
+  .sdp .sdp-col input:focus { border-color: var(--accent, #3b6fb6); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .14); }
+  .sdp .sdp-colon { font-size: 1.3rem; font-weight: 800; color: var(--muted, #64748b); padding-bottom: 2px; }
+  .sdp .sdp-ampm { display: inline-flex; padding: 3px; gap: 3px; border-radius: 10px; background: var(--soft, #f8f9fd); border: 1px solid var(--line, #e5e8f1); }
+  .sdp .sdp-ampm button { border: 0; background: none; padding: 6px 16px; border-radius: 8px; cursor: pointer; font: 800 .8rem var(--font, inherit);
+                     color: var(--text-2, #334155); }
+  .sdp .sdp-ampm button.on { background: var(--accent, #3b6fb6); color: #fff; box-shadow: 0 2px 6px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  /* Current date & time: soft blue pill (icon circle); select aanaa gradient */
+  .sdp .sdp-now { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; box-sizing: border-box; margin: 0; padding: 7px 12px 7px 7px;
+             border-radius: 13px; cursor: pointer; text-align: left; border: 1px solid var(--c-c7d2fe, var(--b1s2, #c6def3));
+             background: var(--accent-soft, #e9f2fb); color: var(--accent, #3b6fb6); font: 800 .8rem/1.2 var(--font, inherit);
+             transition: .15s ease; outline: none; }
+  .sdp .sdp-now .ni { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--card, #fff);
+                 color: var(--accent, #3b6fb6); box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
+  .sdp .sdp-now .ni svg { width: 17px; height: 17px; }
+  .sdp .sdp-now small { display: block; margin-top: 1px; font-size: .68rem; font-weight: 700; opacity: .75; }
+  .sdp .sdp-now:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(var(--b1rgb, 59, 111, 182), .18); }
+  .sdp .sdp-now:focus-visible { box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .25); }
+  .sdp .sdp-now.on { border-color: transparent; color: #fff; background: var(--grad, linear-gradient(135deg, #4f3c99, #3e87c7 50%, #18bcd4));
+                box-shadow: 0 8px 18px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  .sdp .sdp-now.on .ni { background: rgba(255, 255, 255, .2); color: #fff; box-shadow: none; }
+  /* Time pattern: Hour : Minute + AM / PM ore row-la; digits keezha HR / MIN (colours maaradhu) */
+  .sdp .sdp-face { flex-direction: row; justify-content: center; align-items: center; gap: 10px; padding: 12px 10px; }
+  .sdp .sdp-clock { gap: 4px; }
+  .sdp .sdp-col::after { content: attr(data-l); margin-top: 1px; font-size: .58rem; font-weight: 800; letter-spacing: .1em; color: var(--muted, #64748b); }
+  .sdp .sdp-col button { width: 30px; height: 18px; }
+  .sdp .sdp-col input { width: 46px; height: 46px; border: 0; border-radius: 12px; background: var(--soft, #f8f9fd); font-size: 1.45rem; }
+  .sdp .sdp-col input:focus { background: var(--card, #fff); box-shadow: inset 0 0 0 2px var(--accent, #3b6fb6), 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .sdp .sdp-colon { padding-bottom: 14px; }
+  .sdp .sdp-ampm { flex-direction: column; }
+  .sdp .sdp-ampm button { padding: 8px 10px; font-size: .74rem; }
+  /* Current date & time: ore line */
+  .sdp .sdp-now { justify-content: center; gap: 8px; min-height: 42px; padding: 6px 10px 6px 6px; white-space: nowrap; font-size: .78rem; }
+  .sdp .sdp-now .ni { width: 28px; height: 28px; border-radius: 9px; }
+  .sdp .sdp-now .ni svg { width: 15px; height: 15px; }
+  /* Gradient border-kku keezha repeat aagaama (ending-la dark line illa) - Records button maadhiri smooth */
+  .sdp .sdp-now.on { border: 0; padding: 7px 11px 7px 7px; background-origin: border-box; background-repeat: no-repeat; }
+  .sdp-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-top: 1px solid var(--line);
+              background: var(--c-fbfbfe, #fbfbfe); }
+  .sdp-sum { flex: 1; min-width: 0; font-size: .8rem; font-weight: 700; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sdp-sum.err { color: var(--c-be123c, #be123c); white-space: normal; }
+  .sdp-foot button { border: 0; border-radius: 10px; padding: 8px 16px; cursor: pointer; font: 800 .84rem var(--font, inherit); }
+  .sdp-clear { background: var(--card, #fff) !important; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .sdp-set { color: #fff; background: var(--grad, var(--accent)); }
+  @media (max-width: 560px) { .sdp { grid-template-columns: minmax(0, 1fr); } .sdp-time { border-left: 0; border-top: 1px solid var(--line); } }
+
+  @media (max-width: 860px) { .rt-start { grid-column: 1 / -1; } }
+  /* Start on / Download on: ellaa "Current Date & Time" box-um ore size */
+  .rt-start .sdt { width: 250px; max-width: 100%; }
+  /* Automatic: eppo start aaganum (Start now / Set date & time) */
+  .rm-when { margin: 4px 0 6px; }
+  .rm-when .rt-title { margin-top: 18px; }
+  .rm-when-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .rm-seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 13px; background: var(--soft); border: 1px solid var(--line); }
+  .rm-seg button { border: 0; background: none; padding: 9px 16px; border-radius: 10px; cursor: pointer;
+                   font: 700 .85rem var(--font, inherit); color: var(--text-2); display: inline-flex; align-items: center; gap: 7px; }
+  .rm-seg button svg { width: 16px; height: 16px; }
+  .rm-seg button.on { background: var(--card, #fff); color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+  .rm-when-at { display: flex; gap: 12px; flex-wrap: wrap; }
+  .rm-when-at[hidden] { display: none; }
+  .rm-when-at .rt-f .ig input { width: auto; min-width: 150px; text-align: left; font-size: .9rem; }
+  .rm-when-at .sdt.rm-dt { width: 168px; height: 44px; border-radius: 12px; }   /* All Process: Date / Time = namma style picker */
+  .rm-when-at .rm-dt .sdt-btn { font-size: .88rem; font-weight: 700; color: var(--text); }
+  .rm-when-at .rm-dt .sdt-btn .ic { background: var(--accent-soft); color: var(--accent); }
+  .rm-when-at .rm-dt.set .sdt-btn { color: var(--accent); }
+  .rm-when-at .rm-dt.open { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .rm-when-note { margin-top: 8px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .rm-when-note b { color: var(--text); }
+  .rm-err { display: none; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--c-fff1f3, #fff1f3); border: 1px solid var(--c-fecdd3, #fecdd3);
+            color: var(--c-be123c, #be123c); font-size: .84rem; font-weight: 700; }
+  .rm-err:not(:empty) { display: block; }
+  .rm-foot { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--line); background: var(--c-fbfbfe, #fbfbfe); }
+  .rm-foot .flow { flex: 1; min-width: 0; font-size: .8rem; color: var(--muted); font-weight: 600; text-align: center;
+                   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rm-foot .btn { width: auto; padding: 11px 20px; }
+  .rm-foot #rmGo { padding: 11px 26px; }
+  .rm-foot [hidden] { display: none !important; }
+  .rt.ro .ig select { color: var(--text-2); opacity: 1; }
+  @media (max-width: 860px) {
+    .rm-opts.two { grid-template-columns: 1fr; }
+    .rt-row { grid-template-columns: 1fr; }
+    .rt-row + .rt-row::before { display: none; }
+    .rt-fields { grid-template-columns: 1fr 1fr; padding: 0 16px 14px; }
+    .rm-foot .flow { display: none; }
+  }
+  /* Retry button (failed rows) */
+  .rbtn { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; padding: 4px 10px; border-radius: 999px;
+          border: 1px solid var(--c-c7d2fe, var(--b1s2, #c6def3)); background: var(--c-eef0ff, var(--b1s, #e9f2fb)); color: var(--b1d, #2f5596); font: 700 .74rem inherit; font-family: inherit;
+          cursor: pointer; transition: .15s ease; vertical-align: middle; }
+  .rbtn:hover { background: var(--b1, #3b6fb6); color: #fff; border-color: var(--b1, #3b6fb6); }
+  .rbtn svg { width: 12px; height: 12px; }
+  .retry-all { color: var(--b1d, #2f5596) !important; border-color: var(--c-c7d2fe, var(--b1s2, #c6def3)) !important; background: var(--c-eef0ff, var(--b1s, #e9f2fb)) !important; }
+  .retry-all[hidden] { display: none !important; }
+  /* Upload problems: endha row, enna thappu */
+  .probs { display: none; margin-top: 10px; border: 1px solid var(--c-fde68a, #fde68a); background: var(--c-fffbeb, #fffbeb); border-radius: 12px; overflow: hidden; }
+  .probs.show { display: block; }
+  .probs .ph { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-size: .8rem; font-weight: 800; color: var(--c-92400e, #92400e);
+               border-bottom: 1px solid var(--c-fde68a, #fde68a); }
+  .probs ul { list-style: none; margin: 0; padding: 4px 0; max-height: 180px; overflow-y: auto; }
+  .probs li { display: flex; gap: 8px; padding: 5px 12px; font-size: .78rem; color: var(--c-78350f, #78350f); line-height: 1.4; }
+  .probs li b { flex: none; min-width: 48px; color: var(--c-b45309, #b45309); }
+  .probs .more { padding: 6px 12px 9px; font-size: .75rem; color: var(--c-92400e, #92400e); font-weight: 700; }
+  .toast { margin-top: 10px; font-size: .84rem; font-weight: 600; padding: 10px 12px; border-radius: 10px; display: none; }
+  .toast.show { display: block; }
+  #okPopup { position: fixed; left: 50%; bottom: 28px; z-index: 200; display: flex; align-items: center; gap: 10px;
+             padding: 12px 20px 12px 14px; border-radius: 14px; background: #0f5132; color: #fff; font: 700 .92rem var(--font, system-ui);
+             box-shadow: 0 14px 34px rgba(15, 23, 42, .28); transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+             transition: transform .25s ease, opacity .25s ease; }
+  #okPopup.show { transform: translate(-50%, 0); opacity: 1; }
+  #okPopup svg { width: 18px; height: 18px; padding: 4px; border-radius: 50%; background: #22c55e; box-sizing: content-box; }
+  .toast.err { background: var(--err-soft); color: var(--err); border: 1px solid var(--err-line); }
+  .toast.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-line); }
+
+  /* ---------- Queue panel ---------- */
+  main.card { display: flex; flex-direction: column; min-height: 0; padding: 20px 20px 12px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; flex: none; }
+  .stat { min-width: 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); display: flex; align-items: center; gap: 12px; }
+  .stat { cursor: pointer; user-select: none; transition: .15s ease; }
+  .stat:hover { background: var(--card, #fff); border-color: var(--c-c7d2fe, var(--b1s2, #c6def3)); transform: translateY(-1px); }
+  .stat.on { background: var(--card, #fff); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .14); }
+  .stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fnote { display: none; align-items: center; gap: 8px; font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .fnote.show { display: inline-flex; }
+  .fnote button { border: 0; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .75rem; padding: 4px 10px;
+                  border-radius: 999px; cursor: pointer; font-family: inherit; }
+  .nomatch { padding: 28px 12px; text-align: center; color: var(--muted); font-size: .88rem; }
+  .stat .si { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+  .stat .si svg { width: 20px; height: 20px; }
+  .stat .n { font-size: 1.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
+  .stat .l { font-size: .7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
+  .stat.t .si { background: var(--accent-soft); color: var(--accent); }
+  .stat.ok .si { background: var(--ok-soft); color: var(--ok); }
+  .stat.ok .n { color: var(--ok); }
+  .stat.warn .si { background: var(--warn-soft); color: var(--warn); }
+  .stat.warn .n { color: var(--warn); }
+  .stat.err .si { background: var(--err-soft); color: var(--err); }
+  .stat.err .n { color: var(--err); }
+
+  .progress-wrap { display: flex; align-items: center; gap: 12px; margin: 16px 0 14px; flex: none; }
+  .progress { flex: 1; height: 8px; border-radius: 99px; background: var(--c-eceff6, #eceff6); overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; border-radius: inherit; transition: width .6s ease; background: var(--grad); }
+  .pct { font-size: .85rem; font-weight: 800; color: var(--text-2); min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex: none; }
+  .head { flex-wrap: wrap; column-gap: 8px; }   /* All files, download, Retry, Clear: same space */
+  .head h2 { margin: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; flex: none; }
+  .now { font-size: .74rem; font-weight: 700; color: var(--info); padding: 4px 10px; border-radius: 999px;
+         background: var(--c-eff6ff, #eff6ff); border: 1px solid var(--c-bfdbfe, #bfdbfe); white-space: nowrap; }
+  .now:empty { display: none; }
+  .head .btn { width: auto; margin: 0; padding: 8px 14px; font-size: .8rem; }
+
+  /* Scroll aagura list (idhu mattum dhaan scroll) */
+  .list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin-right: -8px; padding-right: 8px; scroll-behavior: smooth; }
+  .list::-webkit-scrollbar, aside::-webkit-scrollbar { width: 8px; }
+  .list::-webkit-scrollbar-thumb, aside::-webkit-scrollbar-thumb { background: var(--c-cfd5e3, #cfd5e3); border-radius: 99px; }
+  .list::-webkit-scrollbar-thumb:hover { background: #aab3c8; }
+  .list::-webkit-scrollbar-track, aside::-webkit-scrollbar-track { background: transparent; }
+
+  /* Table columns: # | PNR | Last Name | Sector | (Phone / Email) | Status */
+  .qhead, .qrow { display: grid; grid-template-columns: 36px 104px minmax(110px, .8fr) 118px minmax(0, 1.7fr); align-items: center; gap: 0 14px; }
+  body[data-kind="checkin"] .qhead, body[data-kind="checkin"] .qrow {
+    grid-template-columns: 36px 104px minmax(100px, .7fr) 118px minmax(150px, 1fr) minmax(0, 1.5fr); }
+  .pax { min-width: 0; overflow-wrap: anywhere; }
+  .qhead {
+    flex: none; padding: 10px 16px; border-radius: 10px; margin-bottom: 8px; background: var(--soft);
+    border: 1px solid var(--line); border-left-width: 4px; font-size: .7rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .07em;
+  }
+  .qrow {
+    padding: 12px 16px; margin-bottom: 8px; border-radius: 12px; background: var(--card, #fff); border: 1px solid var(--line);
+    border-left: 4px solid var(--line-strong); font-size: .9rem; font-weight: 600; color: var(--text-2);
+    transition: background .2s, box-shadow .2s; animation: in .3s ease both;
+  }
+  .qrow:hover { background: var(--c-fafbff, #fafbff); box-shadow: 0 4px 14px rgba(15, 23, 42, .06); }
+  .qrow .idx { color: var(--faint); }
+  /* Saved files: row keezha full width */
+  .flist { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 8px;
+    margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .file { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 8px 7px 10px; border-radius: 10px;
+    background: var(--soft); border: 1px solid var(--line); }
+  .file .fi { width: 30px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none;
+    background: var(--err-soft); color: var(--err); font-size: .58rem; font-weight: 800; letter-spacing: .03em; }
+  .fname { flex: 1; min-width: 0; font-size: .8rem; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file .act { margin-left: 0; padding: 6px 11px; }
+  .secbadge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; white-space: nowrap;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .78rem; font-weight: 700; letter-spacing: .04em;
+    color: var(--accent); background: var(--accent-soft); border: 1px solid var(--c-dcdfff, #dcdfff); }
+  .secbadge i { font-style: normal; color: var(--c-a5abf5, #a5abf5); }
+  .secany { font-size: .78rem; font-weight: 600; color: var(--faint); }
+  .ccell { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: .8rem; font-weight: 600; color: var(--text-2); }
+  .ccell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ccell .miss { color: var(--err); }
+  .stline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tries { font-size: .7rem; font-weight: 700; color: var(--warn); background: var(--warn-soft); border: 1px solid var(--warn-line);
+    padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .qrow.s-done { border-left-color: #10b981; }
+  .qrow.s-running, .qrow.s-downloading { border-left-color: #3b82f6; }
+  .qrow.s-manual, .qrow.s-not_available { border-left-color: #f59e0b; }
+  .qrow.s-error { border-left-color: #f43f5e; }
+  .qrow.s-closed { border-left-color: var(--c-64748b, #64748b); }
+  .jlist { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .journey { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--soft); }
+  .jhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sector { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-weight: 700; color: var(--text); letter-spacing: .04em; }
+  .sector i { font-style: normal; color: var(--faint); margin: 0 6px; }
+  .jmeta { font-size: .78rem; color: var(--muted); font-weight: 600; flex: 1; min-width: 0; }
+  .jsub { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 5px; font-size: .76rem; color: var(--muted); font-weight: 500; }
+  .jsub b { color: var(--text-2); font-weight: 700; }
+  .qrow.active { background: var(--info-soft); border-color: var(--info-line); border-left-color: #3b82f6; box-shadow: 0 6px 18px rgba(37, 99, 235, .1); }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } }
+  .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: .07em; color: var(--text); }
+  .msg { display: block; color: var(--muted); font-size: .76rem; font-weight: 500; margin-top: 5px; line-height: 1.45; overflow-wrap: anywhere; }
+  .auto { display: inline-flex; align-items: flex-start; gap: 6px; margin-top: 6px; padding: 5px 9px; border-radius: 8px;
+          font-size: .74rem; font-weight: 700; line-height: 1.4; color: var(--b1d, #2f5596); background: var(--c-eef0ff, var(--b1s, #e9f2fb)); border: 1px solid var(--c-dcdfff, #dcdfff); }
+  .auto svg { width: 13px; height: 13px; flex: none; margin-top: 2px; }
+
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 99px; font-size: .74rem; font-weight: 700; white-space: nowrap; border: 1px solid;
+    max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+  .st { min-width: 0; }
+  .stline { min-width: 0; }
+  .pill.queued { color: var(--c-64748b, #64748b); background: var(--c-f1f5f9, #f1f5f9); border-color: var(--c-e2e8f0, #e2e8f0); }
+  .pill.running, .pill.downloading { color: var(--info); background: var(--info-soft); border-color: var(--info-line); }
+  .pill.running::before, .pill.downloading::before { animation: pulse 1s ease-in-out infinite; }
+  .pill.manual, .pill.not_available { color: var(--c-b45309, #b45309); background: var(--warn-soft); border-color: var(--warn-line); }
+  .pill.done { color: var(--c-047857, #047857); background: var(--ok-soft); border-color: var(--ok-line); }
+  .pill.closed { color: var(--c-475569, #475569); background: var(--c-f1f5f9, #f1f5f9); border-color: var(--c-cbd5e1, #cbd5e1); }
+  .pill.error { color: var(--c-be123c, #be123c); background: var(--err-soft); border-color: var(--err-line); }
+  .pill.stopped { color: var(--c-475569, #475569); background: var(--c-f1f5f9, #f1f5f9); border-color: var(--c-cbd5e1, #cbd5e1); }
+  .qrow.s-stopped { border-left-color: #94a3b8; }
+  .rbtn.stop { color: var(--c-be123c, #be123c); border-color: var(--err-line); background: var(--err-soft); }
+  .rbtn.stop svg { width: 11px; height: 11px; }
+  .btn.stop-all { color: var(--c-be123c, #be123c); border-color: var(--err-line); }
+  .btn.stop-all[hidden], .btn.retry-all[hidden], .btn.run-held[hidden] { display: none !important; }
+  .legbox { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .leg { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 10px; border-radius: 11px;
+         border: 1px solid var(--line); background: var(--card, #fff); border-left: 4px solid var(--line-strong); }
+  .leg.ok { border-left-color: #10b981; } .leg.na { border-left-color: #f43f5e; background: var(--err-soft); }
+  .leg.err { border-left-color: #f59e0b; }
+  .legsec { font-family: var(--mono, monospace); font-weight: 800; font-size: .82rem; color: var(--text); letter-spacing: .04em; }
+  .legfiles { display: flex; flex-wrap: wrap; gap: 6px; }
+  .legmsg { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; font-weight: 700; color: var(--c-be123c, #be123c); }
+  .legmsg svg { width: 16px; height: 16px; flex: none; }
+  @media (max-width: 640px) { .leg { grid-template-columns: 1fr; gap: 6px; } }
+  .qsearch { display: flex; align-items: center; gap: 8px; margin: 10px 0 12px; max-width: 520px; }
+  .qs-box { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; height: 40px; border-radius: 12px;
+            background: var(--card, #fff); border: 1px solid var(--line-strong, var(--line2, #d3d8e6)); transition: .15s; min-width: 0; }
+  .qs-box:focus-within { border-color: var(--accent, var(--pri, var(--b1, #3b6fb6))); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .qs-box svg { width: 16px; height: 16px; flex: none; color: var(--muted, var(--mute, #64748b)); }
+  .qs-box input { flex: 1; min-width: 0; border: 0 !important; outline: 0; background: transparent !important; box-shadow: none !important;
+                  padding: 0 !important; margin: 0; height: 100%; font: 600 .88rem var(--font, "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); color: var(--text, var(--ink, #0f172a)); }
+  .qs-box input::-webkit-search-cancel-button { display: none; }
+  .qs-x { border: 0; background: var(--soft, #f8f9fd); color: var(--muted, var(--mute, #64748b)); width: 26px; height: 26px; border-radius: 8px;
+          font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0; margin: 0; box-shadow: none; }
+  .qs-x:hover { color: var(--text, var(--ink, #0f172a)); transform: none; }
+  .qs-btn { height: 40px; padding: 0 18px !important; margin: 0 !important; border: 0; border-radius: 12px; cursor: pointer; font: 700 .86rem var(--font, "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+            color: #fff; background: var(--grad); box-shadow: 0 4px 12px rgba(var(--b1rgb, 59, 111, 182), .25); }
+  .qs-btn:disabled { background: var(--soft, #eef0f6) !important; color: var(--faint, #94a3b8) !important; box-shadow: none !important;
+                     cursor: not-allowed; transform: none !important; border: 1px solid var(--line, #e5e8f1); }
+  .qs-note { font-size: .8rem; color: var(--muted, var(--mute, #64748b)); margin: -4px 0 10px; }
+  .qs-note b { color: var(--text, var(--ink, #0f172a)); }
+  @media (max-width: 640px) { .qsearch { max-width: none; } .qs-box input { font-size: 16px; } }
+  .steps-live { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0 0; padding: 8px 10px;
+                 border-radius: 10px; background: var(--card, #fff); border: 1px dashed var(--line-strong); }
+  .steps-live .sl { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 999px; font-size: .7rem;
+                    font-weight: 700; color: var(--muted); background: var(--soft); border: 1px solid var(--line); white-space: nowrap; }
+  .steps-live .sl b { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: .62rem;
+                      background: var(--card, #fff); border: 1px solid var(--line-strong); }
+  .steps-live .sl.done { color: var(--ok); background: var(--ok-soft); border-color: var(--ok-line); padding-left: 8px; }
+  .steps-live .sl.now { color: #fff; background: var(--grad); background-origin: border-box; border-color: transparent; box-shadow: 0 3px 10px rgba(var(--b1rgb, 59, 111, 182), .3);
+                        animation: sl-pulse 1.4s ease-in-out infinite; }
+  .steps-live .sl.now b { background: rgba(255, 255, 255, .25); border-color: transparent; color: #fff; }
+  .steps-live .sl-sep { width: 8px; height: 2px; border-radius: 2px; background: var(--line-strong); }
+  @keyframes sl-pulse { 0%, 100% { box-shadow: 0 3px 10px rgba(var(--b1rgb, 59, 111, 182), .3); } 50% { box-shadow: 0 3px 16px rgba(var(--b1rgb, 59, 111, 182), .55); } }
+  @keyframes pulse { 50% { opacity: .25; transform: scale(.6); } }
+
+  .act { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 9px; font-size: .78rem; font-weight: 700;
+    color: var(--text-2); text-decoration: none; border: 1px solid var(--line-strong); margin-left: 6px; transition: .2s; background: var(--card, #fff); }
+  .act:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .act.primary { color: #fff; border-color: transparent; background: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, .3); }
+  .act.primary:hover { background: var(--c-059669, #059669); color: #fff; }
+
+  .empty { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--muted); gap: 6px; padding: 24px; }
+  .empty .big { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: var(--accent-soft); margin-bottom: 10px; }
+  .empty .big svg { width: 34px; height: 34px; color: var(--accent); transform: rotate(45deg); }
+  .empty b { color: var(--text); font-size: 1.05rem; }
+
+  /* Chinna screen-la normal page scroll */
+  @media (max-width: 1250px) {
+    body[data-kind="checkin"] .qhead, body[data-kind="checkin"] .qrow {
+      grid-template-columns: 30px 96px minmax(90px, .7fr) 108px minmax(130px, 1fr) minmax(0, 1.4fr); gap: 0 10px; }
+  }
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100vh; padding: 16px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    aside { overflow: visible; }
+    main.card { height: 80vh; }
+  }
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 16px; }
+    .qhead { display: none; }
+    .qrow, body[data-kind="checkin"] .qrow { grid-template-columns: 28px 1fr 1fr; gap: 8px; }
+    .qrow > .st, .qrow > .ccell, .qrow > .sec { grid-column: 2 / -1; }
+    .flist { grid-template-columns: minmax(0, 1fr); }
+  }
+/* ===== TeSePr standard header: ellaa app-layum ore height / font size ===== */
+header { min-height: 76px; padding: 10px 20px; box-sizing: border-box; align-items: center; }
+header .brand { gap: 12px; }
+header .logo { width: 46px; height: 46px; border-radius: 13px; flex: none; }
+header .logo svg { width: 24px; height: 24px; }
+.logo svg.ico { transform: none; width: 24px; height: 24px; color: #fff; }
+header h1 { font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         font-size: 1.35rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; margin: 0; white-space: nowrap; }
+header .tabs a { padding: 8px 12px; font-size: .82rem; }
+header .tabs a svg { width: 16px; height: 16px; }
+header .drive { font-size: .82rem; font-weight: 600; padding: 8px 14px; line-height: 1.3; border-radius: 999px; }
+@media (max-width: 600px) { header h1 { font-size: 1.1rem; } }
+/* ===== Responsive: phone (360-600) / tablet (601-1180) / laptop / big PC ===== */
+.app { width: 100%; max-width: 1720px; margin: 0 auto; }
+header > *, .head > *, .grid > *, .hacts > * { min-width: 0; }
+@media (min-width: 1600px) { .grid { grid-template-columns: 400px minmax(0, 1fr); } }
+@media (min-width: 901px) and (max-width: 1180px) { .grid { grid-template-columns: 320px minmax(0, 1fr); } }
+@media (max-width: 1100px) { .framed header > .tabs { display: none; } }
+/* Queue rows -> cards (tablet + phone): PNR + name on top, contact / status below */
+@media (max-width: 1180px) {
+  .qhead { display: none !important; }
+  .qrow, body[data-kind="checkin"] .qrow {
+    grid-template-columns: 28px 96px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center;
+    grid-template-areas: "idx pnr pax sec" "idx ci ci ci" "idx st st st"; }
+  body:not([data-kind="checkin"]) .qrow { grid-template-areas: "idx pnr pax sec" "idx st st st"; }
+  .qrow > .idx { grid-area: idx; align-self: start; }
+  .qrow > .mono { grid-area: pnr; }
+  .qrow > .pax { grid-area: pax; color: var(--text); font-weight: 700; }
+  .qrow > .sec { grid-area: sec; justify-self: end; }
+  .qrow > .ccell { grid-area: ci; flex-direction: row; flex-wrap: wrap; gap: 2px 16px; }
+  .qrow > .ccell span { max-width: 100%; }
+  .qrow > .st { grid-area: st; }
+  .qrow > .flist, .qrow > .jlist { grid-column: 1 / -1; }
+  .flist { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+}
+@media (max-width: 900px) {
+  main.card { height: auto; }
+  .list { flex: none; max-height: 75vh; }
+  .head .btn, .pickbtn { min-height: 40px; }
+}
+@media (max-width: 600px) {
+  .app { padding: 10px; gap: 10px; }
+  .grid, aside { gap: 10px; }
+  header { padding: 12px 14px; min-height: 0; gap: 10px; }
+  header .brand { width: 100%; }
+  header .logo { width: 40px; height: 40px; border-radius: 12px; }
+  header .logo svg, .logo svg.ico { width: 21px; height: 21px; }
+  header h1 { white-space: normal; font-size: 1.15rem; }
+  header .tabs { width: 100%; }
+  header .tabs a { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.2;
+                   padding: 8px 6px; min-height: 40px; font-size: .8rem; }
+  .hright { width: 100%; margin-left: 0; }
+  .hright .drive { width: 100%; }
+  .modes a { padding: 9px 8px; min-height: 40px; }
+  .card { padding: 14px; }
+  .card p.sub { margin-bottom: 12px; }
+  .drop { padding: 18px 12px; }
+  main.card { padding: 14px 12px 10px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat { padding: 10px; gap: 10px; }
+  .stat .si { width: 34px; height: 34px; border-radius: 10px; }
+  .stat .si svg { width: 18px; height: 18px; }
+  .stat .n { font-size: 1.35rem; }
+  .stat .l { font-size: .64rem; letter-spacing: .04em; }
+  .progress-wrap { margin: 12px 0; }
+  .head { gap: 8px; }
+  .head h2 { white-space: normal; flex-wrap: wrap; flex: 1 1 auto; }
+  .fnote { flex-wrap: wrap; }
+  .hacts { width: 100%; justify-content: stretch; }
+  .hacts > * { flex: 1 1 auto; justify-content: center; }
+  .pickbtn { white-space: normal; text-align: center; }
+  .list { margin-right: 0; padding-right: 0; }
+  .qrow, body[data-kind="checkin"] .qrow {
+    grid-template-columns: 20px minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px;
+    grid-template-areas: "idx pnr sec" "idx pax pax" "idx ci ci" "idx st st"; }
+  body:not([data-kind="checkin"]) .qrow { grid-template-areas: "idx pnr sec" "idx pax pax" "idx st st"; }
+  .qrow > .idx { padding-top: 3px; font-size: .8rem; }
+  .qrow > .ccell { flex-direction: column; }
+  .qrow > .st { padding-top: 6px; border-top: 1px dashed var(--line); }
+  .pill { white-space: normal; line-height: 1.35; }
+  .rbtn { margin-left: 0; padding: 7px 14px; min-height: 34px; }
+  .flist { grid-template-columns: minmax(0, 1fr); margin-top: 10px; padding-top: 10px; }
+  .file .act { padding: 8px 12px; }
+  .fname { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+  .probs li { flex-wrap: wrap; gap: 2px 8px; }
+  /* Verify popup: screen-kulla fit, ulla scroll */
+  .rm-back { padding: 10px; }
+  .rm { border-radius: 18px; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+  .rm-head { padding: 14px 14px 12px 16px; gap: 10px; align-items: flex-start; }
+  .rm-head .hi { width: 38px; height: 38px; border-radius: 11px; }
+  .rm-head .hi svg { width: 19px; height: 19px; }
+  .rm-head h3 { font-size: 1.02rem; }
+  .rm-head p { font-size: .8rem; }
+  .rm-body { padding: 14px 14px 16px; }
+  .rm-opt { padding: 12px 40px 12px 12px; gap: 12px; border-radius: 14px; }
+  .rm-opt::after { right: 14px; }
+  .rm-opt .ri { width: 40px; height: 40px; border-radius: 12px; }
+  .rm-opt b { font-size: .95rem; }
+  .rm-opt small { font-size: .78rem; }
+  .rt-title { margin: 16px 0 10px; }
+  .rt-step { padding: 12px 14px 8px; }
+  .rt-step .si { width: 34px; height: 34px; }
+  .rt-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0 14px 14px; }
+  .rt-f label { white-space: normal; overflow: visible; }
+  .ig { display: flex; width: 100%; height: 44px; }
+  .ig input { flex: 1 1 auto; min-width: 0; width: auto; }
+  .ig select, .ig .unit { flex: none; min-width: 104px; font-size: .86rem; }
+  .rm-foot { padding: 12px 14px; gap: 10px; }
+  .rm-foot .btn, .rm-foot #rmGo { flex: 1 1 0; padding: 12px 14px; }
+}
+  /* Ellaa columns center (desktop; phone card view maaraadhu) */
+  @media (min-width: 761px) {
+    .qhead > span, .qrow > * { text-align: center; }
+    .qrow > .st, .qrow > .ccell { align-items: center; }
+    .qrow .stline { justify-content: center; }
+  }
+
+  /* ===== Compact queue: # | PNR | Last Name | Sector | Status | ⌄  (⌄ click -> full details keezha) ===== */
+  .qtoggle { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); background: var(--card, #fff); color: var(--muted);
+             display: grid; place-items: center; cursor: pointer; padding: 0; justify-self: end; transition: .15s ease; }
+  .qtoggle svg { width: 16px; height: 16px; transition: transform .2s ease; }
+  .qtoggle:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .qrow.open .qtoggle { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .qrow.open .qtoggle svg { transform: rotate(180deg); }
+  .qrow { cursor: pointer; }
+  .qrow .qdet { display: none; grid-column: 1 / -1; cursor: default; text-align: left !important; }
+  .qrow.open .qdet { display: block; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); animation: in .2s ease both; }
+  .qdet .qinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; font-size: .84rem; }
+  .qdet .qinfo .ccell { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px 22px; align-items: center; text-align: left; }
+  .qdet .qnotes { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .qdet .qnotes:empty, .qdet .qinfo:empty { display: none; }
+  .qdet .flist, .qdet .jlist { margin-top: 10px; }
+  .qdet .flist { padding-top: 0; border-top: 0; }
+  .qhead > .qh-x { width: 30px; }
+
+  /* Failed / Stopped pill click -> reason popup */
+  button.pill.why { cursor: pointer; font-family: inherit; line-height: inherit; }
+  button.pill.why .wi { width: 13px; height: 13px; flex: none; opacity: .85; }
+  button.pill.why:hover { filter: brightness(.96); box-shadow: 0 0 0 3px rgba(225, 29, 72, .12); }
+  .whypop { position: fixed; z-index: 400; padding: 12px 14px 14px; border-radius: 14px; background: var(--card, #fff);
+            border: 1px solid var(--line, #e5e8f1); box-shadow: 0 18px 44px rgba(15, 23, 42, .2); text-align: left;
+            animation: in .15s ease both; }
+  .whypop[hidden] { display: none; }
+  .whypop .wh { display: flex; align-items: center; gap: 8px; }
+  .whypop .wh b { font-size: .8rem; color: var(--text, #0f172a); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .whypop .wx { margin-left: auto; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line, #e5e8f1); background: none;
+                cursor: pointer; font-size: 1.1rem; line-height: 1; color: var(--muted, #64748b); flex: none; }
+  .whypop .wx:hover { color: var(--err, #e11d48); border-color: var(--err, #e11d48); }
+  .whypop .wt { margin-top: 10px; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #64748b); }
+  .whypop p, .whypop ol { margin: 4px 0 0; font-size: .82rem; line-height: 1.5; color: var(--text-2, #334155); word-break: break-word; }
+  .whypop ol { padding-left: 18px; }
+  .whypop li + li { margin-top: 4px; }
+  @media (min-width: 1181px) {
+    .qhead, .qrow, body[data-kind="checkin"] .qhead, body[data-kind="checkin"] .qrow {
+      grid-template-columns: 40px 120px minmax(120px, 1fr) 140px minmax(0, 1.4fr) 34px; }
+  }
+  @media (min-width: 601px) and (max-width: 1180px) {
+    .qrow, body[data-kind="checkin"] .qrow, body:not([data-kind="checkin"]) .qrow {
+      grid-template-columns: 28px 96px minmax(0, 1fr) auto 30px;
+      grid-template-areas: "idx pnr pax sec tg" "idx st st st st" "det det det det det"; }
+  }
+  @media (max-width: 600px) {
+    .qrow, body[data-kind="checkin"] .qrow, body:not([data-kind="checkin"]) .qrow {
+      grid-template-columns: 20px minmax(0, 1fr) auto 30px;
+      grid-template-areas: "idx pnr sec tg" "idx pax pax pax" "idx st st st" "det det det det"; }
+  }
+  @media (max-width: 1180px) {
+    .qrow > .qtoggle { grid-area: tg; }
+    .qrow > .qdet { grid-area: det; }
+  }
+</style>
+<link rel="stylesheet" href="/assets/css/polish.css?v=5">
+</head>
+<body data-kind="bp">
+<div class="app">
+  <header>
+    <div class="brand">
+      <div>
+        <h1>Boarding Pass Download</h1>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a href="/checkin.html" class="">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+        Web Checkin</a>
+      <a href="/boarding-pass.html" class="on">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+        Boarding Pass Download</a>
+    </nav>
+    <div class="hright">
+      <form class="qsearch" id="qSearch" autocomplete="off" role="search"><span class="qs-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search by PNR or name" aria-label="Search by PNR or name"><button type="button" class="qs-x" title="Clear" aria-label="Clear" hidden>&times;</button></span><button type="submit" class="qs-btn" disabled>Search</button></form>
+      <div class="drive hide" title="">
+        <span class="dot"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Saving to</span> <b id="saveDir"></b>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <aside id="aside" data-mode="bulk">
+      <!-- Bulk Upload / Single Upload (rendu page-layum) -->
+      <nav class="tabs modes">
+        <a href="#" data-mode="bulk" class="on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l4 4M12 13l-4 4"/></svg>
+          Bulk Upload</a>
+        <a href="#" data-mode="single">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          Single Upload</a>
+      </nav>
+      <section class="card" id="bulkCard">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></span>Upload Excel</h2>
+
+        <form id="uploadForm">
+          <label class="drop" id="drop">
+            <input type="file" id="file" name="file" accept=".xlsx,.xlsm">
+            <div class="ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l4 4M12 13l-4 4"/></svg>
+            </div>
+            <strong>Drop your Excel file here</strong>
+            <span>or click to browse · .xlsx</span>
+          </label>
+          <div class="picked" id="picked"></div>
+          <button class="btn" id="startBtn" type="submit" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Verify & Download
+          </button>
+          <div class="toast" id="upToast"></div>
+          <div class="probs" id="upProbs"></div>
+        </form>
+        <a class="link" href="/assets/files/boarding_pass_sample.xlsx?v=1" download="boarding_pass_sample.xlsx">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+          Download sample Excel
+        </a>
+      </section>
+
+      <section class="card" id="singleCard">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Single Upload</h2>
+
+        <form id="singleForm" autocomplete="off">
+          <div class="row2">
+            <div class="field"><label for="pnr">PNR <span class="req">*</span></label><input type="text" id="pnr" maxlength="6" placeholder="ABC123"></div>
+            <div class="field"><label for="sector">Sector</label><input type="text" id="sector" maxlength="12" placeholder="BLR-HYD"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="first">First Name <span class="req">*</span></label><input type="text" id="first" placeholder="RAVI"></div>
+            <div class="field"><label for="last">Last Name <span class="req">*</span></label><input type="text" id="last" placeholder="SHARMA"></div>
+          </div>
+          <!-- Phone Number rendu page-layum mandatory: 10 digit pottaa mattum dhaan button enable aagum -->
+          <div class="contact">
+            <div class="field"><label for="phone">Phone Number <span class="req">*</span></label>
+              <div class="phone"><span>+91</span><input type="tel" id="phone" maxlength="14" inputmode="numeric" placeholder="9876543210" required></div>
+              <div class="fhint" id="phoneHint">Enter a 10-digit mobile number to add this booking.</div></div>
+          </div>
+          <div class="ci-only contact">
+            <div class="field"><label for="email">Email ID <span class="req">*</span></label><input type="email" id="email" placeholder="name@example.com"></div>
+          </div>
+          <button class="btn" type="submit" id="singleBtn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Verify & Download</button>
+          <div class="toast" id="sgToast"></div>
+        </form>
+      </section>
+    </aside>
+
+    <main class="card">
+      <div class="stats">
+        <div class="stat t on" data-f="all" role="button" tabindex="0" title="Show all bookings"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div><div><div class="n" id="sTotal">0</div><div class="l">Total</div></div></div>
+        <div class="stat ok" data-f="done" role="button" tabindex="0" title="Show only these"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m5 12 5 5L20 7"/></svg></div><div><div class="n" id="sDone">0</div><div class="l">Downloaded</div></div></div>
+        <div class="stat warn" data-f="na" role="button" tabindex="0" title="Show only these"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="n" id="sNa">0</div><div class="l">Not Available</div></div></div>
+        <div class="stat err" data-f="err" role="button" tabindex="0" title="Show only these"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div><div><div class="n" id="sErr">0</div><div class="l">Failed</div></div></div>
+      </div>
+      <div class="progress-wrap"><div class="progress"><i id="bar"></i></div><span class="pct" id="pct">0%</span></div>
+
+      <div class="head">
+        <h2>Download Queue <span class="now" id="nowRunning"></span></h2>
+        <span class="fnote" id="fnote"><span id="ftext"></span><button type="button" id="fclear">Show all</button></span>
+        <div class="qfile" id="qFile"></div>
+        <div class="hacts">
+          <!-- Folder-la irundhu Excel select -> Upload Excel box.
+               Web Checkin: Incomplete Checkin; Boarding Pass: Success Checkin + Incomplete Download BP -->
+          
+          <button class="btn run-held" id="runHeldBtn" type="button" hidden title="Start this page's step for this saved file now">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <span>Run</span></button>
+          <button class="btn ghost retry-all" id="retryAllBtn" type="button" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Retry all failed</span></button>
+          <button class="btn ghost stop-all" id="stopAllBtn" type="button" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span>Stop all</span></button>
+          <button class="btn ghost xbtn" id="clearBtn" type="button" title="Clear finished files from this list — results stay in Records" aria-label="Clear finished files"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+      </div>
+
+      <div class="qs-note" id="qsNote" hidden></div>
+      <div class="qhead" id="qhead"><span>#</span><span>PNR</span><span>Last Name</span><span>Sector</span><span>Status</span><span class="qh-x"></span></div>
+      <div class="list" id="list"><div id="rows"></div></div>
+      <div class="empty" id="empty">
+        <div class="big"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+        <b>No bookings yet</b>
+        <div>Upload an Excel file to start downloading boarding passes.</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="rm-back" id="runModal" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+  <div class="rm">
+    <div class="rm-head">
+      <div class="hi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+      <div><h3 id="rmTitle">How do you want to run?</h3><p id="rmSubTxt">Choose one, then press Confirm.</p></div>
+      <button type="button" class="rm-x" id="rmX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="rm-body">
+      <div class="rm-top"><div class="rm-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span id="rmCount"></span></div><button type="button" class="rm-vt" id="rmVt" title="See your company's automatic times"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>View Timer</button></div>
+      <div class="rm-tm" id="rmTm" hidden></div>
+      <div id="vfBox" hidden>
+        <div class="vf-sec first"><span class="vf-n">1</span><span>Excel check</span><span class="vf-note vf-pill" id="vfOther"></span></div>
+        <div class="vf-stats">
+          <div class="vf-stat"><span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>
+            <div><b id="vfTotal">0</b><small>Total Excel Count</small></div></div>
+          <div class="vf-stat e6"><span class="vi">6E</span><div><b id="vfE6">0</b><small>6E Count</small><small class="vf-sub" id="vfDom"></small></div></div>
+          <div class="vf-stat intl" id="vfIntlBox" title="International sector — not available to check in" hidden><span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+            <div><b id="vfIntl">0</b><small>International</small><small class="vf-sub">Can't check in</small></div></div>
+          <div class="vf-stat skip" id="vfSkipBox"><span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>
+            <div><b id="vfSkip">0</b><small>Different Airline</small><small class="vf-sub">Won't run</small></div></div>
+        </div>
+        <div id="vfPhones" hidden>
+          <div class="vf-sec"><span class="vf-n">2</span><span>Mobile Number</span>
+            <button type="button" class="vf-both" id="vfBoth"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Select both</button></div>
+          <div class="vf-ph">
+            <button type="button" class="vf-pick" data-ph="corporate" aria-pressed="false"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>
+              <span><b>Corporate Mobile Number</b><small id="vfCorpN"></small></span></button>
+            <button type="button" class="vf-pick" data-ph="passenger" aria-pressed="false"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>
+              <span><b>Passenger Mobile Number</b><small id="vfPaxN"></small></span></button>
+          </div>
+          <div class="vf-note" id="vfPhNote"></div>
+        </div>
+        <div class="rm-err" id="vfErr"></div>
+        <div class="vf-sec" id="vfRunT"><span class="vf-n" id="vfRunN">3</span><span>How do you want to run?</span></div>
+      </div>
+      <div id="rmStep1">
+        <div class="rm-opts two">
+          <div role="button" tabindex="0" class="rm-opt m" data-mode="manual">
+            <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg></span>
+            <span><b><span id="rmManName">Manual</span> <span class="rm-mwhen" id="rmManWhen">(Immediately)</span></b><small id="rmManTxt">Run now, one time. Only this step — nothing runs after it.</small>
+              <span class="rm-mset" id="rmMSet" hidden>
+                <select id="rmMDay" aria-label="Day"><option value="0">Today</option><option value="1">Tomorrow</option></select>
+                <input type="hidden" id="rmMTime"><label class="rm-mtime" id="rmMTBox"><input type="text" id="rmMTIn" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" aria-label="Time, 24 hour (HH:MM)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></label>
+                <span class="rm-mx" id="rmMX" role="button" title="Run immediately"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+              </span></span>
+            <span class="rm-mlink" id="rmMLink" role="button" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Set time</span>
+          </div>
+          <button type="button" class="rm-opt a" data-mode="auto">
+            <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
+            <span><b id="rmAutoName">All Process</b><small id="rmAutoTxt">Run now and do every next step by itself at the set times.</small></span></button>
+        </div>
+      </div>
+      <div class="rm-when" id="rmWhen" hidden>
+        <div class="rt-title">When to start</div>
+        <div class="rm-when-row">
+          <div class="rm-seg" role="group" aria-label="When to start">
+            <button type="button" data-when="now" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Start now</button>
+            <button type="button" data-when="at"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Set date &amp; time</button>
+          </div>
+          <div class="rm-when-at" id="rmWhenAt" hidden>
+            <input type="hidden" id="rmDate"><input type="hidden" id="rmTime">
+            <div class="rt-f"><label for="rmSBtn-rm">Date</label><div class="sdt rm-dt" id="rmDBox"><button type="button" class="sdt-btn" id="rmSBtn-rm" data-sk="rm" title="Choose the date and time">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span id="rmDTxt"></span></button></div></div>
+            <div class="rt-f"><label for="rmSBtn-rmt">Time</label><div class="sdt rm-dt" id="rmTBox"><button type="button" class="sdt-btn" id="rmSBtn-rmt" data-sk="rm" title="Choose the date and time">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="rmTTxt"></span></button></div></div>
+          </div>
+        </div>
+        <div class="rm-when-note" id="rmWhenNote"></div>
+      </div>
+      <div id="rmStep2" hidden>
+        <div class="rm-tg" id="rmTg" role="switch" aria-checked="false" tabindex="0">
+          <span class="tx"><b id="rmTgName">Save for later — don't start now</b><small id="rmTgTxt">The Excel is saved in All files. Choose it there and press Run to start.</small></span>
+          <span class="rm-sw" aria-hidden="true"></span>
+        </div>
+        <div class="rm-opts two">
+          <button type="button" class="rm-opt d on" data-timing="default">
+            <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span><b>Default Time</b><small id="rmDefTxt"></small></span></button>
+          <button type="button" class="rm-opt d" data-timing="custom">
+            <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+            <span><b>Set Time</b><small id="rmSetTxt">Times set for your company by TeSePr.</small></span></button>
+        </div>
+        <div class="rt-title" id="rtTitle">These times will be used</div>
+        <div class="rt ro" id="rmTimes"></div>
+      </div>
+      <div class="rm-err" id="rmErr"></div>
+    </div>
+    <div class="rm-foot">
+      <button type="button" class="btn ghost" id="rmBack">Cancel</button>
+      <span class="flow" id="rmFlow" style="visibility:hidden" aria-hidden="true"></span>
+      <button type="button" class="btn" id="rmGo" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// Row ⌄ (illa row-la enga click pannaalum): full details open / close. Refresh aanaalum open-aave irukkum.
+const QOPEN = new Set();
+// Failed / Stopped / Closed / Not Available pill click -> enna kaaranam nu popup
+const WHY_STATES = ["error", "closed", "stopped", "not_available"];
+function whyText(r) {
+  if (!WHY_STATES.includes(r.status) || okCheckin(r)) return "";
+  const out = [];
+  String(r.message || "").split(/\s+\|\s+/).map((x) => dedupeLead(x.trim())).filter(Boolean).forEach((x) => out.push(x));
+  (r.legs || []).filter((l) => !(l.status === "saved" || l.status === "already"))
+    .forEach((l) => out.push(`${String(l.sector || "").replace("-", " → ")}: ${l.message || "Boarding Pass Not Available"}`));
+  if (!out.length && r.label && r.label !== LABEL[r.status]) out.push(r.label);
+  return [...new Set(out)].join("\n");
+}
+let WHY_ROWS = {};
+const whyPop = document.createElement("div");
+whyPop.className = "whypop"; whyPop.hidden = true; whyPop.setAttribute("role", "dialog");
+document.body.appendChild(whyPop);
+function closeWhy() { whyPop.hidden = true; whyPop.dataset.id = ""; }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-why]");
+  if (!b) { if (!whyPop.hidden && !whyPop.contains(e.target)) closeWhy(); return; }
+  const r = WHY_ROWS[b.dataset.why];
+  if (!r || whyPop.dataset.id === r.id) return closeWhy();
+  const lines = whyText(r).split("\n");
+  whyPop.dataset.id = r.id;
+  whyPop.className = "whypop " + r.status;
+  whyPop.innerHTML = `<div class="wh"><span class="pill ${r.status}">${esc(r.label || LABEL[r.status] || r.status)}</span>
+      <b>${esc(r.pnr)}${r.last_name ? " · " + esc(r.last_name) : ""}</b><button type="button" class="wx" aria-label="Close">&times;</button></div>
+    <div class="wt">Reason</div>
+    ${lines.length > 1 ? `<ol>${lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : `<p>${esc(lines[0])}</p>`}`;
+  whyPop.querySelector(".wx").onclick = closeWhy;
+  whyPop.hidden = false;
+  const a = b.getBoundingClientRect(), w = Math.min(380, window.innerWidth - 24);
+  whyPop.style.width = w + "px";
+  whyPop.style.left = Math.max(12, Math.min(a.left + a.width / 2 - w / 2, window.innerWidth - w - 12)) + "px";
+  const h = whyPop.offsetHeight, below = a.bottom + 8;
+  whyPop.style.top = (below + h > window.innerHeight - 8 ? Math.max(8, a.top - h - 8) : below) + "px";
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWhy(); });
+window.addEventListener("scroll", closeWhy, true);
+window.addEventListener("resize", closeWhy);
+document.addEventListener("click", (e) => {
+  const row = e.target.closest(".qrow");
+  if (!row || e.target.closest(".qdet") || (e.target.closest("button, a, input, select, label") && !e.target.closest(".qtoggle"))) return;
+  const id = row.id.slice(2), open = !QOPEN.has(id);
+  if (open) QOPEN.add(id); else QOPEN.delete(id);
+  row.classList.toggle("open", open);
+  const t = row.querySelector(".qtoggle");
+  if (t) { t.setAttribute("aria-expanded", open); t.title = open ? "Hide details" : "Show details"; }
+});
+const KIND = "bp";
+const LABEL = {"queued": "Queued", "running": "Opening booking", "manual": "Action needed", "downloading": "Downloading", "done": "Success", "not_available": "Not Available Boarding Pass", "error": "Failed"};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Short popup at the bottom of the page (upload done)
+// Messages = popup at the TOP of the screen, goes away by itself (success 3 s, problem 6 s). kind: ok | err | warn
+function popup(text, kind) {
+  kind = kind === "err" || kind === "warn" ? kind : "ok";
+  if (!document.getElementById("topPopCss")) {
+    const st = document.createElement("style"); st.id = "topPopCss";
+    st.textContent = `
+      #okPopup { position: fixed; left: 50%; top: 22px; bottom: auto; z-index: 2147482000; display: flex; align-items: center; gap: 10px;
+                 max-width: min(560px, calc(100vw - 24px)); padding: 12px 20px 12px 14px; border-radius: 14px; background: #0f5132; color: #fff;
+                 font: 700 .92rem var(--font, system-ui, sans-serif); line-height: 1.4; box-shadow: 0 14px 34px rgba(15, 23, 42, .28);
+                 transform: translate(-50%, -30px); opacity: 0; pointer-events: none; transition: transform .25s ease, opacity .25s ease; }
+      #okPopup.show { transform: translate(-50%, 0); opacity: 1; }
+      #okPopup svg { flex: none; width: 18px; height: 18px; padding: 4px; border-radius: 50%; background: #22c55e; box-sizing: content-box; }
+      #okPopup.err { background: #9f1239; } #okPopup.err svg { background: #f43f5e; }
+      #okPopup.warn { background: #92400e; } #okPopup.warn svg { background: #f59e0b; }`;
+    document.head.appendChild(st);
+  }
+  let el = document.getElementById("okPopup");
+  if (!el) { el = document.createElement("div"); el.id = "okPopup"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  const ICON = { ok: '<path d="m5 12 5 5L20 7"/>', err: '<path d="M18 6 6 18M6 6l12 12"/>', warn: '<path d="M12 7v6M12 17h.01"/>' };
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + ICON[kind] + '</svg><span></span>';
+  el.lastChild.textContent = text;
+  el.className = kind; void el.offsetWidth; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), kind === "ok" ? 3000 : 6000);
+}
+function toast(el, text, kind) {   // upload box-la message illa -> mela popup
+  if (el) { el.className = "toast"; el.textContent = ""; }
+  popup(text, kind);
+}
+
+// ---- Bulk Upload / Single Upload toggle (page-ku tani-ah nyabagam) ----
+function setMode(mode) {
+  $("aside").dataset.mode = mode;
+  document.querySelectorAll(".modes a").forEach((a) => a.classList.toggle("on", a.dataset.mode === mode));
+  try { localStorage.setItem(KIND + "Mode", mode); } catch (e) {}
+}
+document.querySelectorAll(".modes a").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); setMode(a.dataset.mode); }));
+{ let m = "bulk"; try { m = localStorage.getItem(KIND + "Mode") || "bulk"; } catch (e) {} setMode(m); }
+
+// Web Checkin: Uploaded Excel folder-la save aana file
+const savedText = (j) => j.saved_excel ? ` · Saved to Uploaded excel\\${j.saved_excel}`
+  : j.saved_excel_error ? ` · Excel copy not saved: ${j.saved_excel_error}` : "";
+
+// ---- Incomplete / Success folder buttons: folder-la file select -> Upload Excel box-la ----
+document.querySelectorAll(".pickbtn").forEach((btn) => btn.addEventListener("click", async () => {
+  btn.disabled = true;
+  setMode("bulk");
+  toast($("upToast"), `${btn.dataset.name} folder opened on this computer — choose an Excel file…`, "ok");
+  try {
+    const r = await fetch("/api/pick-excel?folder=" + btn.dataset.folder, { method: "POST" });
+    if (r.status === 204) { $("upToast").className = "toast"; return; }  // cancel
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Could not open the folder");
+    const name = decodeURIComponent(r.headers.get("X-File-Name") || "upload.xlsx");
+    const f = new File([await r.blob()], name, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const dt = new DataTransfer(); dt.items.add(f);
+    file.files = dt.files; picked();
+    const note = btn.dataset.folder.startsWith("incomplete")
+      ? ` (after the run, this old Incomplete Excel is replaced by one with only the rows still incomplete)` : "";
+    toast($("upToast"), `Selected ${name} — click "Verify & Download" to start` + note, "ok");
+  } catch (e) { toast($("upToast"), e.message, "err"); }
+  finally { btn.disabled = false; }
+}));
+
+// ---- Verify popup ----
+// TeSePr-oda sondha ID (ORG, e.g. TESEPR): pazhaya maadhiri Manual / Automatic -> Default Time / Set Time (times type pannalaam) -> Start.
+// Matha client ID-ellaam: "<Page> Only" illa "All Process" (company-oda Time Setup-padi) -> Confirm.
+let rmWhen = "now";   // Automatic: "now" illa "at" (Date + Time-la start)
+// ORG times table "Start on" values ("YYYY-MM-DDTHH:MM", kaali = udane): start_at = Step 1, bp_start_at = Web Checkin popup-la Boarding Pass row
+const RS = { start_at: "", bp_start_at: "" };
+let sdpKey = "start_at";   // picker ippo endha box-kku
+let rmVerify = false, rmDone = null, rmPick = "", rmAvail = true, rmOrg = false, rmFields = [], rmTiming = "default", rmInfo = null, rmTimesData = null;
+const PAGE_ONLY = KIND === "checkin" ? "Web Checkin Only" : "Boarding Pass Only";
+const RM_FLOW = KIND === "checkin" ? "Runs: Check-in → Boarding Pass → WhatsApp → Flown" : "Runs: Boarding Pass → WhatsApp → Flown";
+const RM_ICO_GO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const RM_ICO_OK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>';
+const fmtMin = (m) => m >= 60 && m % 60 === 0 ? `${m / 60} hour${m === 60 ? "" : "s"}` : `${m} min`;
+$("rmManTxt").textContent = KIND === "checkin"
+  ? "Web check-in only, one time. No boarding pass download, WhatsApp or Flown after it."
+  : "Download the boarding pass only, one time. No WhatsApp or Flown after it.";
+// "<Page> Only": Set time -> Today / Tomorrow + Time; choose pannina time bracket-la "(Immediately)"-kku badhila varum
+function rmManAt() {   // epoch seconds (0 = time choose pannala)
+  const t = $("rmMTime").value;
+  if ($("rmMSet").hidden || !t) return 0;
+  const d = new Date(); d.setDate(d.getDate() + Number($("rmMDay").value)); 
+  const [h, m] = t.split(":").map(Number); d.setHours(h, m, 0, 0);
+  return Math.round(d.getTime() / 1000);
+}
+function rmManPaint() {
+  const at = rmManAt();
+  $("rmManWhen").textContent = at ? "(" + ($("rmMDay").value === "1" ? "Tomorrow" : "Today") + ", "
+    + (() => { const d = new Date(at * 1000); return rmPad(d.getHours()) + ":" + rmPad(d.getMinutes()); })() + ")"
+    : "(Immediately)";
+  $("rmManWhen").classList.toggle("set", !!at);
+  const tv = $("rmMTime").value;   // type panna time (24 hr, railway time)
+  $("rmMTBox").classList.toggle("set", !!tv);
+  $("rmMTBox").classList.toggle("bad", rmManSoon() || ($("rmMTIn").value.length === 5 && !tv));
+  $("rmMLink").hidden = !$("rmMSet").hidden;
+}
+const RM_GAP = 5 * 60e3;   // Today: ippo-la irundhu 5 nimisham kazhichu thaan
+function rmManMin() { const d = new Date(Date.now() + RM_GAP + 59e3); return rmPad(d.getHours()) + ":" + rmPad(d.getMinutes()); }
+function rmManSoon() { const at = rmManAt(); return !!at && at * 1000 < Date.now() + RM_GAP; }
+function rmManReset() { $("rmMSet").hidden = true; $("rmMDay").value = "0"; $("rmMTime").value = ""; $("rmMTIn").value = ""; $("rmMTBox").classList.remove("bad"); rmManPaint(); }
+function rmManOpts() {   // { mode: "manual" (+ start_at) } illa error text
+  if (!$("rmMSet").hidden && $("rmMTIn").value && !$("rmMTime").value) return "Type the time as HH:MM in 24 hours (e.g. 13:00).";
+  const o = { mode: "manual" }, at = rmManAt();
+  if (!at) return o;
+  if (at * 1000 < Date.now() + RM_GAP) return "Choose a time at least 5 minutes from now (" + rmManMin() + " or later), or Tomorrow.";
+  o.start_at = at;
+  return o;
+}
+["rmMSet", "rmMLink"].forEach((id) => {   // indha boxes click -> card run / select aagaadhu
+  $(id).addEventListener("click", (e) => e.stopPropagation());
+  $(id).addEventListener("keydown", (e) => e.stopPropagation());
+});
+$("rmMLink").addEventListener("click", () => { $("rmMSet").hidden = false; rmManPaint(); $("rmMTIn").focus(); });
+// ---- Time: type pannalaam, 24 hr (railway time) "HH:MM", AM / PM illa; sari-aana time -> rmMTime ----
+$("rmMTIn").addEventListener("input", (e) => {
+  const el = $("rmMTIn"), del = /^delete/.test(e.inputType || "");
+  let h = "", m = "";
+  for (const c of el.value) {   // 00-23 : 00-59 mattum; thappaana digit type aagaadhu
+    if (c === ":") { if (h.length === 1) h = "0" + h; continue; }
+    if (!/\d/.test(c)) continue;
+    if (h.length < 2) { if (!h) h = c > "2" ? "0" + c : c; else if (!(h === "2" && c > "3")) h += c; }
+    else if (m.length < 2 && !(!m && c > "5")) m += c;
+  }
+  const v = h.length === 2 ? h + (m || !del ? ":" + m : "") : h;
+  if (el.value !== v) el.value = v;
+  const t = v.length === 5 ? v : "";
+  if ($("rmMTime").value !== t) { $("rmMTime").value = t; $("rmMTime").dispatchEvent(new Event("input")); }
+  if (rmManSoon()) $("rmErr").textContent = "Today: choose " + rmManMin() + " or later (at least 5 minutes from now).";
+});
+$("rmMTIn").addEventListener("blur", () => {   // mudiyaadha time / Today-la 5 nimishathukku munnaadi -> sivappu
+  $("rmMTBox").classList.toggle("bad", rmManSoon() || (!!$("rmMTIn").value && !$("rmMTime").value));
+});
+$("rmMLink").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("rmMLink").click(); } });
+$("rmMX").addEventListener("click", () => { rmManReset(); $("rmErr").textContent = ""; });
+["rmMDay", "rmMTime"].forEach((id) => $(id).addEventListener("input", () => {
+  $("rmErr").textContent = ""; rmManPaint();
+  if (id === "rmMDay" && rmManSoon()) $("rmErr").textContent = "Today: choose " + rmManMin() + " or later (at least 5 minutes from now).";
+  if (!rmOrg && rmManAt()) { rmPick = "manual"; rmPaint(); }   // client: time kuduthaa indha option select
+}));
+document.querySelector('#rmStep1 .rm-opt.m').addEventListener("keydown", (e) => {   // div card: Enter / Space = click
+  if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.currentTarget.click(); }
+});
+function rmLook() {   // ORG -> pazhaya popup, client -> Only / All Process
+  document.querySelector("#rmStep1 .rm-opts").classList.toggle("two", !rmOrg);
+  $("rmVt").hidden = rmOrg;
+  $("rmManName").textContent = PAGE_ONLY;   // Manual -> "<Page> Only" (ellaa ID-kum)
+  $("rmAutoName").textContent = "All Process";   // Automatic -> "All Process"
+  $("rmAutoTxt").textContent = (KIND === "checkin" ? "Check-in → boarding pass download → WhatsApp → Flown" : "Download → WhatsApp → Flown")
+    + (rmOrg ? ", all by itself at the set times." : ", all by itself at your company's times.");
+  $("rmSetTxt").textContent = rmOrg ? "" : "Times set for your company by TeSePr.";
+  $("rmGo").innerHTML = rmOrg ? RM_ICO_GO + "Start" : RM_ICO_OK + "Confirm";
+}
+const rmPad = (n) => String(n).padStart(2, "0");
+const rmNowTxt = () => new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })
+  .replace(" am", " AM").replace(" pm", " PM");
+function rmWhenReset() {   // popup open: Date/Time box-la current date & time (= upload pannina udane odum)
+  rmWhen = "at";
+  const d = new Date();
+  $("rmDate").value = `${d.getFullYear()}-${rmPad(d.getMonth() + 1)}-${rmPad(d.getDate())}`;
+  $("rmTime").value = `${rmPad(d.getHours())}:${rmPad(d.getMinutes())}`;
+  const t = new Date(); $("rmDate").min = `${t.getFullYear()}-${rmPad(t.getMonth() + 1)}-${rmPad(t.getDate())}`;
+  rmWhenPaint();
+}
+function rmWhenAt() {   // Date + Time -> epoch seconds (0 = thappu)
+  const d = $("rmDate").value, t = $("rmTime").value;
+  if (!d || !t) return 0;
+  const ms = new Date(`${d}T${t}`).getTime();
+  return isFinite(ms) ? Math.round(ms / 1000) : 0;
+}
+function rmWhenPaint() {
+  document.querySelectorAll("#rmWhen [data-when]").forEach((b) => b.classList.toggle("on", b.dataset.when === rmWhen));
+  $("rmWhenAt").hidden = rmWhen !== "at";
+  const at = rmWhenAt();
+  if ($("rmDTxt")) {   // Date / Time boxes-la text
+    const dt = at ? new Date(at * 1000) : null, fut = !!at && at * 1000 > Date.now() + 60e3;
+    $("rmDTxt").textContent = dt ? dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "Choose date";
+    $("rmTTxt").textContent = dt ? dt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }).replace("am", "AM").replace("pm", "PM") : "Choose time";
+    $("rmDBox").classList.toggle("set", fut); $("rmTBox").classList.toggle("set", fut);
+  }
+  $("rmWhenNote").innerHTML = rmWhen === "now" ? "The process starts right after you press " + (rmOrg ? "Start." : "Confirm.")
+    : !at ? "Choose the date and the time."
+    : at * 1000 <= Date.now() + 60e3 ? "Current date &amp; time — the process starts as soon as you upload."
+    : "The process will start on <b>" + esc(new Date(at * 1000).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", hour12: true })) + "</b>. Until then the bookings wait as Scheduled.";
+}
+function rmWhenOpts(opts) {   // Start button: Set date & time-na start_at serkkum; thappu-na error text
+  opts.start_set = 1;   // popup-la mudivu panniyaachu (backend Settings start-ai thirumba podaadhu)
+  let at;
+  if (rmOrg) {   // Times table: Step 1 Start on + (Web Checkin) Boarding Pass Start on
+    const name = { start_at: "Start on", bp_start_at: "Boarding Pass start" };
+    for (const k of Object.keys(RS)) {
+      if (!RS[k] || (k === "bp_start_at" && KIND !== "checkin")) continue;
+      const a = Math.round(new Date(RS[k]).getTime() / 1000);
+      if (!isFinite(a)) return name[k] + ": the date or time is not valid.";
+      if (a * 1000 <= Date.now() + 60e3) continue;   // current / mudinja time = upload pannina udane
+      opts[k] = a;
+    }
+    if (opts.start_at && opts.bp_start_at && opts.bp_start_at <= opts.start_at)
+      return "Boarding Pass start must be later than the Web Checkin start.";
+    return "";
+  } else {
+    return "";   // When to start illa: upload pannina udane odum
+  }
+  if (!at) return "Choose the start date and time.";
+  if (at * 1000 <= Date.now() + 60e3) return "";   // current date & time = upload pannina udane
+  opts.start_at = at;
+  return "";
+}
+document.querySelectorAll("#rmWhen [data-when]").forEach((b) => b.addEventListener("click", () => {
+  rmWhen = b.dataset.when; $("rmErr").textContent = ""; rmWhenPaint();
+  if (rmWhen === "at") $("rmSBtn-rm").focus();
+}));
+["rmDate", "rmTime"].forEach((id) => $(id).addEventListener("input", () => { $("rmErr").textContent = ""; rmWhenPaint(); }));
+// All Process times step toggle: ON = Default Time / Set Time / times table use panna mudiyaadhu; OFF = munnaadi maadhiri
+let rmTgOn = false;
+function rmTgSet(on) {
+  rmTgOn = !!on;
+  $("rmTg").classList.toggle("on", rmTgOn); $("rmTg").setAttribute("aria-checked", String(rmTgOn));
+  // TESEPR (ORG): Default Time / Set Time / times lock; matha company: When to start (Start now / Date / Time) lock
+  $("rmStep2").classList.toggle("lock", rmTgOn && rmOrg);
+  ["#rmStep2 .rm-opts", "#rtTitle", "#rmTimes"].forEach((q) => { document.querySelector(q).inert = rmTgOn && rmOrg; });   // keyboard-laiyum mudiyaadhu
+  $("rmWhen").classList.toggle("lock", rmTgOn && !rmOrg);
+  $("rmWhen").querySelectorAll(":scope > *").forEach((el) => { el.inert = rmTgOn && !rmOrg; });
+  if (rmTgOn) sdpClose();
+}
+function rmTgPlace() {   // Excel upload-la mattum: ORG = times step mela; client = All Process choose pannina adhu keezha
+  const tg = $("rmTg");
+  if (rmOrg) { if (tg.parentNode !== $("rmStep2")) $("rmStep2").prepend(tg); }
+  else if (tg.nextElementSibling !== $("rmWhen")) $("rmWhen").before(tg);
+  tg.classList.toggle("cl", !rmOrg);
+  tg.hidden = true; rmTgOn = false;   // Save for later: ellaa ID-kkum remove (TESEPR: Set Time-la ovvoru step toggle)
+}
+$("rmTg").addEventListener("click", () => { rmTgSet(!rmTgOn); $("rmErr").textContent = ""; });
+$("rmTg").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("rmTg").click(); } });
+function rmShow(step) {   // ORG: step 1 = Manual / Automatic, step 2 = times
+  $("vfBox").hidden = !(rmVerify && step === 1);   // Verify & Run: Excel check + number step 1-la mattum
+  document.querySelector("#runModal .rm").classList.toggle("vf", rmVerify && step === 1);
+  $("rmStep1").hidden = step !== 1; $("rmStep2").hidden = step !== 2;
+  rmTgPlace(); rmTgSet(rmTgOn);
+  $("rmWhen").hidden = true;   // ORG: Start on = Step 1 row right side (times table-kulla)
+  document.querySelector("#runModal .rm").classList.toggle("wide", step === 2);
+  $("rmTitle").textContent = step === 1 ? (rmVerify ? "Verify & Run" : "How do you want to run?") : "All Process — choose the times";
+  $("rmSubTxt").textContent = step === 1 ? (rmVerify ? $("rmCount").textContent : "Choose " + PAGE_ONLY + " or All Process.") : "";
+  $("rmSubTxt").hidden = step === 2;   // Automatic times step-la sub text illa
+  $("rmFlow").textContent = step === 2 ? "" : vfFlowTxt();   // times step-la "Runs: ..." illa
+  $("rmGo").hidden = step !== 2; $("rmGo").disabled = false;
+  $("rmBack").textContent = step === 1 ? "Cancel" : "Back";
+  $("rmErr").textContent = "";
+}
+function rmPaint() {      // client: choose one, then Confirm
+  document.querySelectorAll("#rmStep1 [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === rmPick));
+  $("rmGo").disabled = !rmPick || !!vfBad();
+  $("rmWhen").hidden = true;   // "When to start" remove: client = eppovum Start now
+  rmTgPlace(); rmTgSet(rmTgOn);
+  $("rmFlow").textContent = rmPick === "auto" ? RM_FLOW
+    : rmPick === "manual" ? `Runs: ${KIND === "checkin" ? "Web Checkin" : "Boarding Pass"} only` : vfFlowTxt();
+}
+function vfBad() {   // Verify & Run: run panna mudiyaadha reason ("" = ok)
+  if (!rmVerify || !vfInfo) return "";
+  if (!vfInfo.e6) return "No 6E (IndiGo) rows in this Excel — only 6E bookings can be " + (KIND === "checkin" ? "checked in." : "downloaded.");
+  if (vfInfo.e6 && vfIntlN() >= vfInfo.e6) return "All 6E rows are international — not available to check in.";
+  if (vfInfo.two_phones && !vfPhonePick()) return "Choose at least one mobile number.";
+  return "";
+}
+function vfIntlN() { return KIND === "checkin" && vfInfo ? (vfInfo.intl || 0) : 0; }   // Web Checkin: International rows
+function vfFlowTxt() { return ""; }   // footer-la "N of M rows will run" kaattaadhu
+function rmClose() {   // smooth close: konjam fade aagi apram maraiyum
+  const m = $("runModal");
+  if (m.classList.contains("show") && !m.classList.contains("closing")) {
+    m.classList.add("closing"); clearTimeout(m._ct);
+    m._ct = setTimeout(() => m.classList.remove("show", "closing"), 200);
+  }
+  rmDone = null; sdpClose();
+}
+// Times table (ORG Automatic): oru step = oru row; Default Time-la read-only, Set Time-la type pannalaam
+const STEP_ICON = {
+  "Web Checkin": ["checkin", '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],
+  "Boarding Pass": ["bp", '<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>'],
+  "WhatsApp": ["waas", '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>'],
+  "Flown": ["flown", '<path d="M2 22h20"/><path d="M6.4 17.4 3 14l2-1 4 1.5L15.5 8 6 4l2.5-1.5 11 3 2.4-2.1a1.5 1.5 0 0 1 2.1 2.1L20 9l-1 9-2 1-2.5-6.5-5 4.5"/>'],
+};
+function renderTimes() {
+  const groups = [...new Set(rmFields.map((f) => f.group))];
+  $("rmTimes").innerHTML = groups.map((g, gi) => {
+    const [cls, icon] = STEP_ICON[g] || ["checkin", ""];
+    return `<div class="rt-row g-${cls}">
+      <div class="rt-step"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>
+        <span><small>Step ${gi + 1}</small><b>${esc(g)}</b></span></div>
+      <div class="rt-fields">${rmFields.filter((f) => f.group === g).map((f) => {
+        const hrs = f.unit === "min" && f.value >= 60 && f.value % 60 === 0;
+        return `<div class="rt-f"><label for="rt-${f.key}" title="${esc(f.label)}">${esc(f.label)}</label><div class="ig">
+          <input type="number" id="rt-${f.key}" min="0" step="1" value="${hrs ? f.value / 60 : f.value}">
+          ${f.unit === "min"
+            ? `<select id="ru-${f.key}"><option value="m"${hrs ? "" : " selected"}>Minutes</option><option value="h"${hrs ? " selected" : ""}>Hours</option></select>`
+            : `<span class="unit">tries</span>`}</div></div>`;
+      }).join("")}${gi === 0 ? rmStartField("start_at") : KIND === "checkin" && g === "Boarding Pass" ? rmStartField("bp_start_at") : ""}</div>
+      <div class="rt-gate"><span class="rt-gl">Manually Run</span><button type="button" class="rt-sw${RG[cls] ? " on" : ""}" role="switch" aria-checked="${!!RG[cls]}" data-gate="${cls}"
+        aria-label="${esc(g)}: run from All files" title="ON: ${esc(g)} does not run by itself. Choose the file in ${esc(g === "WhatsApp" ? "WhatsApp Sender" : g)} › All files and press Run."></button></div></div>`;
+  }).join("");
+  setTimesEditable(rmTiming === "custom");
+  rgPaint();
+}
+// Step Run toggles: RG[step] = true -> andha step All files-la Run kudutha dhaan odum (TESEPR + Set Time + Excel mattum)
+const RG = {};
+const rgOk = () => rmOrg && rmVerify && rmTiming === "custom" && !!(rmInfo && rmInfo.gates);
+function rgPaint() {
+  const on = rgOk();
+  // Default Time-laiyum adhe column idam (toggle mattum maraiyum) -> Default / Set Time maathinaalum popup size maaraadhu
+  const cap = rmOrg && rmVerify && !!(rmInfo && rmInfo.gates);
+  $("rmTimes").classList.toggle("gates", cap);
+  $("rmTimes").classList.toggle("gates-off", cap && !on);
+  document.querySelector("#runModal .rm").classList.toggle("gates", cap);
+  $("rmTimes").querySelectorAll(".rt-sw").forEach((b) => {
+    const v = !!RG[b.dataset.gate];
+    b.classList.toggle("on", v); b.setAttribute("aria-checked", String(v));
+    const row = b.closest(".rt-row");
+    row.classList.toggle("gated", on && v);
+    // Toggle ON: indha step times / Start on maatha mudiyaadhu (OFF -> Set Time-la thirumba type pannalaam)
+    row.querySelectorAll(".rt-fields input, .rt-fields select, .rt-fields button").forEach((el) => { el.disabled = (on && v) || rmTiming !== "custom"; });
+    if (on && v && sdpKey && row.querySelector(`[data-sk="${sdpKey}"]`)) sdpClose();
+  });
+}
+$("rmTimes").addEventListener("click", (e) => {
+  const b = e.target.closest(".rt-sw"); if (!b) return;
+  RG[b.dataset.gate] = !RG[b.dataset.gate]; $("rmErr").textContent = ""; rgPaint();
+});
+// Step 1 row right side: "Start on" - oru azhagaana box (calendar icon + "Start now" / "05 Dec 2026, 10:00 AM" + clear).
+// Click -> date & time picker. Kaali = udane start.
+function rmStartTxt(k) {
+  const now = "Current Date & Time";   // kaali / current = udane (Start on, Download on rendukkum)
+  if (!RS[k] || new Date(RS[k]).getTime() <= Date.now() + 60e3) return now;   // current / mudinja = udane
+  const d = new Date(RS[k]);
+  return isFinite(d) ? d.toLocaleString("en-IN", Object.assign({ day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true },
+      d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }))
+    .replace(" am", " AM").replace(" pm", " PM") : now;
+}
+function rmStartSaved() {   // Settings-la save panna Start on / Download on (Default Time-la idhu mattum, fixed)
+  const st = (rmInfo && rmInfo.start) || {};
+  RS.start_at = st.start_at || ""; RS.bp_start_at = KIND === "checkin" ? st.bp_start_at || "" : "";
+}
+function rmStartField(k) {
+  const set = !!RS[k], bp = k === "bp_start_at";
+  return `<div class="rt-f rt-start"><label for="rmSBtn-${k}" title="${bp ? "Leave it as After check-in to download at the time above" : "Leave it as Start now to run right away"}">${bp ? "Download on" : "Start on"}</label>
+    <div class="sdt${set ? " set" : ""}" id="rmSBox-${k}">
+      <button type="button" class="sdt-btn" id="rmSBtn-${k}" data-sk="${k}" title="Choose the date and time">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+        <span id="rmSTxt-${k}">${esc(rmStartTxt(k))}</span></button>
+      <button type="button" class="sdt-x" id="rmSX-${k}" data-sk="${k}" title="Clear" aria-label="Clear start time"${set ? "" : " hidden"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div></div>`;
+}
+function rmStartPaint(k) {
+  k = k || sdpKey;
+  if (!$("rmSBox-" + k)) return;
+  const set = !!RS[k] && new Date(RS[k]).getTime() > Date.now() + 60e3;
+  $("rmSBox-" + k).classList.toggle("set", set);
+  $("rmSTxt-" + k).textContent = rmStartTxt(k);
+  $("rmSX-" + k).hidden = !set;
+}
+// Start on picker (namma style): left calendar, right time (hour / minute / AM-PM), keezha Clear / Set
+const SDP_MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const SDP_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>';
+const SDP_DN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+let sdp = null, sdpView = null, sdpD = null;   // sdpD = { d: "YYYY-MM-DD", h: 1-12, m: 0-55, pm }
+const sdpIso = (d) => `${d.getFullYear()}-${rmPad(d.getMonth() + 1)}-${rmPad(d.getDate())}`;
+function sdpWhen(x) {   // draft -> Date
+  const [y, mo, d] = x.d.split("-").map(Number);
+  return new Date(y, mo - 1, d, (x.h % 12) + (x.pm ? 12 : 0), x.m);
+}
+function sdpFmt(dt) {
+  return dt.toLocaleString("en-IN", { weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true })
+    .replace(" am", " AM").replace(" pm", " PM");
+}
+function sdpFrom(dt) {
+  const H = dt.getHours();
+  return { d: sdpIso(dt), h: H % 12 || 12, m: dt.getMinutes(), pm: H >= 12 };
+}
+function sdpBuild() {
+  if (sdp) return sdp;
+  sdp = document.createElement("div");
+  sdp.className = "sdp"; sdp.hidden = true; sdp.setAttribute("role", "dialog"); sdp.setAttribute("aria-label", "Choose start date and time");
+  sdp.innerHTML = `<div class="sdp-cal">
+      <div class="sdp-head"><button type="button" class="sdp-nav" data-act="prev" aria-label="Previous month">‹</button><b class="sdp-month"></b>
+        <button type="button" class="sdp-nav" data-act="next" aria-label="Next month">›</button></div>
+      <div class="sdp-week"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+      <div class="sdp-days"></div></div>
+    <div class="sdp-time"><div class="sdp-tl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Time</div>
+      <div class="sdp-face">
+      <div class="sdp-clock">
+        <div class="sdp-col" data-l="HR"><button type="button" data-act="h+" aria-label="Hour up">${SDP_UP}</button><input class="sdp-h" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Hour"><button type="button" data-act="h-" aria-label="Hour down">${SDP_DN}</button></div>
+        <span class="sdp-colon">:</span>
+        <div class="sdp-col" data-l="MIN"><button type="button" data-act="m+" aria-label="Minute up">${SDP_UP}</button><input class="sdp-m" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Minute"><button type="button" data-act="m-" aria-label="Minute down">${SDP_DN}</button></div>
+      </div>
+      <div class="sdp-ampm"><button type="button" data-act="am">AM</button><button type="button" data-act="pm">PM</button></div>
+      </div>
+        <button type="button" class="sdp-now" data-act="now" title="Runs as soon as you upload"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Current date &amp; time</span></button></div>
+    <div class="sdp-foot"><span class="sdp-sum"></span><button type="button" class="sdp-clear" data-act="clear">Clear</button>
+      <button type="button" class="sdp-set" data-act="set">Set</button></div>`;
+  document.body.appendChild(sdp);
+  sdp.addEventListener("input", (e) => {   // Hour / Minute type pannalaam
+    const el = e.target;
+    if (!el.matches(".sdp-h, .sdp-m")) return;
+    el.value = el.value.replace(/[^0-9]/g, "").slice(0, 2);
+    const n = parseInt(el.value, 10);
+    if (el.matches(".sdp-h") && n >= 1 && n <= 12) sdpD.h = n;
+    if (el.matches(".sdp-m") && n >= 0 && n <= 59) sdpD.m = n;
+    sdpDraw();
+  });
+  sdp.addEventListener("focusout", (e) => { if (e.target.matches(".sdp-h, .sdp-m")) setTimeout(() => sdpDraw(), 0); });
+  sdp.addEventListener("click", sdpClick);
+  sdp.addEventListener("wheel", (e) => {   // digits mela mouse wheel: mela = koodum, keezha = kurayum
+    const col = e.target.closest(".sdp-col");
+    if (!col) return;
+    e.preventDefault();
+    const up = e.deltaY < 0, isH = !!col.querySelector('[data-act="h+"]');
+    if (isH) sdpD.h = up ? sdpD.h % 12 + 1 : (sdpD.h + 10) % 12 + 1;
+    else sdpD.m = up ? (sdpD.m + 5) % 60 : (sdpD.m + 55) % 60;
+    sdpDraw();
+  }, { passive: false });
+  return sdp;
+}
+function sdpDraw(err) {
+  const q = (s) => sdp.querySelector(s), y = sdpView.getFullYear(), m = sdpView.getMonth(), t = new Date(), today = sdpIso(t);
+  q(".sdp-month").textContent = SDP_MON[m] + " " + y;
+  q('[data-act="prev"]').disabled = y < t.getFullYear() || (y === t.getFullYear() && m <= t.getMonth());
+  const start = new Date(y, m, 1 - ((new Date(y, m, 1).getDay() + 6) % 7));
+  let html = "";
+  for (let i = 0; i < 42; i++) {
+    const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), v = sdpIso(day);
+    const c = ["sdp-d"];
+    if (day.getMonth() !== m) c.push("out");
+    if (v === today) c.push("now");
+    if (v === sdpD.d) c.push("on");
+    html += `<button type="button" class="${c.join(" ")}" data-d="${v}"${v < today ? " disabled" : ""}>${day.getDate()}</button>`;
+  }
+  q(".sdp-days").innerHTML = html;
+  [["h", sdpD.h], ["m", sdpD.m]].forEach(([u, n]) => { const el = q(".sdp-" + u); if (document.activeElement !== el) el.value = rmPad(n); });
+  sdp.querySelectorAll(".sdp-ampm button").forEach((b) => b.classList.toggle("on", (b.dataset.act === "pm") === sdpD.pm));
+  const nw = sdpFrom(new Date());   // Current date & time button: ippo select aagirundhaa highlight
+  sdp.querySelector(".sdp-now").classList.toggle("on", nw.d === sdpD.d && nw.h === sdpD.h && nw.m === sdpD.m && nw.pm === sdpD.pm);
+  const sum = q(".sdp-sum");
+  sum.classList.toggle("err", !!err);
+  const w = sdpWhen(sdpD);
+  sum.textContent = err || (w.getTime() <= Date.now() + 60e3 ? "Current time — runs as soon as you upload"
+    : (sdpKey === "bp_start_at" ? "Download " : "Starts ") + sdpFmt(w));
+}
+function sdpPlace() {
+  const box = sdpKey === "rm" ? $("rmWhenAt") : $("rmSBox-" + sdpKey);
+  if (!sdp || sdp.hidden || !box) return;
+  const r = box.getBoundingClientRect(), w = sdp.offsetWidth, h = sdp.offsetHeight, vw = innerWidth, vh = innerHeight;
+  let top = r.bottom + 8;
+  if (top + h > vh - 8 && r.top - h - 8 >= 8) top = r.top - h - 8;
+  sdp.style.top = Math.max(8, Math.min(top, vh - h - 8)) + "px";
+  sdp.style.left = Math.max(8, Math.min(sdpKey === "rm" ? r.left : r.right - w, vw - w - 8)) + "px";
+}
+function sdpOpen(k) {
+  sdpBuild();
+  sdpKey = k || "start_at";
+  const cur = sdpKey === "rm" ? (rmWhenAt() ? new Date(rmWhenAt() * 1000) : null) : RS[sdpKey] ? new Date(RS[sdpKey]) : null;
+  const base = cur && isFinite(cur) && cur.getTime() > Date.now() ? cur : new Date();   // illana current date & time
+  sdpD = sdpFrom(base);
+  sdpView = new Date(base.getFullYear(), base.getMonth(), 1);
+  sdp.hidden = false; $("rmSBtn-" + sdpKey).setAttribute("aria-expanded", "true");
+  if (sdpKey === "rm") { $("rmDBox").classList.add("open"); $("rmTBox").classList.add("open"); }
+  sdpDraw(); sdpPlace();
+}
+function sdpClose() {
+  if (!sdp || sdp.hidden) return;
+  sdp.hidden = true;
+  if ($("rmDBox")) { $("rmDBox").classList.remove("open"); $("rmTBox").classList.remove("open"); }
+  const b = $("rmSBtn-" + sdpKey); if (b) b.setAttribute("aria-expanded", "false");
+}
+function sdpClick(e) {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const act = b.dataset.act;
+  if (b.dataset.d) sdpD.d = b.dataset.d;
+  else if (act === "prev" || act === "next") sdpView = new Date(sdpView.getFullYear(), sdpView.getMonth() + (act === "next" ? 1 : -1), 1);
+  else if (act === "h+") sdpD.h = sdpD.h % 12 + 1;
+  else if (act === "h-") sdpD.h = (sdpD.h + 10) % 12 + 1;
+  else if (act === "m+") sdpD.m = (sdpD.m + 5) % 60;
+  else if (act === "m-") sdpD.m = (sdpD.m + 55) % 60;
+  else if (act === "am" || act === "pm") sdpD.pm = act === "pm";
+  else if (act === "now") { const n = new Date(); sdpD = sdpFrom(n); sdpView = new Date(n.getFullYear(), n.getMonth(), 1); }
+  else if (sdpKey === "rm" && (act === "clear" || act === "set")) {   // All Process Date / Time boxes
+    if (act === "clear") rmWhenReset();   // Clear = current date & time (upload pannina udane)
+    else { const dt = sdpWhen(sdpD); $("rmDate").value = sdpD.d; $("rmTime").value = `${rmPad(dt.getHours())}:${rmPad(dt.getMinutes())}`; rmWhenPaint(); }
+    $("rmErr").textContent = ""; sdpClose(); $("rmSBtn-rm").focus(); return;
+  }
+  else if (act === "clear") { RS[sdpKey] = ""; $("rmErr").textContent = ""; rmStartPaint(); sdpClose(); return; }
+  else if (act === "set") {
+    const dt = sdpWhen(sdpD);
+    // current (illa konjam munnaadi) time = kaali = upload pannina udane
+    RS[sdpKey] = dt.getTime() <= Date.now() + 60e3 ? "" : `${sdpD.d}T${rmPad(dt.getHours())}:${rmPad(dt.getMinutes())}`;
+    $("rmErr").textContent = ""; rmStartPaint(); sdpClose(); $("rmSBtn-" + sdpKey).focus();
+    return;
+  }
+  sdpDraw();
+}
+$("rmWhenAt").addEventListener("click", (e) => {   // All Process: Date / Time box click -> picker
+  if (!e.target.closest(".sdt-btn")) return;
+  const same = sdp && !sdp.hidden && sdpKey === "rm"; sdpClose(); if (!same) sdpOpen("rm");
+});
+$("rmTimes").addEventListener("click", (e) => {
+  if (e.target.closest(".sdt.ro")) return;   // Default Time: fixed
+  const sb = e.target.closest(".sdt-btn"), sx = e.target.closest(".sdt-x");
+  if (sb) { const same = sdp && !sdp.hidden && sdpKey === sb.dataset.sk; sdpClose(); if (!same) sdpOpen(sb.dataset.sk); }
+  else if (sx) { sdpClose(); RS[sx.dataset.sk] = ""; $("rmErr").textContent = ""; rmStartPaint(sx.dataset.sk); }
+});
+document.addEventListener("mousedown", (e) => {
+  if (sdp && !sdp.hidden && !sdp.contains(e.target) && !e.target.closest(".sdt")) sdpClose();
+});
+document.addEventListener("keydown", (e) => {   // Esc: mudhalla picker mattum close (popup illa)
+  if (e.key === "Escape" && sdp && !sdp.hidden) { e.stopImmediatePropagation(); sdpClose(); const b = $("rmSBtn-" + sdpKey); if (b) b.focus(); }
+}, true);
+setInterval(() => { if ($("runModal").classList.contains("show")) { rmStartPaint("start_at"); rmStartPaint("bp_start_at"); } }, 30000);
+window.addEventListener("resize", sdpPlace);
+window.addEventListener("scroll", sdpPlace, true);
+function setTimesEditable(on) {
+  $("rmTimes").classList.toggle("ro", !on);
+  $("rmTimes").querySelectorAll(".rt-f:not(.rt-start) input, .rt-f:not(.rt-start) select").forEach((el) => { el.disabled = !on; });
+  $("rmTimes").querySelectorAll(".sdt").forEach((b) => {   // Default Time: Start on / Download on fixed
+    b.classList.toggle("ro", !on);
+    b.querySelectorAll("button").forEach((x) => { x.disabled = !on; });
+  });
+  $("rtTitle").textContent = on ? "Type your times — used only for this upload" : "These times will be used — saved in Settings";
+  if (typeof rgPaint === "function") rgPaint();
+}
+async function rmLoad() {
+  try { rmInfo = await (await fetch("/api/run-defaults?kind=" + KIND)).json(); } catch (e) { /* old value stays */ }
+  return rmInfo;
+}
+function rmData(j) {      // run-defaults vandhadhum: times / View Timer / available
+  rmTimesData = j || null;
+  rmAvail = !j || j.available !== false;
+  rmFields = (j && j.fields) || [];
+  $("rmDefTxt").textContent = j && j.available === false ? "All Process is not available (database not connected)."
+    : j ? "" : "Could not load the saved times.";
+  document.querySelector('#rmStep1 [data-mode="auto"]').classList.toggle("off", !rmOrg && !rmAvail);
+  if (rmOrg) { if (rmTiming !== "custom") renderTimes(); }
+  else if (!$("rmTm").hidden) rmTimer(true);
+}
+rmLoad();   // page open-la: ORG-aa client-aa nu munnaadiye theriyanum
+async function askRun(what, done, verify) {   // verify = Excel upload: Excel check + mobile number same popup-la
+  rmVerify = !!verify; rmDone = done; rmPick = ""; rmManReset(); rmTgSet(false); Object.keys(RG).forEach((k) => delete RG[k]); rmTiming = "default"; rmTimer(false); RS.start_at = ""; RS.bp_start_at = ""; rmWhenReset();
+  if (!rmInfo) await rmLoad();
+  rmOrg = !!(rmInfo && rmInfo.org);
+  rmLook();
+  // Settings-la save panna Start on / Download on (Automatic Time Setup illa client Set Time) -> box-la munnaadiye
+  const st = (rmInfo && rmInfo.start) || {};
+  rmStartSaved();
+  if (!rmOrg && st.start_at) { rmWhen = "at"; [$("rmDate").value, $("rmTime").value] = st.start_at.split("T"); rmWhenPaint(); }
+  $("rmCount").textContent = what;
+  document.querySelectorAll("[data-timing]").forEach((b) => b.classList.toggle("on", b.dataset.timing === "default"));
+  rmShow(1);
+  if (!rmOrg) { $("rmSubTxt").textContent = rmVerify ? $("rmCount").textContent : "Choose one, then press Confirm."; $("rmGo").hidden = false; rmPaint(); }
+  rmData(rmInfo);
+  clearTimeout($("runModal")._ct); $("runModal").classList.remove("closing"); $("runModal").classList.add("show");
+  rmLoad().then((j) => { if (j && rmDone === done) rmData(j); });   // latest times
+}
+document.querySelectorAll("#rmStep1 [data-mode]").forEach((b) => b.addEventListener("click", () => {
+  const vb = vfBad(); if (vb) { $("rmErr").textContent = vb; return; }
+  if (rmOrg) {
+    if (b.dataset.mode === "manual") {
+      const o = rmManOpts(); if (typeof o === "string") { $("rmErr").textContent = o; return; }
+      const d = rmDone; rmClose(); if (d) d(o);
+    }
+    else rmShow(2);
+    return;
+  }
+  if (b.dataset.mode === "auto" && !rmAvail) { $("rmErr").textContent = "All Process is not available (database not connected)."; return; }
+  rmPick = b.dataset.mode; $("rmErr").textContent = ""; rmPaint();
+}));
+document.querySelectorAll("[data-timing]").forEach((b) => b.addEventListener("click", () => {
+  rmTiming = b.dataset.timing;
+  document.querySelectorAll("[data-timing]").forEach((x) => x.classList.toggle("on", x === b));
+  sdpClose();
+  if (rmTiming === "custom") setTimesEditable(true);
+  else { rmStartSaved(); renderTimes(); }  // Default -> saved times + saved Start on / Download on thirumba
+  $("rmErr").textContent = "";
+}));
+$("rmBack").addEventListener("click", () => { if (rmOrg && $("rmStep1").hidden) rmShow(1); else rmClose(); });
+$("rmX").addEventListener("click", rmClose);
+$("runModal").addEventListener("click", (e) => { if (e.target.id === "runModal") rmClose(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("runModal").classList.contains("show")) rmClose(); });
+$("rmGo").addEventListener("click", () => {
+  const vb = vfBad(); if (vb) { $("rmErr").textContent = vb; return; }
+  if (!rmOrg) {   // Confirm: edhaavadhu onnu choose pannina dhaan
+    if (!rmPick) return;
+    const hold = rmPick === "auto" && rmTgOn && rmVerify;   // toggle ON: save to All files, ippo odaadhu
+    if (hold && !(rmInfo && rmInfo.hold)) { $("rmErr").textContent = "Save for later needs the updated backend. Restart AshFlyer (run_all.bat) on the PC, then try again."; return; }   // pazhaya backend: odidum - anuppaadhu
+    const o = rmPick === "manual" ? rmManOpts() : { mode: "auto", timing: "company", ...(hold ? { hold: 1 } : {}) };
+    if (typeof o === "string") { $("rmErr").textContent = o; return; }
+    const bad = o.mode === "auto" && !hold ? rmWhenOpts(o) : "";
+    if (bad) { $("rmErr").textContent = bad; return; }
+    const d = rmDone; rmClose();
+    if (d) d(o);
+    return;
+  }
+  if (rmTgOn && rmVerify && !(rmInfo && rmInfo.hold)) { $("rmErr").textContent = "Save for later needs the updated backend. Restart AshFlyer (run_all.bat) on the PC, then try again."; return; }   // pazhaya backend: odidum
+  if (rmTgOn && rmVerify) { const d = rmDone; rmClose(); if (d) d({ mode: "auto", timing: "default", hold: 1 }); return; }   // toggle ON: save only
+  const opts = { mode: "auto", timing: rmTiming };
+  const badWhen = rmWhenOpts(opts);
+  if (badWhen) { $("rmErr").textContent = badWhen; return; }
+  if (rmTiming === "custom") {
+    for (const f of rmFields) {
+      const raw = $("rt-" + f.key).value.trim(), n = Number(raw);
+      const mult = f.unit === "min" && $("ru-" + f.key).value === "h" ? 60 : 1;
+      const v = Math.round(n * mult);
+      if (raw === "" || !isFinite(n) || v < f.low || v > f.high) {
+        $("rmErr").textContent = `${f.group} - ${f.label}: enter ` +
+          (f.unit === "min" ? `${fmtMin(f.low)} to ${fmtMin(f.high)}.` : `${f.low} to ${f.high} tries.`);
+        $("rt-" + f.key).focus();
+        return;
+      }
+      opts[f.key] = v;
+    }
+  }
+  const gates = rgOk() ? Object.keys(RG).filter((k) => RG[k]) : [];
+  if (gates.length) opts.gates = gates.join(",");
+  const d = rmDone; rmClose(); if (d) d(opts);
+});
+function runText(o) {
+  if (o.mode === "manual") return PAGE_ONLY + (o.start_at ? " (starts " + new Date(o.start_at * 1000).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true }) + ")" : "");
+  return o.timing === "company" ? "All Process" : o.timing === "custom" ? "All Process (your times)" : "All Process (default time)";
+}
+// View Timer: company-oda Automatic times (Settings > Clients > Time Setup) - read only, popup-kulla
+const RM_TM = [
+  ["Check-in", "#3b6fb6", [["checkin.after_open_min", "Start after open"], ["checkin.retry_min", "Retry every"]]],
+  ["Boarding Pass", "#18bcd4", [["bp.after_checkin_min", "Download after check-in"], ["bp.interval_min", "Retry every"], ["bp.max_checks", "Stop after"]]],
+  ["WhatsApp", "#16a34a", [["waas.delay_min", "Send after download"]]],
+  ["Flown", "#f59e0b", [["flown.after_dep_min", "Check after departure"], ["flown.retry_min", "Retry after"], ["flown.max_checks", "Stop after"]]],
+];
+const RM_TM_GATE = { "Check-in": "checkin", "Boarding Pass": "bp", WhatsApp: "waas", Flown: "flown" };
+function rmFmt(f, v) {
+  if (f.unit !== "min") return `${v} ${v === 1 ? "try" : "tries"}`;
+  if (v < 60) return `${v} min`;
+  const h = Math.floor(v / 60), m = v % 60;
+  return m ? `${h}h ${m}m` : `${h} hour${h === 1 ? "" : "s"}`;
+}
+function rmTimer(show) {
+  $("rmTm").hidden = !show; $("rmVt").classList.toggle("on", show);
+  if (!show) return;
+  const j = rmTimesData;
+  if (!j) { $("rmTm").innerHTML = '<div class="rm-tm-h">Loading the times…</div>'; return; }
+  const by = Object.fromEntries((j.fields || []).map((f) => [f.key, f]));
+  $("rmTm").innerHTML = `<div class="rm-tm-h"><span>Automatic times</span>${j.has_set ? "<small>Set Time · " + esc(j.company || "") + "</small>" : ""}</div>
+    <div class="rm-tm-g">${RM_TM.filter(([, , rows]) => rows.some(([k]) => by[k])).map(([title, color, rows]) =>
+      j.has_set && (j.manual_steps || []).includes(RM_TM_GATE[title])   // Set Time-la "Manually Run" ON aana step: times illa
+        ? `<div class="rm-tm-c man"><h5><i style="background:${color}"></i>${esc(title)}</h5><div class="rm-tm-r"><span>Runs when you press Run in All files</span><b>Manually Run</b></div></div>`
+        : `<div class="rm-tm-c"><h5><i style="background:${color}"></i>${esc(title)}</h5>${rows.filter(([k]) => by[k]).map(([k, label]) => {
+        const f = by[k], v = j.has_set && f.set != null ? f.set : f.value;
+        return `<div class="rm-tm-r"><span>${esc(label)}</span><b>${esc(rmFmt(f, v))}</b></div>`;
+      }).join("")}${rmTmStart(title, j)}</div>`).join("")}</div>`;
+}
+// View Timer: Start on / Download on (company Set Time illana Automatic Time Setup; future mattum varum)
+function rmTmStart(title, j) {
+  const st = j.start || {};
+  const f = (v) => v ? new Date(v).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })
+    .replace(" am", " AM").replace(" pm", " PM") : "";
+  let label, val;
+  const CUR = "Current Date & Time";   // set pannalanaa (udane) - date / time kaattaadhu
+  if (title === "Check-in") { label = "Start on"; val = f(st.start_at) || CUR; }
+  else if (title === "Boarding Pass" && KIND === "checkin") { label = "Download on"; val = f(st.bp_start_at) || CUR; }
+  else if (title === "Boarding Pass") { label = "Start on"; val = f(st.start_at) || CUR; }
+  else return "";
+  return `<div class="rm-tm-r"><span>${label}</span><b>${esc(val)}</b></div>`;
+}
+$("rmVt").addEventListener("click", () => rmTimer($("rmTm").hidden));
+
+
+// ---- Upload ----
+const drop = $("drop"), file = $("file");
+function picked() {
+  const f = file.files[0];
+  $("picked").textContent = f ? "📄 " + f.name : "";
+  $("startBtn").disabled = !f;
+}
+file.addEventListener("change", picked);
+["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((e) => drop.addEventListener(e, () => drop.classList.remove("over")));
+drop.addEventListener("drop", (ev) => { ev.preventDefault(); if (ev.dataTransfer.files.length) { file.files = ev.dataTransfer.files; picked(); } });
+
+$("uploadForm").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  if (!file.files[0]) return;
+  verifyExcel();   // mudhalla Verify popup (counts + number), Next -> Manual / Automatic
+});
+// ---- Verify Excel (upload-kku munnaadi): Total Excel / 6E count + Corporate / Passenger Mobile Number -> Next -> Manual / Automatic
+let vfInfo = null, vfPicks = new Set(["passenger"]);
+const VF_NAME = { corporate: "Corporate", passenger: "Passenger" };
+function vfPhonePick() {   // upload-kku: corporate / passenger / both ("" = Excel-la oru number column mattum)
+  if (!vfInfo || !vfInfo.two_phones) return "";
+  return vfPicks.size === 2 ? "both" : [...vfPicks][0] || "";
+}
+function vfPaint() {
+  const j = vfInfo || {};
+  document.querySelectorAll("#vfBox .vf-pick").forEach((b) => {
+    const on = vfPicks.has(b.dataset.ph); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  });
+  $("vfBoth").classList.toggle("on", vfPicks.size === 2);
+  const pick = vfPhonePick(), wa = KIND === "checkin" ? "Check-in and WhatsApp use" : "WhatsApp uses";
+  $("vfPhNote").innerHTML = j.two_phones && !pick ? "Choose at least one mobile number." : "";   // number choose pannalanaa mattum
+  $("vfErr").textContent = j.e6 && vfIntlN() < j.e6 ? "" : vfBad();
+  if (!vfBad()) $("rmErr").textContent = "";
+  if (!rmOrg) rmPaint(); else if (!$("rmStep1").hidden) $("rmFlow").textContent = vfFlowTxt();
+}
+async function verifyExcel() {
+  const f = file.files[0];
+  if (!f) return;
+  const btn = $("startBtn"); btn.disabled = true;
+  const fd = new FormData(); fd.append("file", f);
+  try {
+    const r = await fetch("/api/upload/check?kind=" + KIND, { method: "POST", body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Could not read the Excel.");
+    vfInfo = j; vfPicks = new Set(["passenger"]);
+    $("vfTotal").textContent = j.total; $("vfE6").textContent = j.e6;
+    const other = j.total - j.e6;
+    $("vfOther").className = "vf-note vf-pill" + (other ? " warn" : "");
+    $("vfOther").innerHTML = !j.has_airline ? "No Airline column in this Excel — all rows are taken as 6E." : "";   // Different Airline count tile-la mattum
+    $("vfPhones").hidden = !j.two_phones;
+    $("vfCorpN").textContent = `${j.corp} of ${j.e6} rows have a number`;
+    $("vfPaxN").textContent = `${j.pax} of ${j.e6} rows have a number`;
+    $("vfSkip").textContent = other; $("vfSkipBox").classList.toggle("zero", !other);
+    $("vfRunN").textContent = j.two_phones ? "3" : "2";
+    const intlOn = KIND === "checkin", intl = intlOn ? (j.intl || 0) : 0;   // International: Web Checkin mattum
+    $("vfIntlBox").hidden = !intlOn; $("vfIntl").textContent = intl; $("vfIntlBox").classList.toggle("zero", !intl);
+    $("vfE6").textContent = j.e6 - intl;   // 6E Count = Domestic 6E mattum (International thaniya)
+    $("vfDom").textContent = intlOn ? "Domestic" : "";
+    document.querySelector("#vfBox .vf-stats").classList.toggle("four", intlOn);
+    document.querySelector("#runModal .rm").classList.toggle("four", intlOn);
+    document.querySelector("#runModal .rm").classList.toggle("noph", !j.two_phones);
+    await askRun(`File: ${f.name} · ${j.e6 - intl} × 6E`, (opts) => {
+      const pick = vfPhonePick();
+      uploadNow(Object.assign({}, opts, pick ? { phone_pick: pick } : {}));
+    }, true);
+    vfPaint();
+  } catch (e) { toast($("upToast"), e.message, "err"); }
+  btn.disabled = !file.files[0];
+}
+document.querySelectorAll("#vfBox .vf-pick").forEach((b) => b.addEventListener("click", () => {
+  vfPicks.has(b.dataset.ph) ? vfPicks.delete(b.dataset.ph) : vfPicks.add(b.dataset.ph); vfPaint();
+}));
+$("vfBoth").addEventListener("click", () => { vfPicks = vfPicks.size === 2 ? new Set(["passenger"]) : new Set(["corporate", "passenger"]); vfPaint(); });
+function showProblems(list, total) {
+  const box = $("upProbs");
+  if (!list || !list.length) { box.className = "probs"; box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="ph">⚠ ${total} row${total > 1 ? "s" : ""} in the Excel need${total > 1 ? "" : "s"} checking</div>
+    <ul>${list.slice(0, 50).map((p) => `<li><b>Row ${p.row}</b><span>${p.pnr ? esc(p.pnr) + " · " : ""}${esc(p.problem)}</span></li>`).join("")}</ul>
+    ${total > 50 ? `<div class="more">+ ${total - 50} more row(s)</div>` : ""}`;
+  box.className = "probs show";
+}
+async function uploadNow(opts) {
+  if (!file.files[0]) return;
+  showProblems([]);
+  const btn = $("startBtn"); btn.disabled = true;
+  const fd = new FormData(); fd.append("file", file.files[0]);
+  Object.entries(opts).forEach(([k, v]) => fd.append(k, v));
+  try {
+    const r = await fetch("/api/upload?kind=" + KIND, { method: "POST", body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Upload failed");
+    showProblems(j.problems, j.problem_count || 0);
+    const miss = KIND === "checkin" && j.no_contact ? ` · ${j.no_contact} without Phone / Email (check the Excel columns)` : "";
+    if (j.held) { $("upToast").className = "toast"; popup(j.message || "Saved to All files"); }   // toggle ON: odala
+    else if (j.saved_excel_error) toast($("upToast"), savedText(j), "err");   // only a real problem is shown
+    else { $("upToast").className = "toast"; popup("Uploaded successfully" + (j.different_airline ? ` · ${j.different_airline} different airline (not run)` : "")); }
+    file.value = ""; picked(); refresh();
+  } catch (e) { toast($("upToast"), e.message, "err"); btn.disabled = false; }
+}
+
+// ---- Single ----
+// Phone Number: '+91 98765 43210' / '098765-43210' -> '9876543210' (server-la bp.clean_phone maadhiriye)
+function cleanPhone(v) {
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return d;
+}
+function checkPhone() {
+  const d = cleanPhone($("phone").value), ok = d.length === 10, hint = $("phoneHint");
+  $("singleBtn").disabled = !ok;   // 10 digit phone pottaa mattum dhaan submit
+  if (ok) { hint.textContent = ""; hint.className = "fhint"; }
+  else if (!d) { hint.textContent = "Enter a 10-digit mobile number to add this booking."; hint.className = "fhint"; }
+  else { hint.textContent = `${d.length} digits entered, 10 needed.`; hint.className = "fhint bad"; }
+  return ok;
+}
+$("phone").addEventListener("input", checkPhone);
+checkPhone();
+
+$("singleForm").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  if (!checkPhone()) { $("phone").focus(); return; }
+  const pnr = $("pnr").value.trim().toUpperCase(), last = $("last").value.trim().toUpperCase();
+  const first = $("first").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(pnr) || !first || !last) {
+    toast($("sgToast"), "Enter a 6-character PNR, First Name and Last Name.", "err");
+    (!/^[A-Z0-9]{6}$/.test(pnr) ? $("pnr") : !first ? $("first") : $("last")).focus();
+    return;
+  }
+  askRun(`PNR ${pnr} · ${first} ${last}`, singleNow);
+});
+async function singleNow(opts) {
+  try {
+    const r = await fetch("/api/single?kind=" + KIND, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pnr: $("pnr").value, first_name: $("first").value, last_name: $("last").value,
+                             sector: $("sector").value, phone: $("phone").value, email: $("email").value, ...opts }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Failed");
+    if (j.saved_excel_error) toast($("sgToast"), savedText(j), "err");
+    else { $("sgToast").className = "toast"; popup("Uploaded successfully"); }
+    $("pnr").value = ""; $("first").value = ""; $("last").value = ""; $("sector").value = ""; $("phone").value = ""; $("email").value = ""; checkPhone(); refresh();
+  } catch (e) { toast($("sgToast"), e.message, "err"); }
+}
+
+$("clearBtn").addEventListener("click", async () => { if (!(await askStop("Finished files (Done / Stopped) will be removed from this list. Their results stay in Records.", "Do you want to clear?", {ok: "Confirm", cancel: "Cancel", icon: "x"}))) return; await fetch("/api/clear?kind=" + KIND, { method: "POST" }); refresh(); });
+
+// ---- Row cells ----
+function sectorHtml(r) {
+  const sec = r.sector || r.sector_found;   // sector_found: "Any open" upload-ku IndiGo-la irundha sector
+  if (!sec) return `<span class="secany">${KIND === "checkin" ? "Any open" : "All sectors"}</span>`;
+  return String(sec).split(/\s*,\s*/).filter(Boolean).map((one) =>
+    `<span class="secbadge">${one.split(/[-\s>→]+/).filter(Boolean).map(esc).join("<i>→</i>")}</span>`).join(" ");
+}
+function contactHtml(r) {
+  return `<span class="ccell ci-only">
+    <span class="${r.phone ? "" : "miss"}">${r.phone ? "+91 " + esc(r.phone) : "No phone"}</span>
+    <span class="${r.email ? "" : "miss"}" title="${esc(r.email)}">${r.email ? esc(r.email) : "No email"}</span></span>`;
+}
+function legsHtml(r) {
+  // Rendu / adhigam sectors-na: ovvoru sector-kkum adhoda file, illana "Not Available — <IndiGo reason>"
+  const legs = r.legs || [];
+  if (KIND !== "bp" || legs.length < 2 && !(legs.length === 1 && legs[0].status === "not_available")) return "";
+  return `<div class="legbox">${legs.map((l) => {
+    const files = (r.files || []).filter((f) => (l.files || []).includes(f.name));
+    const ok = l.status === "saved" || l.status === "already";
+    return `<div class="leg ${ok ? "ok" : l.status === "not_available" ? "na" : "err"}">
+      <span class="legsec">${esc(l.sector.replace("-", " → "))}</span>
+      ${ok && files.length ? `<div class="legfiles">${files.map((f) => `
+        <span class="file"><span class="fi">PDF</span>
+          <span class="fname" title="${esc(f.name)}">${esc(f.name.replace(/\.pdf$/i, "").replace(/_/g, " · "))}</span>
+          <a class="act primary" href="/file/${r.id}/${f.n}" target="_blank">Open</a>
+          <a class="act" href="/file/${r.id}/${f.n}?dl=1" title="Download">&#8681;</a></span>`).join("")}</div>`
+        : `<span class="legmsg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>${esc(l.message || "Boarding Pass Not Available")}</span>`}
+    </div>`;
+  }).join("")}</div>`;
+}
+function filesHtml(r) {
+  const files = r.files || [];
+  if (!files.length || legsHtml(r)) return "";
+  return `<div class="flist">${files.map((f) => `
+    <span class="file">
+      <span class="fi">PDF</span>
+      <span class="fname" title="${esc(f.name)}">${esc(f.name.replace(/\.pdf$/i, "").replace(/_/g, " · "))}</span>
+      <a class="act primary" href="/file/${r.id}/${f.n}" target="_blank">Open</a>
+      <a class="act" href="/file/${r.id}/${f.n}?dl=1" title="Download">&#8681;</a>
+    </span>`).join("")}</div>`;
+}
+
+// ---- Web Checkin: ovvoru flight details ----
+const JSTATE = { open: "done", opens: "not_available", closed: "closed", checked: "done", unknown: "error" };
+// "Web Check-in Web check-in window ..." -> "Web check-in window ..." (IndiGo heading + message serndhu repeat aagaama)
+function dedupeLead(t) {
+  const w = String(t || "").split(/\s+/).filter(Boolean), norm = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (let n = 4; n >= 1; n--)
+    if (w.length >= 2 * n && w.slice(0, n).map(norm).join() === w.slice(n, 2 * n).map(norm).join()) return w.slice(n).join(" ");
+  return w.join(" ");
+}
+function journeyHtml(j) {
+  const bits = [j.flight, j.date, (j.dep_time || j.arr_time) ? `${esc(j.dep_time)} → ${esc(j.arr_time)}` : "", j.pax]
+    .filter(Boolean).map((b, i) => i === 2 ? b : esc(b));
+  return `<div class="journey">
+    <div class="jhead">
+      <span class="sector">${esc(j.from)}<i>→</i>${esc(j.to)}</span>
+      <span class="jmeta">${bits.join(" · ")}</span>
+      <span class="pill ${JSTATE[j.state] || "error"}" title="${esc(dedupeLead(j.status) || j.label)}">${esc(j.label)}</span>
+    </div>
+    <div class="jsub">
+      ${j.closes ? `<span><b>${esc(j.closes)}</b></span>` : ""}
+      ${j.status ? `<span>${esc(dedupeLead(j.status))}</span>` : ""}
+      ${(j.passengers || []).length ? `<span>Passengers: ${j.passengers.map(esc).join(", ")}</span>` : ""}
+    </div>
+  </div>`;
+}
+
+// ---- Stat cards = filter (Total / Available / Opens Later / Failed click panna adhu mattum) ----
+// ---- Search bar: type -> Search (button empty-aa irundhaa disabled); X / empty -> ellaam
+function makeSearch(id, onApply) {
+  const f = document.getElementById(id);
+  if (!f) return;
+  const inp = f.querySelector("input"), btn = f.querySelector(".qs-btn"), x = f.querySelector(".qs-x");
+  let applied = "";
+  const sync = () => { const v = inp.value.trim(); btn.disabled = !v; x.hidden = !inp.value; };
+  inp.addEventListener("input", () => { sync(); if (!inp.value.trim() && applied) { applied = ""; onApply(""); } });
+  f.addEventListener("submit", (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; applied = v; onApply(v); });
+  x.addEventListener("click", () => { inp.value = ""; sync(); applied = ""; onApply(""); inp.focus(); });
+  sync();
+}
+function searchMatch(q, ...fields) {
+  if (!q) return true;
+  const t = q.toUpperCase().replace(/\s+/g, " ").trim();
+  return fields.some((v) => String(v || "").toUpperCase().includes(t));
+}
+let qSearch = "";
+makeSearch("qSearch", (v) => { qSearch = v; lastJson = ""; refresh(); });
+const FILTERS = { all: null, done: ["done"], na: ["not_available"], err: ["error", "closed", "stopped"] };
+const LIVE = ["queued", "running", "manual", "downloading"];
+// Live step tracker: IndiGo-la ippo endha page-la irukku
+const STEPS = KIND === "checkin"
+  ? ["Login", "Web Check-in", "Passengers", "Add-ons & Seat", "Passenger Details", "Agree & Continue"]
+  : ["Login", "Booking", "Boarding Pass", "Saving PDF"];
+function stepOf(r) {
+  const t = ((r.label || "") + " " + (r.message || "")).toLowerCase();
+  if (r.status === "queued") return -1;
+  if (KIND === "checkin") {
+    if (t.includes("agree and continue")) return 5;
+    if (t.includes("passenger details") || t.includes("filling") || t.includes("ticking the consent") || t.includes("indigo saving") || t.includes("saving all passengers")) return 4;
+    if (t.includes("clicking next")) return 3;
+    if (t.includes("ticking passenger") || t.includes("selecting passengers")) return 2;
+    if (t.includes("opening web check-in") || t.includes("clicking modify") || t.includes("booking page opened")) return 1;
+    return 0;
+  }
+  if (t.includes("downloading") || t.includes("passengers ready")) return 3;
+  if (t.includes("print") || t.includes("save as pdf")) return 2;
+  if (r.status === "downloading" || t.includes("booking page opened") || t.includes("download boarding pass link")) return 1;
+  return 0;
+}
+function stepsHtml(r) {
+  if (!["running", "manual", "downloading"].includes(r.status)) return "";
+  const cur = stepOf(r);
+  return `<div class="steps-live">${STEPS.map((s, i) =>
+    `<span class="sl ${i < cur ? "done" : i === cur ? "now" : ""}">${i < cur ? "✓" : `<b>${i + 1}</b>`}${esc(s)}</span>`).join('<i class="sl-sep"></i>')}</div>`;
+}
+// Stop -> "Stop this?" popup: Continue to Run = nothing changes, Confirm Stop = stop. -> Promise<true | false>
+function askStop(text, title, opt) {   // opt: {ok, cancel, icon: "x"} - Clear finished popup-um idhe
+  if (!document.getElementById("askStopCss")) {
+    const st = document.createElement("style"); st.id = "askStopCss";
+    st.textContent = `
+      #askStop { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 16px;
+                 background: rgba(15, 23, 42, .45); backdrop-filter: blur(3px); opacity: 0; transition: opacity .15s ease; }
+      #askStop.show { opacity: 1; }
+      #askStop .as-box { width: min(420px, 100%); background: var(--card, #fff); color: var(--text, #0f172a); border-radius: 18px; padding: 26px 24px 20px;
+                         text-align: center; box-shadow: 0 24px 60px rgba(15, 23, 42, .3); font-family: var(--font, system-ui, sans-serif);
+                         transform: translateY(10px) scale(.98); transition: transform .15s ease; }
+      #askStop.show .as-box { transform: none; }
+      #askStop .as-ic { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; color: #dc2626; background: #fef2f2; }
+      #askStop .as-ic svg { width: 24px; height: 24px; }
+      #askStop h3 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 800; }
+      #askStop p { margin: 0 0 20px; color: var(--muted, #64748b); font-size: .9rem; line-height: 1.5; word-break: break-word; }
+      #askStop .as-btns { display: flex; gap: 10px; }
+      #askStop button { flex: 1; padding: 11px 14px; border-radius: 11px; font: 700 .92rem var(--font, system-ui, sans-serif); cursor: pointer; }
+      #askStop .as-go { border: 1px solid var(--line-strong, #cbd5e1); background: var(--card, #fff); color: var(--text, #0f172a); }
+      #askStop .as-go:hover { border-color: var(--accent, #3b6fb6); color: var(--accent, #3b6fb6); }
+      #askStop .as-stop { border: 0; background: #dc2626; color: #fff; }
+      #askStop .as-stop:hover { background: #b91c1c; }`;
+    document.head.appendChild(st);
+  }
+  const old = document.getElementById("askStop"); if (old) old.remove();
+  return new Promise((resolve) => {
+    const box = document.createElement("div"); box.id = "askStop"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-modal", "true");
+    opt = opt || {};
+    box.innerHTML = `<div class="as-box"><div class="as-ic">${opt.icon === "x" ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'}</div>
+      <h3></h3><p></p><div class="as-btns"><button type="button" class="as-go">${opt.cancel || "Continue to Run"}</button><button type="button" class="as-stop">${opt.ok || "Confirm Stop"}</button></div></div>`;
+    box.querySelector("h3").textContent = title || "Stop this?";
+    box.querySelector("p").textContent = text || "";
+    const done = (yes) => { document.removeEventListener("keydown", key, true); box.classList.remove("show"); setTimeout(() => box.remove(), 150); resolve(yes); };
+    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); done(false); } };
+    box.querySelector(".as-go").onclick = () => done(false);
+    box.querySelector(".as-stop").onclick = () => done(true);
+    box.addEventListener("click", (e) => { if (e.target === box) done(false); });   // outside = Continue to Run
+    document.addEventListener("keydown", key, true);
+    document.body.appendChild(box);
+    requestAnimationFrame(() => box.classList.add("show"));
+    box.querySelector(".as-go").focus();
+  });
+}
+async function sendStop(body, what) {
+  if (!(await askStop(what, body.all ? "Stop all?" : "Stop this booking?"))) return;   // Continue to Run = nothing
+  try {
+    const res = await fetch("/api/stop?kind=" + KIND, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || "Could not stop");
+    toast($("upToast"), j.message || "Stopped", "ok");
+    lastJson = ""; refresh();
+  } catch (e) { toast($("upToast"), e.message, "err"); }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-stop]");
+  if (!b) return;
+  const r = lastRows.find((x) => x.id === b.dataset.stop);
+  sendStop({ ids: [b.dataset.stop] }, `Stop PNR ${r ? r.pnr + " · " + r.last_name : ""}? Its Chrome window will close.`);
+});
+const FKEY = "bp-filter-" + KIND;
+let filter = "all";
+try { filter = localStorage.getItem(FKEY) || "all"; } catch {}
+if (!FILTERS.hasOwnProperty(filter)) filter = "all";
+function setFilter(f) {
+  filter = (f === filter && f !== "all") ? "all" : f;      // same card thirumba click = ellaam
+  try { localStorage.setItem(FKEY, filter); } catch {}
+  lastJson = "";
+  refresh();
+}
+document.querySelectorAll(".stat[data-f]").forEach((el) => {
+  el.addEventListener("click", () => setFilter(el.dataset.f));
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFilter(el.dataset.f); } });
+});
+$("fclear").addEventListener("click", () => setFilter("all"));
+
+// ---- Retry (failed rows) -> Manual / Automatic popup ----
+const OK_CHECKIN = ["Agree and Continue Clicked", "Already Checked In", "Already Checked In Successfully"];
+// Web Checkin full-aa mudinjaa (Agree and Continue Clicked): pill-la "Success" mattum, periya step details kaattaadhu
+function okCheckin(r) {
+  return KIND === "checkin" && r.status === "done" && r.label === "Agree and Continue Clicked";
+}
+function needsRetry(r) {
+  // Failed aana rows mattum (Waiting / Opens Later / Not Available-ku retry illa - adhu automatic-aa odum)
+  if (r.intl || r.other_air || r.label === "International Not Available to Checkin" || r.label === "Different Airline") return false;   // International: Retry illa
+  if (r.status === "error" || r.status === "stopped") return true;
+  return KIND === "checkin" && r.status === "done" && !OK_CHECKIN.includes(r.label);
+}
+let lastRows = [];
+async function sendRetry(ids, what) {
+  askRun(what, async (opts) => {
+    try {
+      const res = await fetch("/api/retry?kind=" + KIND, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                           body: JSON.stringify({ ids, ...opts }) });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Retry failed");
+      toast($("upToast"), j.message || "Sent for retry", "ok");
+      lastJson = ""; refresh();
+    } catch (e) { toast($("upToast"), e.message, "err"); }
+  });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-retry]");
+  if (!b) return;
+  const r = lastRows.find((x) => x.id === b.dataset.retry);
+  sendRetry([b.dataset.retry], `Retry · PNR ${r ? r.pnr + " · " + r.last_name : ""}`);
+});
+// Pazhaya file (queue-la illa) Failed row Retry: passenger details-oda thirumba anuppum
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-hretry]");
+  if (!b) return;
+  const r = (histRows[fileSel] || []).find((x) => x.id === b.dataset.hretry);
+  if (!r) return;
+  askRun(`Retry · PNR ${r.pnr} · ${r.last_name}`, async (opts) => {
+    try {
+      const p = { pnr: r.pnr, first_name: r.first_name || "", last_name: r.last_name, sector: r.sector || "",
+                  phone: r.phone || "", email: r.email || "" };
+      const res = await fetch("/api/retry?kind=" + KIND, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                           body: JSON.stringify({ passengers: [p], file: r.file_name || "", ...opts }) });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Retry failed");
+      toast($("upToast"), j.message || "Sent for retry", "ok");
+      delete histAt[fileSel]; lastJson = ""; refresh();
+    } catch (err) { toast($("upToast"), err.message, "err"); }
+  });
+});
+$("stopAllBtn").addEventListener("click", () => {
+  const n = lastRows.filter((r) => LIVE.includes(r.status) || r.auto_at).length;
+  sendStop({ all: true }, `Stop all ${n} waiting / running booking${n > 1 ? "s" : ""}? Their Chrome windows will close.`);
+});
+$("runHeldBtn").addEventListener("click", async () => {   // held file -> ippo All Process-aa start
+  const fid = fileSel, b = $("runHeldBtn");
+  if (!fid) return;
+  b.disabled = true;
+  try {
+    const src = KIND;   // indha page step mattum (Web Checkin page -> check-in, Boarding Pass page -> download)
+    const r = await fetch("/api/run-held?kind=" + src, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                         body: JSON.stringify({ file_id: Number(fid) }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Could not start this file");
+    toast($("upToast"), j.message || "Started", "ok");
+    delete histAt[fid]; delete histRows[fid]; lastJson = ""; refresh();
+  } catch (e) { toast($("upToast"), e.message, "err"); }
+  finally { b.disabled = false; }
+});
+$("retryAllBtn").addEventListener("click", () => {
+  const ids = lastRows.filter((r) => !r.leader && needsRetry(r)).map((r) => r.id);
+  if (ids.length) sendRetry(ids, `Retry all failed · ${ids.length} booking${ids.length > 1 ? "s" : ""}`);
+});
+
+// ---- Live status ----
+let lastJson = "", lastActive = null;
+// "All files" picker: database-la irukkura ellaa uploads (queue-la illaadha pazhaya files-um).
+// Queue-la illaadha file select panna -> /api/file_rows: andha file passengers + final status (read-only).
+let fileSel = "";
+const filePick = AshFilePick(document.getElementById("qFile"), { align: "right",
+  onChange: (v) => { fileSel = v; lastJson = ""; refresh(); } });
+const fileDl = AshFileDownload(document.getElementById("qFile"),
+  (v) => "/@portal/settings/records/export?" + (v ? "file_id=" + v : "kind=" + KIND));
+let pageFiles = [];
+const histRows = {}, histAt = {};
+function fileItems(rows, files) {
+  const m = new Map();
+  rows.forEach((r) => {
+    if (!r.file_id) return;
+    const k = String(r.file_id);
+    const f = m.get(k) || { v: k, name: r.file_name || "File #" + k, at: r.file_at || "", badge: "#" + k, n: 0 };
+    f.n++; m.set(k, f);
+  });
+  const out = [...m.values()].map(({ n, ...f }) => ({ ...f, extra: n + " booking" + (n > 1 ? "s" : "") }));
+  (files || []).forEach((a) => {
+    const k = String(a.id);
+    if (m.has(k)) return;
+    out.push({ v: k, name: a.name || "File #" + k, at: a.at || "", badge: "#" + k, held: !!a.held,
+               extra: (a.gate ? "Waiting for Run · " : a.held ? "Saved · not run · " : "") + (KIND === "bp" && a.src === "checkin" ? "Web Checkin · " : "")
+                      + a.count + " passenger" + (a.count === 1 ? "" : "s") });
+  });
+  return out.sort((a, b) => b.v - a.v);
+}
+async function loadHistory(fid) {
+  if (histAt[fid] && Date.now() - histAt[fid] < 30000) return;
+  histAt[fid] = Date.now();
+  try { histRows[fid] = (await (await fetch(`/api/file_rows?kind=${KIND}&file_id=${fid}`)).json()).rows || []; }
+  catch { histRows[fid] = histRows[fid] || []; }
+  lastJson = ""; refresh();
+}
+async function refresh() {
+  let data;
+  try { data = await (await fetch("/api/status?kind=" + KIND)).json(); } catch { return; }
+  const allRows = data.rows;
+  lastRows = allRows;
+  // Clear (X): clear panna mudinja rows illana click aagaadhu
+  $("clearBtn").disabled = !allRows.some((r) => ["done", "not_available", "closed", "error", "stopped"].includes(r.status) && !r.auto_at);
+  pageFiles = data.page_files || [];
+  filePick.set(fileItems(allRows, pageFiles));
+  if (fileSel && !allRows.some((r) => String(r.file_id) === fileSel)
+      && !pageFiles.some((a) => String(a.id) === fileSel)) fileSel = "";
+  fileDl.set(fileSel);
+  const live = fileSel ? allRows.filter((r) => String(r.file_id) === fileSel) : allRows;
+  const histMode = !!fileSel && !live.length;   // pazhaya upload: Records-la irundhu
+  if (histMode) loadHistory(fileSel);
+  // Pazhaya file-la Retry panna passenger ippo queue-la odudhaa: andha live row (status + Stop / Retry) kaattum
+  const liveBy = new Map();
+  allRows.forEach((r) => { if (!r.leader) liveBy.set(((r.pnr || "") + "|" + (r.last_name || "")).toUpperCase(), r); });
+  const rows = histMode ? (histRows[fileSel] || []).map((h) => {
+    const lv = liveBy.get(((h.pnr || "") + "|" + (h.last_name || "")).toUpperCase());
+    return lv ? { ...lv, added: h.added } : h;
+  }) : live;
+  $("empty").querySelector("b").textContent = histMode ? "Loading this file…" : "No bookings yet";
+  $("empty").querySelector("b + div").textContent = histMode ? "Getting the passengers of this upload."
+    : KIND === "bp" ? "Upload an Excel file to start downloading boarding passes." : "Upload an Excel file to check web check-in status.";
+  const nFail = allRows.filter((r) => !r.leader && needsRetry(r)).length;
+  $("retryAllBtn").hidden = !nFail;
+  $("retryAllBtn").querySelector("span").textContent = `Retry all failed (${nFail})`;
+  // Toggle ON-la save aana file (held) choose pannirundhaa: Run mattum, Retry illa
+  const heldSel = !!fileSel && !live.length && pageFiles.some((a) => String(a.id) === fileSel && a.held);
+  $("runHeldBtn").hidden = !heldSel;
+  if (heldSel) $("retryAllBtn").hidden = true;
+  const nLive = allRows.filter((r) => LIVE.includes(r.status) || r.auto_at).length;
+  $("stopAllBtn").hidden = !nLive;
+  $("stopAllBtn").querySelector("span").textContent = `Stop all (${nLive})`;
+  const count = (s) => rows.filter((r) => s.includes(r.status)).length;
+  const done = count(["done"]), na = count(["not_available"]), err = count(["error", "closed", "stopped"]);
+  const finished = done + na + err;
+  $("sTotal").textContent = rows.length; $("sDone").textContent = done; $("sNa").textContent = na; $("sErr").textContent = err;
+  const pct = rows.length ? Math.round(finished / rows.length * 100) : 0;
+  $("bar").style.width = pct + "%"; $("pct").textContent = pct + "%";
+  const active = rows.find((r) => ["running", "manual", "downloading"].includes(r.status));
+  const nActive = rows.filter((r) => ["running", "manual", "downloading"].includes(r.status)).length;
+  $("nowRunning").textContent = active ? (nActive > 1 ? `Processing ${nActive} bookings` : `Processing ${active.pnr}`)
+    : data.other ? `Waiting — ${data.other.page} is busy`
+    : (rows.length && finished === rows.length
+        ? (rows.some((r) => r.auto_at) ? `${rows.filter((r) => r.auto_at).length} waiting` : "")   // ellaam mudinjaa badge illa (All done kaattaadhu)
+        : "");
+  $("empty").style.display = rows.length ? "none" : "flex";
+  $("list").style.display = $("qhead").style.display = rows.length ? "" : "none";
+
+  document.querySelectorAll(".stat[data-f]").forEach((el) => el.classList.toggle("on", el.dataset.f === filter));
+  const shown = rows.map((r, i) => ({ r, i })).filter(({ r }) => (!FILTERS[filter] || FILTERS[filter].includes(r.status))
+    && searchMatch(qSearch, r.pnr, r.last_name, r.first_name, `${r.first_name || ""} ${r.last_name || ""}`, r.phone, r.sector));
+  $("qsNote").hidden = !qSearch;
+  $("qsNote").innerHTML = qSearch ? `Showing <b>${shown.length}</b> of ${rows.length} for “${esc(qSearch)}”` : "";
+  const fname = document.querySelector(`.stat[data-f="${filter}"] .l`);
+  $("fnote").classList.toggle("show", filter !== "all");
+  $("ftext").textContent = filter !== "all" ? `Showing ${shown.length} ${fname ? fname.textContent : ""}` : "";
+
+  WHY_ROWS = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const json = filter + "|" + qSearch + "|" + fileSel + JSON.stringify(rows);
+  if (json === lastJson) return;
+  lastJson = json;
+  $("rows").innerHTML = (qSearch && rows.length && !shown.length)
+    ? `<div class="nomatch">No booking matches “${esc(qSearch)}”.</div>`
+    : (filter !== "all" && rows.length && !shown.length)
+    ? `<div class="nomatch">No ${esc(fname ? fname.textContent : "")} bookings. <a href="#" onclick="setFilter('all');return false">Show all</a></div>`
+    : shown.map(({ r, i }) => `
+    <div id="r-${r.id}" class="qrow s-${r.status}${active && active.id === r.id ? " active" : ""}${QOPEN.has(r.id) ? " open" : ""}">
+      <span class="idx">${i + 1}</span>
+      <span class="mono">${esc(r.pnr) || "—"}</span>
+      <span class="pax">${r.first_name ? esc(r.first_name) + " " : ""}${esc(r.last_name) || "—"}</span>
+      <span class="sec">${sectorHtml(r)}</span>
+      <span class="st">
+        <span class="stline">${whyText(r) ? `<button type="button" class="pill ${r.status} why" data-why="${r.id}" title="Click to see why">${esc(r.label || LABEL[r.status] || r.status)}<svg class="wi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>` : `<span class="pill ${r.status}" title="${esc(r.label || LABEL[r.status] || r.status)}">${esc(okCheckin(r) ? "Success" : (r.label || LABEL[r.status] || r.status))}</span>`}
+          ${!r.leader && !r.history && needsRetry(r) ? `<button type="button" class="rbtn" data-retry="${r.id}" title="Try this booking again">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Retry</button>` : ""}
+          ${r.history && r.status === "error" ? `<button type="button" class="rbtn" data-hretry="${r.id}" title="Try this passenger again">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Retry</button>` : ""}
+          ${!r.leader && !r.history && (LIVE.includes(r.status) || r.auto_at) ? `<button type="button" class="rbtn stop" data-stop="${r.id}" title="Stop this booking">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop</button>` : ""}</span></span>
+      <button type="button" class="qtoggle" aria-expanded="${QOPEN.has(r.id)}" title="${QOPEN.has(r.id) ? "Hide details" : "Show details"}" aria-label="Details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="qdet">
+        <div class="qinfo">${KIND === "checkin" ? contactHtml(r) : ""}</div>
+        <div class="qnotes">${r.message && !legsHtml(r) && !okCheckin(r) ? `<span class="msg">${esc(r.message)}</span>` : ""}${r.auto ? `<span class="auto" title="Settings → Automatic Time Setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>${esc(r.auto)}</span>` : ""}</div>
+        ${stepsHtml(r)}
+        ${legsHtml(r)}
+        ${filesHtml(r)}
+        ${(r.journeys || []).length ? `<div class="jlist">${r.journeys.map(journeyHtml).join("")}</div>` : ""}
+      </div>
+    </div>`).join("");
+  // Processing aagura row-ah list-kulla mattum scroll panni kaattum
+  if (active && active.id !== lastActive) {
+    const tr = document.getElementById("r-" + active.id);
+    if (tr) tr.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  lastActive = active ? active.id : null;
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+
+<script>
+// Header "Saving to" folder: from /api/status (the server filled it in before)
+fetch("/api/status").then(r => r.ok ? r.json() : null).then(j => {
+  if (!j || !j.save_dir) return;
+  const parts = j.save_dir.split(/[\\/]/);
+  const b = document.getElementById("saveDir");
+  if (b) b.textContent = parts.slice(-2).join("\\");
+  const d = b && b.closest(".drive");
+  if (d) d.title = j.save_dir;
+}).catch(() => {});
+</script>
+</body>
+</html>

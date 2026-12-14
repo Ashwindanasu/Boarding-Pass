@@ -1,0 +1,58 @@
+AshFlyer frontend update - 2026-12-14 11:14:02
+
+Upload everything in the Update folder to the host ROOT (replace the old files):
+  assets/css/polish.css
+  assets/css/settings.css
+  assets/css/theme.css
+  assets/files/boarding_pass_sample.xlsx
+  assets/files/web_checkin_sample.xlsx
+  assets/js/ash.js
+  assets/js/filepick.js
+  assets/js/settings.js
+  assets/js/startpick.js
+  assets/templates/settings.njk
+  boarding-pass.html
+  checkin.html
+  config.js
+  flown.html
+  index.html
+  login.html
+  manifest.webmanifest
+  settings.html
+  static/airlines/airindiaexpress.png
+  static/airlines/indigo.png
+  static/airlines/symbol/airasia.webp
+  static/airlines/symbol/akasa.png
+  static/airlines/symbol/indigo.png
+  static/airlines/symbol/spicejet.webp
+  static/brand/ashflyer-icon-flat.svg
+  static/brand/ashflyer-icon.png
+  static/brand/ashflyer-icon.svg
+  static/brand/ashflyer-logo-dark.svg
+  static/brand/ashflyer-logo.svg
+  static/brand/tesepr-logo-dark.png
+  static/brand/tesepr-logo.png
+  static/icons/apple-180.png
+  static/icons/favicon-32.png
+  static/icons/favicon-64.png
+  static/icons/icon-192.png
+  static/icons/icon-512.png
+  static/icons/maskable-512.png
+  sw.js
+  whatsapp/history.html
+  whatsapp/index.html
+  whatsapp/send-message.html
+  whatsapp/static/css/style.css
+  whatsapp/static/js/auto_mode.js
+  whatsapp/static/js/common.js
+  whatsapp/static/js/dashboard.js
+  whatsapp/static/js/dtpicker.js
+  whatsapp/static/js/history.js
+  whatsapp/static/js/send_message.js
+  whatsapp/static/js/single_send.js
+
+Delete these on the host (removed from frontend):
+  static/brand/ashflyer-logo-dark.png
+  static/brand/ashflyer-logo.png
+
+After uploading: double-click Update_Uploaded.bat

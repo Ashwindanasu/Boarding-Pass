@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block title %}Send Message - WhatsApp Sender{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="ph-main">
+    <h1>Send Message</h1>
+  </div>
+</div>
+
+<div id="alert-box"></div>
+
+<div class="card">
+  <h2>Compose</h2>
+
+  <!-- Fixed From WaaS Credential -->
+  <div class="form-row">
+    <div class="field-box" style="background: var(--bg-hover); border-color: var(--border);">
+      <div class="field-label" style="color: var(--text-muted); font-weight:600;">From (WaaS Account)</div>
+      <input type="text" id="from-display" value="{{ default_product }} (MapId: {{ default_map_id }})" readonly
+        style="font-weight: 600; color: var(--brand); cursor: default;">
+      <div class="field-actions">
+        <span class="badge badge-success" style="font-size:11px; padding:3px 8px;">Default Credential</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipient Excel File Upload -->
+  <div class="form-row">
+    <div class="field-box">
+      <div class="field-label">To</div>
+      <input type="text" id="to-display" placeholder="Recipients loaded from Excel file" readonly>
+      <div class="field-actions">
+        <span class="field-link" id="btn-bulk-excel">📎 Bulk Excel</span>
+      </div>
+    </div>
+    <input type="file" id="excel-input" accept=".xlsx,.xls" style="display:none">
+
+    <div id="excel-chip-area"></div>
+  </div>
+
+  <!-- Count Strip & Filtration Summary -->
+  <div class="count-strip" id="count-strip" style="display:none">
+    <div class="count-pill">Total Excel Count<b id="count-total">0</b></div>
+    <div class="count-pill">After Filtration Count<b id="count-filtered">0</b></div>
+    <div class="count-pill count-pill-action" style="display:flex;align-items:center;">
+      <button class="btn btn-primary btn-sm" id="btn-show">Verify &amp; Send</button>
+    </div>
+  </div>
+
+  <!-- Problems found in the Excel / during matching / during sending -->
+  <div class="issue-panel" id="issue-panel" style="display:none">
+    <div class="issue-head">
+      <span class="issue-title" id="issue-title">Problems</span>
+      <button type="button" class="issue-close" id="issue-close" title="Hide">✕</button>
+    </div>
+    <div class="issue-wrap">
+      <table class="data-table issue-table">
+        <thead>
+          <tr>
+            <th>Excel Row</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>File Name</th>
+            <th>Problem</th>
+          </tr>
+        </thead>
+        <tbody id="issue-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Boarding Pass Folder Counts -->
+<div class="card">
+  <div class="bp-head" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+    <div class="count-strip" style="margin-top:0;">
+      <div class="count-pill">Available in Folder (unsent)<b id="bp-available">0</b></div>
+      <div class="count-pill">Total in Folder<b id="bp-total">0</b></div>
+    </div>
+    <button class="btn btn-outline btn-sm" id="btn-sync-bp" type="button"
+      title="Scan Boarding_Pass folder for newly added files">🔄 Refresh Folder</button>
+  </div>
+
+  <!-- Boarding pass file list (auto-refreshes every 10 seconds) -->
+  <div class="bp-list-toolbar">
+    <div class="bp-filters">
+      <button type="button" class="bp-filter active" data-filter="all">All <span id="bp-f-all">0</span></button>
+      <button type="button" class="bp-filter" data-filter="Pending">Pending <span id="bp-f-pending">0</span></button>
+      <button type="button" class="bp-filter" data-filter="Sent">Success <span id="bp-f-sent">0</span></button>
+      <button type="button" class="bp-filter" data-filter="Failed">Failed <span id="bp-f-failed">0</span></button>
+    </div>
+    <div class="bp-search-row" style="display:flex; align-items:center; gap:12px;">
+      <span class="bp-live" id="bp-last-updated">● Live · updating…</span>
+      <input type="search" id="bp-search" placeholder="Search file / name / phone..." style="max-width:240px;">
+    </div>
+  </div>
+  <div class="bp-list-wrap">
+    <table class="data-table bp-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>PDF File</th>
+          <th>Status</th>
+          <th>Sent To</th>
+          <th>Phone</th>
+          <th>Sent Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="bp-list-body">
+        <tr class="empty-row"><td colspan="7">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- Full screen matched-records overlay -->
+<div class="fullscreen-overlay" id="fs-overlay">
+  <div class="fs-header">
+    <h2>Matched Recipients</h2>
+    <button class="btn btn-outline btn-sm" id="fs-close">✕ Close</button>
+  </div>
+  <div class="fs-body">
+    <div class="select-all-row">
+      <input type="checkbox" id="select-all"> <label for="select-all" style="margin:0;cursor:pointer;">Select
+        All</label>
+      <span style="color:var(--text-muted); font-weight:500; margin-left:10px;" id="selected-count-label">0
+        selected</span>
+    </div>
+    <div class="fs-table-wrap">
+      <table class="data-table fs-table">
+        <thead>
+          <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Phone Number</th>
+            <th>SPNR</th>
+            <th>Document</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="fs-table-body">
+          <tr class="empty-row">
+            <td colspan="6">No records</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <h2>WhatsApp Message Content & Live Preview</h2>
+        <div class="tag-row" style="font-size:12.5px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+          <span>Insert Variable:</span>
+          <button type="button" class="btn btn-outline btn-sm tag-insert" data-tag="{name}"
+            style="padding:2px 8px; font-size:11.5px;">+ {name}</button>
+          <button type="button" class="btn btn-outline btn-sm tag-insert" data-tag="{sector}"
+            style="padding:2px 8px; font-size:11.5px;">+ {sector}</button>
+          <button type="button" class="btn btn-outline btn-sm tag-insert" data-tag="{date}"
+            style="padding:2px 8px; font-size:11.5px;">+ {date}</button>
+        </div>
+      </div>
+
+      <div class="msg-editor-preview-grid">
+        <!-- Message Editor -->
+        <div>
+          <div class="editor-toolbar">
+            <button type="button" data-cmd="bold"><b>B</b></button>
+            <button type="button" data-cmd="italic"><i>I</i></button>
+            <button type="button" data-cmd="underline"><u>U</u></button>
+            <select id="font-name">
+              <option value="Calibri">Calibri</option>
+              <option value="Arial">Arial</option>
+              <option value="Verdana">Verdana</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Times New Roman">Times New Roman</option>
+            </select>
+            <select id="font-size">
+              <option value="2">12</option>
+              <option value="3" selected>14</option>
+              <option value="4">16</option>
+              <option value="5">18</option>
+              <option value="6">24</option>
+            </select>
+          </div>
+          <div class="editor-body" id="editor-body" contenteditable="true"
+            style="min-height:280px; max-height:400px; white-space:pre-wrap;"
+            data-placeholder="Type message content here (optional)..."></div>
+        </div>
+
+        <!-- WhatsApp Preview Bubble (Matching Image 1) -->
+        <div class="wa-preview-wrapper">
+          <div class="wa-preview-title">📱 WhatsApp Message Preview</div>
+          <div class="wa-bubble-container">
+            <div class="wa-chat-bubble">
+              <div class="wa-doc-header">
+                <div class="wa-doc-badge">PDF</div>
+                <div class="wa-doc-meta">
+                  <div class="wa-doc-name" id="wa-preview-doc-name">Boardingpass.pdf</div>
+                  <div class="wa-doc-links">
+                    <span>View</span>
+                    <span>Save as...</span>
+                  </div>
+                </div>
+                <div class="wa-doc-time">6:32 pm</div>
+              </div>
+              <div class="wa-bubble-text" id="wa-preview-text"><span style="color:#8696a0; font-style:italic;">Your
+                  message content will appear here...</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fs-footer">
+    <div class="help-text" id="fs-footer-info">—</div>
+    <button class="btn btn-accent" id="btn-send">Send WhatsApp Message</button>
+  </div>
+</div>
+
+<!-- Scrollable PDF viewer popup modal -->
+<!-- "Success Download BP" folder picker -->
+<div class="modal-backdrop" id="folder-modal">
+  <div class="modal folder-modal-card">
+    <div class="folder-modal-header">
+      <div>
+        <h3>📂 Success Download BP</h3>
+        <div class="folder-path" id="folder-path"></div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="folder-modal-close" type="button">✕ Close</button>
+    </div>
+    <div class="folder-toolbar">
+      <button class="btn btn-outline btn-sm" id="folder-up" type="button" style="display:none;">⬆ Back</button>
+      <input type="search" id="folder-search" placeholder="Search file name...">
+      <button class="btn btn-outline btn-sm" id="folder-refresh" type="button">🔄 Refresh</button>
+    </div>
+    <div class="folder-list-wrap">
+      <table class="data-table folder-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Date modified</th>
+            <th>Size</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="folder-list-body">
+          <tr class="empty-row"><td colspan="4">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="folder-hint">Click an Excel file to upload it to <b>To</b>. Folders open on click.</div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pdf-modal">
+  <div class="modal pdf-modal-card">
+    <div class="pdf-modal-header">
+      <h3 id="pdf-modal-title">Boarding Pass Document</h3>
+      <button class="btn btn-outline btn-sm" id="pdf-modal-close-x" type="button"
+        style="padding: 4px 10px; font-weight:600;">✕ Close</button>
+    </div>
+    <div class="pdf-modal-body">
+      <iframe id="pdf-frame" src=""></iframe>
+    </div>
+    <div class="pdf-modal-footer">
+      <button class="btn btn-outline" id="pdf-close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/send_message.js?v=5"></script>
+
+{% endblock %}

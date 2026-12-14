@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/config.js"></script>
+  <script src="/assets/js/ash.js?v=8"></script>
+  <link rel="stylesheet" href="/assets/css/theme.css?v=6">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Boarding Pass</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png?v=8">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="var(--b1, #3b6fb6)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Boarding Pass">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="/static/icons/apple-180.png?v=8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    // Settings frame-kulla session mudinjaa, login page full window-la varanum
+    try { if (window.top !== window.self) window.top.location.href = "/login.html"; } catch (e) {}
+  </script>
+  <style>
+    
+  :root {
+    --bg: var(--c-f4f6fb, #f4f6fb); --card: #ffffff; --soft: var(--c-f8f9fd, #f8f9fd); --line: var(--c-e5e8f1, #e5e8f1); --line-strong: var(--c-d3d8e6, #d3d8e6);
+    --text: var(--c-0f172a, #0f172a); --text-2: var(--c-334155, #334155); --muted: var(--c-64748b, #64748b); --faint: var(--c-94a3b8, #94a3b8);
+    --accent: var(--b1, #3b6fb6); --accent-soft: var(--c-eef0ff, var(--b1s, #e9f2fb));
+    --ok: var(--c-047857, #047857); --ok-soft: var(--c-ecfdf5, #ecfdf5); --ok-line: var(--c-a7f3d0, #a7f3d0);
+    --err: var(--c-be123c, #be123c); --err-soft: var(--c-fff1f3, #fff1f3); --err-line: var(--c-fecdd3, #fecdd3);
+    --grad: linear-gradient(135deg, var(--b0, #4f3c99) 0%, var(--b2, #3e87c7) 50%, var(--b3, #18bcd4) 100%);
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+    --radius: 16px;
+    --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font); color: var(--text); min-height: 100vh;
+    background:
+      radial-gradient(700px 400px at 0% 0%, rgba(var(--b2rgb, 62, 135, 199), .10), transparent 60%),
+      radial-gradient(700px 420px at 100% 100%, rgba(var(--b3rgb, 24, 188, 212), .10), transparent 60%),
+      var(--bg);
+  }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 1rem; font-weight: 800; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: .84rem; margin: 0 0 16px; line-height: 1.5; }
+  .logo { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; background: var(--grad);
+          box-shadow: 0 8px 20px rgba(var(--b1rgb, 59, 111, 182), .3); flex: none; }
+  .logo svg { width: 28px; height: 28px; color: #fff; transform: rotate(45deg); }
+  label { display: block; font-size: .72rem; color: var(--muted); margin: 14px 0 6px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  input[type=text], input[type=password] {
+    width: 100%; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--line-strong); background: var(--card, #fff);
+    color: var(--text); font: 600 .94rem var(--font); outline: none; transition: .2s;
+  }
+  input::placeholder { color: var(--c-b6bdcc, #b6bdcc); font-weight: 500; }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .12); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; margin-top: 18px;
+    border: 0; border-radius: 12px; cursor: pointer; font: 700 .94rem var(--font); color: #fff; text-decoration: none;
+    background: var(--grad); box-shadow: 0 6px 16px rgba(var(--b1rgb, 59, 111, 182), .28); transition: .2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(var(--b1rgb, 59, 111, 182), .35); }
+  .btn.block { width: 100%; }
+  .btn.ghost { background: var(--card, #fff); color: var(--text-2); border: 1px solid var(--line-strong); box-shadow: none; }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .btn.danger { background: var(--card, #fff); color: var(--err); border: 1px solid var(--err-line); box-shadow: none; padding: 7px 12px; margin: 0; font-size: .8rem; }
+  .btn.danger:hover { background: var(--err-soft); }
+  .msg { padding: 11px 14px; border-radius: 11px; font-size: .86rem; font-weight: 600; margin-bottom: 14px; }
+  .msg.err { background: var(--err-soft); color: var(--err); border: 1px solid var(--err-line); }
+  .msg.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-line); }
+
+    body { display: grid; place-items: center; padding: 24px 16px; min-height: 100vh; box-sizing: border-box; }
+    .lg { width: 100%; max-width: 900px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 24px; overflow: hidden;
+          background: var(--card); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(15, 23, 42, .12); }
+    .lg-brand { position: relative; padding: 40px 36px; color: #fff; background: #0f1226; overflow: hidden;
+                display: flex; flex-direction: column; gap: 26px; }
+    .lg-brand::before { content: ""; position: absolute; width: 380px; height: 380px; right: -150px; top: -150px; border-radius: 50%;
+                        background: radial-gradient(circle, rgba(var(--b2rgb, 62, 135, 199), .55), transparent 65%); }
+    .lg-brand::after { content: ""; position: absolute; width: 320px; height: 320px; left: -120px; bottom: -140px; border-radius: 50%;
+                       background: radial-gradient(circle, rgba(var(--b3rgb, 24, 188, 212), .4), transparent 65%); }
+    .lg-brand > * { position: relative; }
+    .lg-brand img { height: 58px; width: auto; align-self: flex-start; }
+    .lg-brand h2 { margin: 6px 0 0; font-size: 1.55rem; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; }
+    .lg-brand h2 span { background: linear-gradient(90deg, var(--b1l2, #a9d0ef), #38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lg-feat { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .lg-feat li { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: .92rem; color: #dbe0f0; }
+    .lg-feat i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none;
+                 background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); font-style: normal; }
+    .lg-feat svg { width: 17px; height: 17px; color: var(--b1l2, #a9d0ef); }
+    .lg-form { padding: 44px 40px; display: flex; flex-direction: column; justify-content: center; }
+    .lg-form .mlogo { display: none; }
+    .lg-form h1 { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+    .lg-form .sub { margin: 6px 0 22px; color: var(--muted); font-size: .9rem; }
+    .fld { position: relative; }
+    .fld > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--faint);
+                 pointer-events: none; transition: color .2s; }
+    .fld:focus-within > svg { color: var(--accent); }
+    .fld input { padding-left: 44px !important; }
+    input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 40px var(--card) inset !important; -webkit-text-fill-color: var(--text) !important;
+      caret-color: var(--text); transition: background-color 9999s; }
+    .pw input { padding-right: 48px; }
+    .pw input::-ms-reveal, .pw input::-ms-clear { display: none; }
+    .pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none;
+                 color: var(--muted); cursor: pointer; padding: 8px; border-radius: 8px; display: grid; place-items: center; }
+    .pw button:hover { color: var(--accent); background: var(--accent-soft); }
+    .pw button svg { width: 20px; height: 20px; }
+    .pw button .eye-off, .pw button.on .eye { display: none; }
+    .pw button.on .eye-off { display: block; }
+    .lg-form .btn.block { margin-top: 22px; min-height: 48px; font-size: 1rem; }
+    .lg-form .btn.block svg { width: 18px; height: 18px; }
+    .lg-foot { margin-top: 18px; text-align: center; color: var(--faint); font-size: .76rem; font-weight: 600; }
+    @media (max-width: 820px) {
+      .lg { grid-template-columns: 1fr; max-width: 420px; }
+      .lg-brand { display: none; }
+      .lg-form { padding: 30px 24px; }
+      .lg-form .mlogo { display: block; height: 52px; width: auto; margin: 0 auto 18px; }
+      .lg-form h1, .lg-form .sub { text-align: center; }
+    }
+    @media (max-width: 480px) {
+      body { padding: 16px 12px; align-content: center; }
+      input[type=text], input[type=password] { font-size: 16px; padding: 13px 14px; }   /* iPhone zoom aagaadhu */
+      .pw input { padding-right: 52px; }
+      .pw button { padding: 10px; }
+    }
+
+    /* ===== Full-screen login (always TeSePr colours, not a client's) ===== */
+    :root { --b0: #4f3c99 !important; --b1: #3b6fb6 !important; --b1rgb: 59, 111, 182 !important; --b1d: #2f5596 !important;
+            --b1l: #7cb6e6 !important; --b1l2: #a9d0ef !important; --b2: #3e87c7 !important; --b2rgb: 62, 135, 199 !important;
+            --b3: #18bcd4 !important; --b3rgb: 24, 188, 212 !important; --b1s: #e9f2fb !important; }
+    body { padding: 0; display: block; background: #fff; }
+    .lg { max-width: none; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; grid-template-columns: 1.15fr 1fr; }
+    .lg-brand { padding: 56px 64px; justify-content: center; gap: 28px; background: #0b0e22; }
+    .lg-brand::before { width: 620px; height: 620px; right: -200px; top: -220px; animation: lgFloat 14s ease-in-out infinite alternate; }
+    .lg-brand::after { width: 560px; height: 560px; left: -200px; bottom: -240px; animation: lgFloat 18s ease-in-out infinite alternate-reverse; }
+    @keyframes lgFloat { to { transform: translate(-40px, 50px) scale(1.08); } }
+    .lg-brand .lg-grid { position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+      background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse at 40% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse at 40% 40%, #000 20%, transparent 75%); }
+    .lg-logo { height: 84px; width: auto; align-self: flex-start; filter: drop-shadow(0 8px 24px rgba(24, 188, 212, .25)); }
+    .lg-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px;
+               font-size: .78rem; font-weight: 700; color: #cfe7f7; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); }
+    .lg-chip i { width: 8px; height: 8px; border-radius: 50%; background: #22d3ee; box-shadow: 0 0 0 4px rgba(34, 211, 238, .2); }
+    .lg-brand h2 { font-size: clamp(2rem, 3.2vw, 3rem); line-height: 1.12; max-width: 620px; margin: 0; }
+    .lg-lead { margin: -8px 0 0; max-width: 520px; color: #aab3cf; font-size: 1.02rem; line-height: 1.6; }
+    .lg-feat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 600px; }
+    .lg-feat li { padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1);
+                  backdrop-filter: blur(6px); transition: .2s ease; }
+    .lg-feat li:hover { background: rgba(255, 255, 255, .09); transform: translateY(-2px); }
+    .lg-feat i { background: linear-gradient(135deg, rgba(79, 60, 153, .6), rgba(24, 188, 212, .45)); border: 0; }
+    .lg-feat svg { color: #fff; }
+    .lg-bottom { margin-top: 18px; display: flex; flex-direction: column; gap: 22px; }
+    .lg-stats { display: flex; gap: 34px; }
+    .lg-stats div { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+    .lg-stats b { font-size: 1.6rem; font-weight: 800; background: linear-gradient(90deg, #a9d0ef, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lg-stats span { font-size: .78rem; color: #8b94b3; font-weight: 600; }
+    .lg-copy { margin: 0; font-size: .76rem; color: #6b7494; font-weight: 600; }
+    .lg-form { padding: 48px; align-items: center; background:
+      radial-gradient(600px 400px at 100% 0%, rgba(24, 188, 212, .08), transparent 60%),
+      radial-gradient(500px 360px at 0% 100%, rgba(79, 60, 153, .07), transparent 60%), #fff; }
+    .lg-box { width: 100%; max-width: 400px; }
+    .lg-secure { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; padding: 6px 12px; border-radius: 99px;
+                 font-size: .74rem; font-weight: 800; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; }
+    .lg-secure svg { width: 14px; height: 14px; }
+    .lg-form h1 { font-size: 2rem; }
+    .lg-form .sub { margin: 6px 0 26px; font-size: .95rem; }
+    .lg-form input[type=text], .lg-form input[type=password] { padding-top: 14px; padding-bottom: 14px; border-radius: 13px; background: #fbfcfe; }
+    .lg-form .btn.block { min-height: 52px; border-radius: 14px; font-size: 1.02rem; }
+    @media (max-width: 980px) {
+      .lg { grid-template-columns: minmax(0, 1fr); width: 100%; }
+      .lg-form, .lg-box { min-width: 0; width: 100%; }
+      .lg-brand { display: none; }
+      .lg-form { min-height: 100vh; padding: 32px 22px; }
+      .lg-form .mlogo { display: block; height: 64px; margin: 0 auto 22px; }
+      .lg-secure { display: flex; width: max-content; margin: 0 auto 16px; }
+      .lg-form h1, .lg-form .sub { text-align: center; }
+    }
+  </style>
+<link rel="stylesheet" href="/assets/css/polish.css?v=5">
+</head>
+<body>
+  <main class="lg">
+    <section class="lg-brand" aria-hidden="true">
+      <span class="lg-grid"></span>
+      <img class="lg-logo" src="/static/brand/tesepr-logo-dark.png?v=1" alt="TeSePr">
+      <span class="lg-chip"><i></i>Travel automation platform</span>
+      <h2>Every passenger, <span>check-in to flown</span> — in one place.</h2>
+      <ul class="lg-feat">
+        <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></i>Web Checkin</li>
+        <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg></i>Boarding Pass Download</li>
+        <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg></i>WhatsApp Sender</li>
+        <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"/><path d="M6.4 17.5 3 12l2-1 3 2 4-2-5-7 2.5-1 7.5 5.5 3.6-1.6a1.8 1.8 0 0 1 1.5 3.3L7.6 17.4a1 1 0 0 1-1.2.1z"/></svg></i>Flown / Un-Flown Check</li>
+      </ul>
+      <div class="lg-bottom">
+        <div class="lg-stats"><div><b>4</b><span>Steps automated</span></div><div><b>24/7</b><span>Automatic runs</span></div>
+          <div><b>1</b><span>Place for every booking</span></div></div>
+        <p class="lg-copy">© TeSePr · Work Simplified</p>
+      </div>
+    </section>
+    <form class="lg-form" id="loginForm" method="post" autocomplete="on">
+      <img class="mlogo" src="/static/brand/tesepr-logo.png?v=1" alt="TeSePr">
+      <div class="lg-box">
+      <span class="lg-secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Secure login</span>
+      <h1>Welcome</h1>
+      <p class="sub">Log in to your account</p>
+      
+      <div class="msg err" id="loginErr" hidden></div><style>#loginErr[hidden]{display:none} #clientId::placeholder{text-transform:none}</style>
+      <label for="clientId" style="margin-top:0">ID</label>
+      <div class="fld">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg>
+        <input id="clientId" name="client_id" type="text" value="" placeholder="Enter your ID (e.g. TESEPR)"
+               autocomplete="organization" required autofocus spellcheck="false" autocapitalize="characters" style="text-transform:uppercase"
+               oninput="this.value = this.value.toUpperCase()">
+      </div>
+      <label for="username">Username</label>
+      <div class="fld">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <input id="username" name="username" type="text" value="" placeholder="Enter your username"
+               autocomplete="username" required>
+      </div>
+      <label for="password">Password</label>
+      <div class="fld pw">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password"
+               required >
+        <button type="button" id="showPw" title="Show password" aria-label="Show password">
+          <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.4 9.4 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg>
+        </button>
+      </div>
+      <button class="btn block" type="submit">Log in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="lg-foot">TeSePr · Travel automation</p>
+      </div>
+    </form>
+  </main>
+  <script>
+    const pw = document.getElementById("password"), sb = document.getElementById("showPw");
+    sb.addEventListener("click", () => {
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      sb.classList.toggle("on", show);   // on = password theriyudhu -> eye-off icon
+      sb.title = show ? "Hide password" : "Show password";
+      sb.setAttribute("aria-label", sb.title);
+      pw.focus();
+    });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+  </script>
+<script>
+// Login -> backend gives a token -> kept in this browser -> TeSePr opens
+(function () {
+  if (ASH.token()) fetch("/@api/auth/me").then(r => { if (r.ok) location.replace("/"); }).catch(() => {});
+  const f = document.getElementById("loginForm"), err = document.getElementById("loginErr");
+  try { const last = localStorage.getItem("ash_last_id"); if (last) { f.client_id.value = last; f.username.focus(); } } catch (e) {}
+  const btn = f.querySelector("button[type=submit], .btn.block");
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    if (btn) btn.disabled = true;
+    try {
+      const cid = f.client_id.value.trim();
+      try { localStorage.setItem("ash_last_id", cid); } catch (e2) {}
+      const body = JSON.stringify({ client_id: cid, username: f.username.value.trim(), password: f.password.value });
+      const opts = { method: "POST", headers: { "Content-Type": "application/json" }, body };
+      // 1. Cloudflare login (works even when the TeSePr PC is off)  2. else the PC itself
+      let r = null, j = {};
+      const cfg = window.ASH_CONFIG || {};
+      if (cfg.linkUrl) {
+        try {
+          r = await fetch(cfg.linkUrl.replace(/\/+$/, "") + "/login", opts);
+          j = await r.json().catch(() => ({}));
+          if (!r.ok && j.known === false) r = null;   // Cloudflare doesn't know any user yet -> ask the PC
+        } catch (e) { r = null; }
+      }
+      if (!r) {
+        r = await fetch("/@api/auth/login", opts);
+        j = await r.json().catch(() => ({}));
+      }
+      if (!r.ok || !j.token) throw new Error(j.error || "Login failed. Try again.");
+      ASH.setLogin(j.token, j.user);
+      location.replace("/");
+    } catch (ex) {
+      err.textContent = ex.message === "Failed to fetch"
+        ? "Cannot reach the TeSePr PC. Check that it is on and TeSePr is running." : ex.message;
+      err.hidden = false;
+    } finally { if (btn) btn.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

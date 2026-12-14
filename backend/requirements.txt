@@ -1,0 +1,19 @@
+# Ellaa app-ukkum (Boarding Pass, WhatsApp Sender, Flown, Portal) oru .venv
+# Boarding Pass
+selenium>=4.25.0
+undetected-chromedriver>=3.5.5
+setuptools
+pypdf>=5.0
+psutil
+# Common
+Flask>=3.0.3
+Werkzeug>=3.0.3
+openpyxl>=3.1.5
+# Database: XAMPP MySQL (dbconn.py)
+PyMySQL>=1.1
+# WhatsApp Sender
+requests>=2.32.3
+google-api-python-client>=2.149.0
+google-auth>=2.35.0
+# AeroPass Assistant (Claude API - key illa-naa offline answers)
+anthropic>=2.13

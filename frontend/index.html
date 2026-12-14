@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/config.js"></script>
+  <script src="/assets/js/ash.js?v=8" data-svc="portal"></script>
+  <link rel="stylesheet" href="/assets/css/theme.css?v=6">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <title>Boarding Pass</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png?v=8">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="var(--b1, #3b6fb6)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Boarding Pass">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="/static/icons/apple-180.png?v=8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: var(--c-f4f6fb, #f4f6fb);
+      --card: #ffffff;
+      --soft: var(--c-f8f9fd, #f8f9fd);
+      --line: var(--c-e5e8f1, #e5e8f1);
+      --text: var(--c-0f172a, #0f172a);
+      --muted: var(--c-64748b, #64748b);
+      --accent: var(--b1, #3b6fb6);
+      --ok: #10b981;
+      --err: #e11d48;
+      --grad: linear-gradient(135deg, var(--b0, #4f3c99) 0%, var(--b2, #3e87c7) 50%, var(--b3, #18bcd4) 100%);
+      --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+      --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --bar-h: 60px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); overflow: hidden; }
+
+    /* brand | tabs (exact center) | Settings + user + Log out */
+    .topbar {
+      height: var(--bar-h); background: var(--card); border-bottom: 1px solid var(--line); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 16px;
+      padding: 0 20px; position: relative; z-index: 2;
+    }
+    .brand { cursor: pointer; border-radius: 12px; transition: opacity .15s; }
+    .brand:hover { opacity: .85; }
+    .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.4rem; letter-spacing: -.02em; white-space: nowrap; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: var(--grad);
+      box-shadow: 0 6px 16px rgba(var(--b1rgb, 59, 111, 182), .3);
+    }
+    .logo svg { width: 24px; height: 24px; color: #fff; transform: rotate(45deg); }
+    .brandimg { height: 42px; width: auto; display: block; }
+    @media (max-width: 640px) { .brandimg { height: 34px; } }
+
+    .tabs {
+      display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line);
+      margin: 0 auto; overflow-x: auto; max-width: 100%;
+    }
+    .tab {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; border: 0; background: none;
+      font: 700 .85rem var(--font); color: var(--muted); cursor: pointer; white-space: nowrap; transition: .2s ease;
+    }
+    .tab svg { width: 17px; height: 17px; flex: none; }
+    .tabs { gap: 2px; padding: 3px; border-radius: 12px; }
+    .tabs .tab { padding: 6px 11px; gap: 6px; font-size: .78rem; border-radius: 9px; }
+    .tabs .tab svg { width: 15px; height: 15px; }
+    .tabs .tab .state { width: 7px; height: 7px; }
+    .tab:hover { color: var(--accent); background: var(--card, #fff); }
+    .tab.active { color: #fff; background: var(--grad); box-shadow: 0 6px 16px rgba(var(--b1rgb, 59, 111, 182), .28); }
+    .tab .state { width: 8px; height: 8px; border-radius: 50%; background: var(--c-cbd5e1, #cbd5e1); flex: none; }
+    .tab .state.up { background: var(--ok); box-shadow: 0 0 0 3px rgba(16, 185, 129, .2); }
+    .tab .state.down { background: var(--err); }
+    .tab.active .state.up { background: var(--c-a7f3d0, #a7f3d0); box-shadow: none; }
+    /* Green dot = indha page-la ippo process nadakkudhu; illana dot illa */
+    .tab .state { display: none !important; }
+    .tab .state.busy { display: block !important; background: var(--ok); box-shadow: 0 0 0 3px rgba(16, 185, 129, .2);
+                       animation: busy-pulse 1.6s ease-in-out infinite; }
+    .tab.active .state.busy { background: var(--c-a7f3d0, #a7f3d0); }
+    @keyframes busy-pulse { 50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } }
+
+    .right { justify-self: end; display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .right .tab { border: 1px solid var(--line); background: var(--soft); padding: 8px 12px; gap: 7px; }
+    /* Settings: icon only (name shows on hover) - same size as the Refresh button */
+    .right .tab[data-app="settings"] { width: 40px; height: 40px; padding: 0; justify-content: center; }
+    .right .tab[data-app="settings"] .lbl { display: none; }
+    @media (max-width: 640px) { .right .tab[data-app="settings"] { width: 42px; height: 42px; border-radius: 12px; } }
+    .iconbtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line);
+               background: var(--soft); color: var(--muted); cursor: pointer; transition: .2s ease; flex: none; }
+    .iconbtn:hover { color: var(--accent); border-color: var(--accent); }
+    .iconbtn svg { width: 18px; height: 18px; }
+    .iconbtn.spin svg { animation: rf-spin .8s ease-in-out; }
+    @keyframes rf-spin { to { transform: rotate(360deg); } }
+    @media (max-width: 640px) { .iconbtn { width: 42px; height: 42px; border-radius: 12px; } .iconbtn svg { width: 20px; height: 20px; } }
+    .right .tab.active { border-color: transparent; color: #fff; background: var(--grad); background-origin: border-box; }
+    .user-menu { position: relative; min-width: 0; }
+    .who { display: inline-flex; align-items: center; gap: 8px; font: 700 .85rem var(--font); color: var(--text); white-space: nowrap; min-width: 0;
+           padding: 4px 10px 4px 4px; border-radius: 999px; border: 1px solid transparent; background: none; cursor: pointer; transition: .2s ease; }
+    .who:hover, .user-menu.open .who { background: var(--soft); border-color: var(--line); }
+    .who .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none;
+               background: var(--c-eef0ff, var(--b1s, #e9f2fb)); color: var(--accent); font-size: .8rem; font-weight: 800; }
+    .who .nm, .who .caret { display: none !important; }     /* A (avatar) mattum; click panna details */
+    .who { padding: 3px; }
+    .who .av { width: 36px; height: 36px; font-size: .9rem; background: var(--grad); color: #fff; box-shadow: 0 4px 12px rgba(var(--b1rgb, 59, 111, 182), .3); }
+    .user-menu.open .who .av { box-shadow: 0 0 0 3px var(--card, #fff), 0 0 0 5px var(--accent); }
+    .user-menu.open .who .caret { transform: rotate(180deg); }
+    .menu { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 180px; z-index: 20; padding: 6px;
+            background: var(--card, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, .14); }
+    .user-menu.open .menu { display: block; }
+    .menu { min-width: 220px; }
+    .menu .who-full { display: flex; align-items: center; gap: 10px; padding: 10px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+    .menu .who-full .av.big { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                              background: var(--grad); color: #fff; font-weight: 800; font-size: 1.05rem; }
+    .menu .who-full b { display: block; color: var(--text); font-size: .95rem; }
+    .menu .who-full small { display: flex; align-items: center; gap: 5px; font-size: .74rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .menu .who-full small i { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+    .menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: none;
+                 font: 700 .85rem var(--font); color: var(--text); cursor: pointer; text-align: left; }
+    .menu-item:hover { background: var(--soft); color: var(--accent); }
+    .menu-item svg { width: 16px; height: 16px; }
+    .logout {
+      display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; text-decoration: none; white-space: nowrap;
+      font: 700 .85rem var(--font); color: var(--err); transition: .2s ease;
+    }
+    .logout svg { width: 16px; height: 16px; }
+    .logout:hover { background: var(--c-fff1f3, #fff1f3); }
+
+    .frames { position: absolute; top: var(--bar-h); left: 0; right: 0; bottom: 0; }
+    .offbar { display: none; position: absolute; top: var(--bar-h); left: 0; right: 0; z-index: 3; align-items: center; gap: 10px;
+              padding: 8px 18px; background: var(--c-fff1f3, #fff1f3); border-bottom: 1px solid var(--c-fecdd3, #fecdd3);
+              color: var(--c-9f1239, #9f1239); font-size: .84rem; }
+    .offbar i { width: 9px; height: 9px; border-radius: 50%; background: #e11d48; flex: none; box-shadow: 0 0 0 4px rgba(225, 29, 72, .15); }
+    .offbar span { flex: 1; min-width: 0; color: var(--c-be123c, #be123c); }
+    .offbar code { background: rgba(225, 29, 72, .08); padding: 1px 6px; border-radius: 6px; }
+    .offbar button { border: 0; border-radius: 10px; padding: 6px 14px; font: 700 .8rem var(--font); color: #fff; background: var(--grad); cursor: pointer; }
+    body.pc-off .offbar { display: flex; }
+    body.pc-off .frames { top: calc(var(--bar-h) + 40px); }
+    @media (max-width: 760px) { .offbar span { display: none; } }
+    /* Page maarumbodhu smooth: ellaa frames-um mela mela; active mattum fade + konjam mela ezhumbi varum */
+    .frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg);
+                     opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(10px);
+                     transition: opacity .3s cubic-bezier(.2, .8, .2, 1), transform .36s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .3s; }
+    .frames iframe:not([src]) { display: none; }
+    .frames iframe.active { opacity: 1; visibility: visible; pointer-events: auto; transform: none; z-index: 1;
+                            transition: opacity .3s cubic-bezier(.2, .8, .2, 1), transform .36s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+    .tab { transition: color .25s ease, background-color .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    @media (prefers-reduced-motion: reduce) { .frames iframe, .frames iframe.active { transition: none; transform: none; } }
+
+    .down-msg {
+      display: none; position: absolute; inset: 0; background: var(--bg); color: var(--muted);
+      align-items: center; justify-content: center; flex-direction: column; gap: 10px; text-align: center; padding: 16px;
+    }
+    .down-msg.show { display: flex; }
+    .down-msg h2 { margin: 0; font-size: 1.2rem; color: var(--text); }
+    .down-msg code { background: var(--c-eef0ff, var(--b1s, #e9f2fb)); color: var(--accent); padding: 4px 10px; border-radius: 8px; font-size: .8rem; }
+    .down-msg button {
+      margin-top: 6px; padding: 10px 18px; border-radius: 12px; border: 0; color: #fff; background: var(--grad);
+      font: 700 .9rem var(--font); cursor: pointer; box-shadow: 0 6px 16px rgba(var(--b1rgb, 59, 111, 182), .28);
+    }
+
+    @media (max-width: 1280px) {
+      .brand span, .who .nm, .right .tab .lbl { display: none; }
+      .tabs { margin: 0; }
+    }
+    @media (max-width: 900px) {
+      .topbar { display: flex; }
+      .tabs { flex: 1; min-width: 0; }
+      .who .caret { display: none; }
+    }
+    .tab .short { display: none; }
+    .down-msg code { max-width: 100%; overflow-wrap: anywhere; }
+
+    /* Phone: top = logo + Settings + user; 4 apps = bottom tab bar (thumb-friendly, ellaam theriyum) */
+    @media (max-width: 640px) {
+      :root { --bar-h: 56px; --nav-h: 64px; --ai-lift: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+      .topbar { padding: 0 10px 0 12px; gap: 8px; }
+      .brand { gap: 10px; font-size: 1.15rem; min-width: 0; }
+      .brand span { display: inline; }
+      .logo { width: 36px; height: 36px; border-radius: 11px; }
+      .logo svg { width: 20px; height: 20px; }
+      .right { margin-left: auto; gap: 6px; }
+      .right .tab { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 12px; }
+      .right .tab svg { width: 20px; height: 20px; }
+      .who { padding: 2px; }
+      .who .av { width: 38px; height: 38px; font-size: .9rem; }
+      .menu { min-width: 200px; }
+      .logout { padding: 12px 10px; }
+
+      .tabs {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; margin: 0; max-width: none; overflow: visible;
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); border: 0; border-top: 1px solid var(--line); border-radius: 0;
+        background: var(--glass, rgba(255, 255, 255, .98)); box-shadow: 0 -6px 18px rgba(15, 23, 42, .06);
+      }
+      .tabs .tab {
+        position: relative; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; height: 56px; padding: 4px 2px;
+        border-radius: 12px; font-size: .7rem; letter-spacing: -.01em; color: var(--muted);
+      }
+      .tabs .tab svg { display: block; width: 22px; height: 22px; padding: 4px 14px; box-sizing: content-box; border-radius: 999px;
+                       transition: background .2s ease; }
+      .tabs .tab:hover { background: none; }
+      .tabs .tab.active { background: none; box-shadow: none; color: var(--accent); }
+      .tabs .tab.active svg { background: var(--c-e8e9ff, #e8e9ff); }
+      .tabs .tab .state { position: absolute; top: 5px; left: calc(50% + 14px); width: 10px; height: 10px; border: 2px solid #fff; }
+      .tabs .tab.active .state.up { background: var(--ok); }
+      .tab .full { display: none; }
+      .tab .short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+      .frames { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+      .down-msg { gap: 8px; padding: 20px 18px; font-size: .9rem; line-height: 1.5; }
+      .down-msg h2 { font-size: 1.1rem; }
+      .down-msg code { font-size: .74rem; line-height: 1.5; }
+      .down-msg button { min-height: 44px; padding: 10px 26px; }
+    }
+    @media (max-width: 300px) {
+      .brand span { display: none; }
+    }
+
+    /* Logo + airline dropdown (airlines given to this login's company in Settings > Client) */
+    .brandwrap { display: flex; align-items: center; gap: 6px; min-width: 0; justify-self: start; }
+    .airdd { position: relative; }
+    .airdd[hidden] { display: none !important; }
+    .airdd-btn { height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--muted);
+                 display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 0 6px 0 4px; transition: .15s; }
+    .airdd-cur { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; flex: none;
+                 background: var(--soft, #f1f5f9); box-shadow: 0 0 0 1px var(--line); }
+    .airdd-cur svg { width: 17px; height: 17px; }
+    .airdd-cur img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); display: block; }
+    .airdd-btn .airdd-caret { width: 16px; height: 16px; transition: transform .2s; }
+    .airdd-btn:hover, .airdd-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+    .airdd-btn[aria-expanded="true"] .airdd-caret { transform: rotate(180deg); }
+    .airdd-menu { position: absolute; top: calc(100% + 10px); right: 0; z-index: 60; width: 260px; padding: 8px; border-radius: 16px;
+                  background: var(--card); border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(15, 23, 42, .18); }
+    .airdd-menu[hidden] { display: none !important; }
+    .airdd-menu h4 { margin: 4px 8px 8px; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .airdd-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; border: 0; border-radius: 12px; background: none;
+                  cursor: pointer; font: 700 .92rem var(--font); color: var(--text); text-align: left; }
+    .airdd-item:hover { background: var(--soft); }
+    .airdd-item .lg { width: 46px; height: 30px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; flex: none; overflow: hidden; }
+    .airdd-item .lg img { width: 100%; height: 100%; object-fit: contain; padding: 3px 5px; box-sizing: border-box; }
+    .airdd-item .nm { flex: 1; min-width: 0; }
+    .airdd-item em { font-style: normal; font-size: .64rem; font-weight: 800; color: var(--muted); background: var(--soft); border: 1px solid var(--line);
+                     padding: 2px 7px; border-radius: 99px; }
+    .airdd-item .ck { width: 18px; height: 18px; color: var(--ok); display: none; }
+    .airdd-item.on { background: rgba(var(--b1rgb, 59, 111, 182), .08); }
+    .airdd-item.on .ck { display: block; }
+    .air-toast { position: fixed; top: 74px; left: 50%; z-index: 120; transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
+                 padding: 11px 18px; border-radius: 12px; font-weight: 800; font-size: .9rem; color: #fff; background: #059669;
+                 box-shadow: 0 12px 30px rgba(15, 23, 42, .22); transition: .25s ease; white-space: nowrap; }
+    .air-toast.soon { background: #b45309; }
+    .air-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    /* Clock (next to Records): this company's Automatic times */
+    .tm-back { position: fixed; inset: 0; z-index: 150; display: none; align-items: center; justify-content: center; padding: 16px;
+               background: rgba(15, 23, 42, .45); }
+    .tm-back.show { display: flex; }
+    .tm { width: min(1020px, 100%); max-height: calc(100vh - 32px); overflow: auto; border-radius: 18px; padding: 18px;
+          background: var(--card, #fff); box-shadow: 0 24px 60px rgba(15, 23, 42, .3); }
+    .tm-h { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .tm-h h3 { margin: 0; flex: 1; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #64748b);
+               display: flex; align-items: center; gap: 8px; }
+    .tm-h h3 svg { width: 18px; height: 18px; color: var(--accent, #3b6fb6); }
+    .tm-h h3 small { text-transform: none; letter-spacing: 0; font-weight: 700; color: var(--accent, #3b6fb6); background: var(--accent-soft, #eef4fb);
+                     padding: 3px 10px; border-radius: 999px; font-size: .76rem; }
+    .tm-x { border: 0; background: var(--soft, #f1f5f9); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; display: grid; place-items: center;
+            color: var(--muted, #64748b); }
+    .tm-x svg { width: 16px; height: 16px; }
+    .tm-box { padding: 14px; border-radius: 16px; border: 1px solid var(--line, #e2e8f0); background: var(--soft, #f8fafc); }
+    .tm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .tm-card { background: var(--card, #fff); border: 1px solid var(--line, #e2e8f0); border-radius: 14px; padding: 14px 14px 8px; }
+    .tm-card h4 { margin: 0 0 8px; padding-bottom: 10px; border-bottom: 1px dashed var(--line, #e2e8f0); font-size: .92rem; font-weight: 800;
+                  display: flex; align-items: center; gap: 8px; color: var(--text, #0f172a); }
+    .tm-card h4 i { width: 8px; height: 8px; border-radius: 50%; }
+    .tm-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: .84rem; color: var(--text-2, #475569); }
+    .tm-row b { flex: none; font-size: .76rem; font-weight: 800; color: var(--text, #0f172a); background: var(--accent-soft, #eef4fb);
+                padding: 3px 9px; border-radius: 999px; }
+    .tm-msg { padding: 22px; text-align: center; color: var(--muted, #64748b); font-weight: 600; }
+    @media (max-width: 900px) { .tm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .tm-grid { grid-template-columns: 1fr; } }
+    .tm-card.man { border-color: #fcd34d; background: #fffbeb; }
+  .tm-card.man .tm-row b { color: #b45309; background: #fef3c7; }
+</style>
+<link rel="stylesheet" href="/assets/css/polish.css?v=5">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brandwrap">
+    <div class="brand" role="button" tabindex="0" title="Go to Web Checkin"
+         onclick="show('checkin')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();show('checkin')}">
+      <img class="brandimg" src="/static/brand/tesepr-logo.png?v=3" alt="TeSePr">
+    </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab" data-app="checkin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+        <span class="full">Web Checkin</span><span class="short">Check-in</span> <span class="state"></span></button>
+      <button class="tab" data-app="bp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+        <span class="full">Boarding Pass</span><span class="short">Boarding</span> <span class="state"></span></button>
+      <button class="tab" data-app="whatsapp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
+        <span class="full">WhatsApp Sender</span><span class="short">WhatsApp</span> <span class="state"></span></button>
+      <button class="tab" data-app="flown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"/><path d="M6.4 17.4 3 14l2-1 4 1.5L15.5 8 6 4l2.5-1.5 11 3 2.4-2.1a1.5 1.5 0 0 1 2.1 2.1L20 9l-1 9-2 1-2.5-6.5-5 4.5"/></svg>
+        <span class="full">Flown</span><span class="short">Flown</span> <span class="state"></span></button>
+    </nav>
+    <div class="right">
+      <div class="airdd" id="airdd" hidden>
+        <button type="button" class="airdd-btn" id="airddBtn" title="Choose airline" aria-haspopup="true" aria-expanded="false" aria-label="Choose airline">
+          <span class="airdd-cur" id="airddCur"></span>
+          <svg class="airdd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="airdd-menu" id="airddMenu" role="menu" hidden></div>
+      </div>
+      <button type="button" class="iconbtn" id="timesBtn" style="display:none" title="Automatic times of your company" aria-label="Automatic times">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      </button>
+      <button class="tab" data-app="records" title="Records — every uploaded file and passenger status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6M9 9h1"/></svg>
+        <span class="lbl">Records</span></button>
+      <button class="tab" data-app="settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="lbl">Settings</span></button>
+      <button type="button" class="iconbtn" id="refreshAll" title="Refresh — load the latest changes" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <div class="user-menu" id="user-menu">
+        <button type="button" class="who" id="who" title="" aria-haspopup="true" aria-expanded="false">
+          <span class="av"><span data-initial>?</span></span><span class="nm"><span data-user></span></span>
+          <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu" role="menu">
+          <div class="who-full">
+            <span class="av big"><span data-initial>?</span></span>
+            <div><b><span data-user></span></b><small><i></i>Logged in</small></div>
+          </div>
+          <a class="logout" href="#" role="menuitem" onclick="ASH.logout(); return false;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            <span>Log out</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <div class="tm-back" id="timesBox" role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+      <div class="tm">
+        <div class="tm-h"><h3 id="tmTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Automatic times<small id="tmMode"></small></h3>
+          <button type="button" class="tm-x" id="tmX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        <div class="tm-box"><div class="tm-grid" id="tmGrid"><div class="tm-msg">Loading…</div></div></div>
+      </div>
+    </div>
+
+    <div class="offbar" id="offbar" role="status">
+      <i></i><b>TeSePr PC is offline</b>
+      <span>Pages open, but data and actions work only when the TeSePr PC is on and <code>run_all.bat</code> is running.</span>
+      <button type="button" onclick="NAMES.forEach(refreshState); show(current)">Retry</button>
+    </div>
+    <div class="frames">
+    <iframe id="frame-checkin" title="Web Checkin"></iframe>
+    <iframe id="frame-bp" title="Boarding Pass"></iframe>
+    <iframe id="frame-whatsapp" title="WhatsApp Sender"></iframe>
+    <iframe id="frame-flown" title="Flown"></iframe>
+    <iframe id="frame-settings" title="Settings"></iframe>
+    <iframe id="frame-records" title="Records"></iframe>
+    <div class="down-msg" id="down-msg">
+      <h2 id="down-title">App is not running</h2>
+      <div id="down-text">Start everything with <code>run_all.bat</code> on the TeSePr PC, or start this app alone:</div>
+      <code id="down-cmd"></code>
+      <button type="button" id="down-retry">Retry</button>
+    </div>
+  </div>
+
+  <script>
+    // Pages are frontend files; ASH (assets/js/ash.js) sends their data calls to the backend (the PC).
+    const BP_CMD = '.venv\\Scripts\\python.exe web.py';
+    const APPS = {
+      checkin:  { url: "/checkin.html",        svc: "bp",    name: "Web Checkin",     cmd: BP_CMD },
+      bp:       { url: "/boarding-pass.html",  svc: "bp",    name: "Boarding Pass",   cmd: BP_CMD },
+      whatsapp: { url: "/whatsapp/send-message.html", svc: "wa",    name: "WhatsApp Sender",
+                  cmd: 'cd WhatsApp  then  ..\\.venv\\Scripts\\python.exe app.py' },
+      flown:    { url: "/flown.html",          svc: "flown", name: "Flown",
+                  cmd: 'cd Flown  then  ..\\.venv\\Scripts\\python.exe web.py' },
+      settings: { url: "/settings.html",       svc: "portal", name: "Settings", local: true },
+      records:  { url: "/settings.html?tab=records&only=records", svc: "portal", name: "Records", local: true },   // Settings > Records, one click
+    };
+    const NAMES = Object.keys(APPS).filter(a => !APPS[a].local);
+    const up = {};
+    let current = null;
+
+    // Which backend apps run on the PC (one call for all). null = the PC itself is not reachable.
+    let upInfo = null, upAt = 0;
+    async function appsUp() {
+      if (Date.now() - upAt < 3000 && upInfo) return upInfo;
+      try { const r = await fetch("/@api/apps", { cache: "no-store" }); upInfo = r.ok ? await r.json() : null; }
+      catch (e) { upInfo = null; }
+      upAt = Date.now();
+      return upInfo;
+    }
+    async function isUp(app) {
+      const u = await appsUp();
+      if (!u) return false;
+      return !!u[APPS[app].svc];
+    }
+
+    async function refreshState(app) {
+      up[app] = await isUp(app);
+      document.body.classList.toggle("pc-off", !upInfo);
+      return up[app];
+    }
+
+    // Green dot: andha page-la ippo process nadakkum bodhu mattum (Web Checkin / Boarding Pass queue odudhu,
+    // WhatsApp anuppudhu, Flown check odudhu). Illana dot illa.
+    async function refreshBusy() {
+      let b = null;
+      try { const r = await fetch("/@api/busy", { cache: "no-store" }); b = r.ok ? await r.json() : null; } catch (e) {}
+      NAMES.forEach(app => {
+        const dot = document.querySelector(`.tab[data-app="${app}"] .state`);
+        if (!dot) return;
+        const on = !!(b && b[app]);
+        dot.className = "state" + (on ? " busy" : "");
+        dot.title = on ? "Processing now" : "";
+      });
+    }
+
+    async function show(app) {
+      current = app;
+      try { localStorage.setItem("bp-portal-tab", app); } catch (e) {}
+      history.replaceState(null, "", "#" + app);
+      document.title = "Boarding Pass";   // tab title never changes
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.app === app));
+      // pazhaya page pudhu page ready aagura varaikkum theriyum (blank flash illa), apram crossfade
+
+      const frame = document.getElementById("frame-" + app);
+      const msg = document.getElementById("down-msg");
+      const ok = await refreshState(app);
+      document.body.classList.toggle("pc-off", !upInfo);
+      if (ok || !upInfo) {   // PC off: still show the page (frontend is on Cloudflare); bar on top says offline
+        msg.classList.remove("show");
+        if (!frame.src) {   // oru dhadava load; tab maathunaalum state irukkum. Load aagura varaikkum (max 2.5 sec) pazhaya page
+          frame.src = APPS[app].url;
+          if (document.querySelector(".frames iframe.active"))   // mudhal page (open pannumbodhu) wait illa
+            await new Promise((res) => { const t = setTimeout(res, 2500); frame.addEventListener("load", () => { clearTimeout(t); res(); }, { once: true }); });
+        }
+        if (current !== app) return;   // naduvula vera tab click pannitaanga
+        document.querySelectorAll(".frames iframe").forEach(f => f.classList.toggle("active", f === frame));
+      } else {
+        document.querySelectorAll(".frames iframe").forEach(f => f.classList.remove("active"));
+        frame.removeAttribute("src");
+        const pcOff = !upInfo;
+        document.getElementById("down-title").textContent = pcOff ? "TeSePr PC is offline" : APPS[app].name + " is not running";
+        document.getElementById("down-text").innerHTML = pcOff
+          ? "The TeSePr computer is off, or TeSePr is not started. Start <code>run_all.bat</code> on that PC, then press Retry."
+          : "Start everything with <code>run_all.bat</code> on the TeSePr PC, or start this app alone:";
+        document.getElementById("down-cmd").textContent = pcOff ? "" : (APPS[app].cmd || "");
+        document.getElementById("down-cmd").hidden = pcOff;
+        msg.classList.add("show");
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+      // Already open-aa irukkura tab-ai click panna, andha page reload aagum
+      if (t.dataset.app === current && up[current]) {
+        document.getElementById("frame-" + current).src = APPS[current].url;
+        return;
+      }
+      show(t.dataset.app);
+    }));
+    document.getElementById("down-retry").addEventListener("click", () => show(current));
+
+    // Refresh: Settings-la maathunadhu ellaa page-laiyum vara -> open aana ellaa tabs-um reload
+    document.getElementById("refreshAll").addEventListener("click", (e) => {
+      const b = e.currentTarget;
+      b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin");
+      Object.keys(APPS).forEach(app => {
+        const f = document.getElementById("frame-" + app);
+        if (!f || !f.getAttribute("src")) return;
+        try { f.contentWindow.location.reload(); }      // same page-ai reload (Settings tab apdiye irukkum)
+        catch (err) { f.src = APPS[app].url; }           // vera app (port) -> adhoda page thirumba
+      });
+      NAMES.forEach(refreshState);
+    });
+
+    // User name click panna thaan Log out menu varum
+    const userMenu = document.getElementById("user-menu");
+    const whoBtn = document.getElementById("who");
+    function setMenu(open) {
+      userMenu.classList.toggle("open", open);
+      whoBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    whoBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(!userMenu.classList.contains("open")); });
+    document.addEventListener("click", e => { if (!userMenu.contains(e.target)) setMenu(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+    window.addEventListener("blur", () => setMenu(false));   // iframe-kulla click panna close aagum
+
+    // Who is logged in (saved in this browser at login; the PC confirms when it is on) + saved theme
+    // Avatar letter = Company ID-oda mudhal ezhuthu: "Admin@NBA26693" -> N; TeSePr login (no @) -> PC solradhu (TESEPR -> T)
+    const userName = (u) => String(u || "").split("@")[0];   // "Admin@NBA26693" -> "Admin" (company ID kaattaadhu)
+    function coInitial(u) {
+      u = String(u || "");
+      if (u.includes("@")) return (u.split("@").pop().trim().charAt(0) || "?").toUpperCase();
+      let saved = ""; try { saved = localStorage.getItem("ash_co_initial") || ""; } catch (e) {}
+      return saved || "T";
+    }
+    // Clock (company times): client logins (name@ClientId) mattum - TeSePr ID-la (TESEPR) kaattaadhu
+    const clockFor = (u) => { document.getElementById("timesBtn").style.display = u && u.includes("@") ? "" : "none"; };
+    clockFor(ASH.user());
+    if (ASH.user()) {
+      document.querySelectorAll("[data-user]").forEach(e => e.textContent = userName(ASH.user()));
+      document.querySelectorAll("[data-initial]").forEach(e => e.textContent = coInitial(ASH.user()));
+    }
+    fetch("/@api/auth/me").then(r => r.ok ? r.json() : null).then(j => {
+      if (!j) return;
+      document.querySelectorAll("[data-user]").forEach(e => e.textContent = userName(j.user));
+      if (j.initial && !String(j.user || "").includes("@")) { try { localStorage.setItem("ash_co_initial", j.initial); } catch (e) {} }   // TeSePr ID letter (PC off-la use aagum)
+      document.querySelectorAll("[data-initial]").forEach(e => e.textContent = j.initial || coInitial(j.user));
+      document.getElementById("who").title = userName(j.user);
+      clockFor(j.user);
+      if (!String(j.user || "").includes("@")) document.getElementById("airdd").hidden = true;   // TESEPR: airline dropdown illa
+      if (!j.admin) {   // Settings: TeSePr Admin only (Records stays for everyone)
+        ["settings"].forEach(a => {
+          document.querySelectorAll(`.tab[data-app="${a}"]`).forEach(b => b.remove());
+          const fr = document.getElementById("frame-" + a); if (fr) fr.remove();
+          delete APPS[a];
+        });
+        if (!APPS[current]) show("checkin");
+      }
+    }).catch(() => {});
+    fetch("/settings/ui").then(r => r.ok ? r.json() : null).then(j => {
+      if (j && Array.isArray(j.airlines)) airDropdown(j.airlines);
+      if (j && j.theme) window.postMessage({ ashTheme: j.theme }, "*");
+      if (j && "brand" in j) window.postMessage({ ashBrand: j.brand || null }, "*");   // Client Theme = Yes
+    }).catch(() => {});
+
+
+    // ---------- Clock (next to Records): this company's Automatic times (Settings > Clients > Time Setup), read only
+    (function () {
+      const box = document.getElementById("timesBox"), grid = document.getElementById("tmGrid");
+      const CARDS = [
+        ["Check-in", "#3b6fb6", [["checkin.after_open_min", "Start after open"], ["checkin.retry_min", "Retry every"]]],
+        ["Boarding Pass", "#18bcd4", [["bp.after_checkin_min", "Download after check-in"], ["bp.interval_min", "Retry every"], ["bp.max_checks", "Stop after"]]],
+        ["WhatsApp", "#16a34a", [["waas.delay_min", "Send after download"]]],
+        ["Flown", "#f59e0b", [["flown.after_dep_min", "Check after departure"], ["flown.retry_min", "Retry after"], ["flown.max_checks", "Stop after"]]],
+      ];
+      const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      function fmt(f, v) {
+        if (f.unit !== "min") return `${v} ${v === 1 ? "try" : "tries"}`;
+        if (v < 60) return `${v} min`;
+        const h = Math.floor(v / 60), m = v % 60;
+        return m ? `${h}h ${m}m` : `${h} hour${h === 1 ? "" : "s"}`;
+      }
+      // Start on (Check-in) / Download on (Boarding Pass): company Set Time illana Automatic Time Setup; set pannalanaa current
+      const dt = (v) => (v ? new Date(v) : new Date()).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })
+        .replace(" am", " AM").replace(" pm", " PM");
+      function startRow(title, st) {
+        if (title === "Check-in") return `<div class="tm-row"><span>Start on</span><b>${esc(st.start_at ? dt(st.start_at) : "Current Date & Time")}</b></div>`;
+        if (title === "Boarding Pass") return `<div class="tm-row"><span>Download on</span><b>${esc(st.bp_start_at ? dt(st.bp_start_at) : "Current Date & Time")}</b></div>`;
+        return "";
+      }
+      function close() { box.classList.remove("show"); }
+      async function open() {
+        box.classList.add("show");
+        grid.innerHTML = '<div class="tm-msg">Loading…</div>';
+        document.getElementById("tmMode").textContent = ""; document.getElementById("tmMode").style.display = "none";
+        try {
+          const r = await fetch("/settings/run-defaults?kind=checkin", { cache: "no-store" });
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.error || "Could not load the times.");
+          const by = Object.fromEntries((j.fields || []).map((f) => [f.key, f]));
+          const mode = document.getElementById("tmMode");   // Default Time-na badge illa; Set Time-na mattum kaattum
+          mode.textContent = j.has_set ? `Set Time · ${j.company}` : ""; mode.style.display = j.has_set ? "" : "none";
+          const GATE = { "Check-in": "checkin", "Boarding Pass": "bp", WhatsApp: "waas", Flown: "flown" };
+          const man = j.has_set ? (j.manual_steps || []) : [];   // Set Time-la "Manually Run" ON aana steps: times illa
+          grid.innerHTML = CARDS.map(([title, color, rows]) => man.includes(GATE[title])
+            ? `<div class="tm-card man"><h4><i style="background:${color}"></i>${esc(title)}</h4><div class="tm-row"><b>Manually Run</b></div></div>`
+            : `<div class="tm-card"><h4><i style="background:${color}"></i>${esc(title)}</h4>${
+            rows.filter(([k]) => by[k]).map(([k, label]) => {
+              const f = by[k], v = j.has_set && f.set != null ? f.set : f.value;
+              return `<div class="tm-row"><span>${esc(label)}</span><b>${esc(fmt(f, v))}</b></div>`;
+            }).join("")}${startRow(title, j.start || {})}</div>`).join("");
+        } catch (e) {
+          grid.innerHTML = `<div class="tm-msg" style="grid-column:1/-1">${esc(e.message || "Could not load the times.")}</div>`;
+        }
+      }
+      document.getElementById("timesBtn").addEventListener("click", open);
+      document.getElementById("tmX").addEventListener("click", close);
+      box.addEventListener("click", (e) => { if (e.target === box) close(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    })();
+
+    // ---------- Logo dropdown: airlines of this company. IndiGo -> "selected successfully" + close; others -> Coming soon (stays open)
+    const AIR_BG = { indigo: "#28369c", airasia: "#df1d25", spicejet: "#ffffff", akasa: "#ffffff", airindiaexpress: "#ffffff" };
+    function airToast(text, kind) {
+      let t = document.getElementById("airToast");
+      if (!t) { t = document.createElement("div"); t.id = "airToast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+      t.textContent = text; t.className = "air-toast " + kind;
+      requestAnimationFrame(() => t.classList.add("show"));
+      clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+    const AIR_SYMBOL = { indigo: "indigo.png", akasa: "akasa.png", airasia: "airasia.webp", spicejet: "spicejet.webp" };   // backend/Airline Symbol
+    const AIR_SYM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>';
+    function airDropdown(list) {
+      const box = document.getElementById("airdd"), btn = document.getElementById("airddBtn"), menu = document.getElementById("airddMenu");
+      const client = String(ASH.user() || "").includes("@");   // airline dropdown: client logins mattum (TESEPR-la illa)
+      box.hidden = !list.length || !client;
+      if (!list.length || !client) return;
+      let chosen = ""; try { chosen = localStorage.getItem("ash_airline") || ""; } catch (e) {}
+      if (!list.some(a => a.key === chosen && a.live)) chosen = (list.find(a => a.live) || {}).key || "";
+      const paint = () => {
+        const cur = list.find(a => a.key === chosen) || list[0];
+        const curBox = document.getElementById("airddCur");
+        const sym = AIR_SYMBOL[cur.key];   // client: Records left-la airline symbol (circle); symbol illaadha airline -> plane icon
+        curBox.classList.toggle("img", !!sym);
+        curBox.innerHTML = sym ? `<img src="/static/airlines/symbol/${sym}?v=1" alt="${cur.name}">` : AIR_SYM;
+        btn.title = cur.name + " — change airline";
+        menu.innerHTML = "<h4>Airlines</h4>" + list.map(a => `
+          <button type="button" class="airdd-item${a.key === chosen ? " on" : ""}" role="menuitem" data-key="${a.key}">
+            <span class="lg" style="background:${AIR_BG[a.key] || "#fff"}"><img src="/static/airlines/${a.key}.png?v=3" alt=""></span>
+            <span class="nm">${a.name}</span>${a.live ? "" : "<em>Coming soon</em>"}
+            <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+          </button>`).join("");
+      };
+      const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", on); };
+      paint();
+      btn.onclick = (e) => { e.stopPropagation(); open(menu.hidden); };
+      menu.onclick = (e) => {
+        e.stopPropagation();
+        const it = e.target.closest(".airdd-item"); if (!it) return;
+        const a = list.find(x => x.key === it.dataset.key); if (!a) return;
+        if (!a.live) return airToast(`${a.name} — Coming soon`, "soon");          // dropdown stays open
+        chosen = a.key; try { localStorage.setItem("ash_airline", chosen); } catch (e2) {}
+        paint(); open(false);
+        airToast(`${a.name} selected successfully`, "ok");
+      };
+      document.addEventListener("click", () => open(false));
+      window.addEventListener("blur", () => open(false));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
+    }
+
+    show("checkin");   // eppo open pannaalum Web Checkin page-la start
+    NAMES.forEach(a => { if (a !== current) refreshState(a); });
+    setInterval(() => NAMES.forEach(refreshState), 15000);
+    refreshBusy();
+    setInterval(refreshBusy, 4000);
+
+    // Phone-la "Install app" / "Add to Home screen" varradhukku (PWA) - service worker
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+  </script>
+
+<style>
+  .ai-fab { position: fixed; right: 18px; bottom: calc(var(--ai-lift, 0px) + 16px); z-index: 50; width: 68px; height: 68px; border-radius: 50%;
+            border: 3px solid #fff; padding: 0; cursor: pointer; background: var(--grad); color: #fff; display: grid; place-items: center;
+            box-shadow: 0 12px 30px rgba(var(--b1rgb, 59, 111, 182), .55), 0 0 0 1px rgba(var(--b1rgb, 59, 111, 182), .25); transition: transform .2s ease; }
+  .ai-fab:hover { transform: translateY(-3px) scale(1.06); }
+  .ai-fab svg { width: 28px; height: 28px; }
+  .ai-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .ai-fab .ai-bot { width: 54px; height: 54px; overflow: visible; filter: drop-shadow(0 4px 6px rgba(15, 18, 60, .45));
+                    animation: ai-float 3.2s ease-in-out infinite; }
+  .ai-bot .ai-tilt { transform-box: fill-box; transform-origin: 50% 90%; transition: transform .3s ease; }
+  .ai-fab:hover .ai-tilt { transform: rotate(-9deg) scale(1.05); }
+  .ai-bot .ai-eye { transform-box: fill-box; transform-origin: center; animation: ai-blink 4.6s infinite; }
+  .ai-bot .ai-ball { animation: ai-glow 1.8s ease-in-out infinite alternate; }
+  @keyframes ai-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes ai-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.12); } }
+  @keyframes ai-glow { from { opacity: .75; } to { opacity: 1; } }
+  .ai-open .ai-fab { width: 58px; height: 58px; right: 22px; bottom: calc(var(--ai-lift, 0px) + 22px); background: var(--grad);
+                     box-shadow: 0 10px 28px rgba(var(--b1rgb, 59, 111, 182), .4); }
+  .ai-fab .ai-floor { display: none; }
+  .ai-head .ic .ai-bot { width: 34px; height: 34px; }
+  @media (prefers-reduced-motion: reduce) { .ai-fab .ai-bot, .ai-bot .ai-eye, .ai-bot .ai-ball { animation: none; } }
+  .ai-fab .x { display: none; }
+  .ai-open .ai-fab .x { display: block; }
+  .ai-open .ai-fab .chat { display: none; }
+  .ai-fab::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid rgba(var(--b2rgb, 62, 135, 199), .45);
+                   animation: ai-pulse 2.4s ease-out infinite; }
+  .ai-open .ai-fab::after, .ai-seen .ai-fab::after { display: none; }
+  @keyframes ai-pulse { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+
+  .ai-panel { position: fixed; right: 22px; bottom: calc(var(--ai-lift, 0px) + 92px); z-index: 50; width: 370px; max-width: calc(100vw - 32px);
+              height: 540px; max-height: calc(100vh - 120px); display: flex; flex-direction: column; overflow: hidden;
+              background: var(--card, #fff); border: 1px solid var(--line); border-radius: 20px;
+              box-shadow: 0 24px 60px rgba(15, 23, 42, .22); opacity: 0; transform: translateY(12px) scale(.98);
+              pointer-events: none; transition: .2s ease; }
+  .ai-open .ai-panel { opacity: 1; transform: none; pointer-events: auto; }
+  .ai-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; color: #fff; background: var(--grad); }
+  .ai-head .ic { width: 36px; height: 36px; border-radius: 11px; background: rgba(255, 255, 255, .2); display: grid; place-items: center; }
+  .ai-head .ic svg { width: 20px; height: 20px; }
+  .ai-head b { display: block; font-size: .95rem; }
+  .ai-head small { font-size: .74rem; opacity: .85; }
+  .ai-head button { margin-left: auto; border: 0; background: rgba(255, 255, 255, .18); color: #fff; border-radius: 9px;
+                    padding: 6px 10px; font: 700 .74rem var(--font); cursor: pointer; }
+  .ai-head button:hover { background: rgba(255, 255, 255, .3); }
+
+  .ai-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--soft); }
+  .ai-msg { max-width: 85%; padding: 10px 13px; border-radius: 14px; font-size: .86rem; line-height: 1.45;
+            white-space: pre-wrap; word-wrap: break-word; }
+  .ai-msg.bot { align-self: flex-start; background: var(--card, #fff); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .ai-msg.me { align-self: flex-end; color: #fff; background: var(--grad); border-bottom-right-radius: 4px; }
+  .ai-typing { display: inline-flex; gap: 4px; }
+  .ai-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--c-a5b4fc, var(--b1l2, #a9d0ef)); animation: ai-dot 1s infinite; }
+  .ai-typing i:nth-child(2) { animation-delay: .15s; } .ai-typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes ai-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ai-chips button { border: 1px solid var(--c-c7d2fe, var(--b1s2, #c6def3)); background: var(--c-eef0ff, var(--b1s, #e9f2fb)); color: var(--accent); border-radius: 999px;
+                     padding: 6px 11px; font: 600 .76rem var(--font); cursor: pointer; }
+  .ai-chips button:hover { background: var(--c-e0e7ff, var(--b1s3, #dbeaf7)); }
+
+  .ai-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: var(--card, #fff); }
+  .ai-form input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+                   font: 500 .88rem var(--font); outline: none; }
+  .ai-form input:focus { border-color: var(--c-a5b4fc, var(--b1l2, #a9d0ef)); box-shadow: 0 0 0 3px rgba(var(--b2rgb, 62, 135, 199), .15); }
+  .ai-form button { width: 42px; border: 0; border-radius: 12px; background: var(--grad); color: #fff; cursor: pointer;
+                    display: grid; place-items: center; }
+  .ai-form button:disabled { opacity: .5; cursor: default; }
+  .ai-form button svg { width: 18px; height: 18px; }
+
+  /* Phone: chinna button (bottom tab bar-ku mela), chat almost full screen */
+  @media (max-width: 640px) {
+    .ai-fab { right: 10px; bottom: calc(var(--ai-lift, 0px) + 8px); width: 56px; height: 56px; }
+    .ai-fab .ai-bot { width: 44px; height: 44px; }
+    .ai-open .ai-fab { width: 46px; height: 46px; right: 12px; bottom: calc(var(--ai-lift, 0px) + 12px); }
+    .ai-fab svg { width: 23px; height: 23px; }
+    .ai-fab::after { inset: -6px; }
+    .ai-panel { left: 8px; right: 8px; top: 8px; bottom: calc(var(--ai-lift, 0px) + 66px); width: auto; max-width: none;
+                height: auto; max-height: none; border-radius: 18px; }
+    .ai-head { padding: 12px 14px; }
+    .ai-head button { padding: 8px 12px; }
+    .ai-body { padding: 12px; }
+    .ai-msg { max-width: 90%; font-size: .9rem; }
+    .ai-chips button { padding: 8px 12px; font-size: .8rem; }
+    .ai-form { padding: 10px; }
+    .ai-form input { font-size: 16px; padding: 11px 12px; }   /* iPhone zoom aagaadhu */
+    .ai-form button { width: 46px; }
+  }
+</style>
+
+<div id="ai">
+  <svg class="ai-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <radialGradient id="aiHead" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e4e8f7"/><stop offset="1" stop-color="#a9b3d9"/></radialGradient>
+    <linearGradient id="aiVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262d63"/><stop offset="1" stop-color="#0a0e29"/></linearGradient>
+    <linearGradient id="aiEar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--b1l, #7cb6e6)"/><stop offset="1" stop-color="#2f5596"/></linearGradient>
+    <radialGradient id="aiBall" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#e0fbff"/><stop offset=".45" stop-color="#22d3ee"/><stop offset="1" stop-color="#0369a1"/></radialGradient>
+    <linearGradient id="aiNeck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c86b8"/><stop offset=".5" stop-color="#c9cfea"/><stop offset="1" stop-color="#7c86b8"/></linearGradient>
+    <filter id="aiGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs></svg>
+  <div class="ai-panel" role="dialog" aria-label="AI Assistant">
+    <div class="ai-head">
+      <div class="ic"><svg class="ai-bot" viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse class="ai-floor" cx="32" cy="60.5" rx="15" ry="2.6" fill="#1e1b4b" opacity=".22"/>
+      <g class="ai-tilt">
+        <rect x="30.6" y="7" width="2.8" height="8" rx="1.4" fill="url(#aiNeck)"/>
+        <circle class="ai-ball" cx="32" cy="6.5" r="4.2" fill="url(#aiBall)" filter="url(#aiGlow)"/>
+        <rect x="5" y="25" width="9" height="15" rx="4.5" fill="url(#aiEar)"/>
+        <rect x="50" y="25" width="9" height="15" rx="4.5" fill="url(#aiEar)"/>
+        <rect x="11" y="13" width="42" height="40" rx="15" fill="url(#aiHead)" stroke="#c7cdf5" stroke-width=".8"/>
+        <ellipse cx="25" cy="18.5" rx="10" ry="3.2" fill="#fff" opacity=".85"/>
+        <rect x="16" y="22" width="32" height="21" rx="10" fill="url(#aiVisor)"/>
+        <path d="M20 26.5c2.5-2.4 7-3 11-3" stroke="#fff" stroke-opacity=".28" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <g filter="url(#aiGlow)" fill="#67e8f9">
+          <rect class="ai-eye" x="21.6" y="28" width="6.4" height="8" rx="3.2"/>
+          <rect class="ai-eye" x="36" y="28" width="6.4" height="8" rx="3.2"/>
+        </g>
+        <path d="M28.5 39c2.2 1.5 4.8 1.5 7 0" stroke="#67e8f9" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>
+        <circle cx="19.5" cy="46.5" r="2" fill="#f9a8d4" opacity=".55"/>
+        <circle cx="44.5" cy="46.5" r="2" fill="#f9a8d4" opacity=".55"/>
+      </g>
+    </svg></div>
+      <div><b>AI Assistant</b><small>Ask me how to use any tab</small></div>
+      <button type="button" id="ai-clear" title="Start a new chat">New chat</button>
+    </div>
+    <div class="ai-body" id="ai-body"></div>
+    <form class="ai-form" id="ai-form" autocomplete="off">
+      <input id="ai-input" maxlength="1000" placeholder="Type your question..." aria-label="Your question">
+      <button type="submit" id="ai-send" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
+    </form>
+  </div>
+  <button type="button" class="ai-fab" id="ai-fab" title="Ask the AI Assistant" aria-label="Open assistant">
+    <svg class="chat ai-bot" viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse class="ai-floor" cx="32" cy="60.5" rx="15" ry="2.6" fill="#1e1b4b" opacity=".22"/>
+      <g class="ai-tilt">
+        <rect x="30.6" y="7" width="2.8" height="8" rx="1.4" fill="url(#aiNeck)"/>
+        <circle class="ai-ball" cx="32" cy="6.5" r="4.2" fill="url(#aiBall)" filter="url(#aiGlow)"/>
+        <rect x="5" y="25" width="9" height="15" rx="4.5" fill="url(#aiEar)"/>
+        <rect x="50" y="25" width="9" height="15" rx="4.5" fill="url(#aiEar)"/>
+        <rect x="11" y="13" width="42" height="40" rx="15" fill="url(#aiHead)" stroke="#c7cdf5" stroke-width=".8"/>
+        <ellipse cx="25" cy="18.5" rx="10" ry="3.2" fill="#fff" opacity=".85"/>
+        <rect x="16" y="22" width="32" height="21" rx="10" fill="url(#aiVisor)"/>
+        <path d="M20 26.5c2.5-2.4 7-3 11-3" stroke="#fff" stroke-opacity=".28" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <g filter="url(#aiGlow)" fill="#67e8f9">
+          <rect class="ai-eye" x="21.6" y="28" width="6.4" height="8" rx="3.2"/>
+          <rect class="ai-eye" x="36" y="28" width="6.4" height="8" rx="3.2"/>
+        </g>
+        <path d="M28.5 39c2.2 1.5 4.8 1.5 7 0" stroke="#67e8f9" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>
+        <circle cx="19.5" cy="46.5" r="2" fill="#f9a8d4" opacity=".55"/>
+        <circle cx="44.5" cy="46.5" r="2" fill="#f9a8d4" opacity=".55"/>
+      </g>
+    </svg>
+    <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("ai"), body = document.getElementById("ai-body");
+  const form = document.getElementById("ai-form"), input = document.getElementById("ai-input");
+  const send = document.getElementById("ai-send");
+  const KEY = "aeropass-ai-chat";
+  const HELLO = "Hi! I am the TeSePr Assistant.\nAsk me anything about using this portal.";
+  const CHIPS = {
+    checkin:  ["How do I do web check-in?", "What does \"Opens\" mean?", "Sector format?"],
+    bp:       ["How do I download boarding passes?", "Where are PDFs saved?", "What is Not Available?"],
+    whatsapp: ["How do I send on WhatsApp?", "PDF name format?", "Will it send twice?"],
+    flown:    ["How do I check flown?", "How do I retry a stopped check?"],
+    settings: ["How do I set automatic times?", "How do I add a user?", "Why did a record fail?"],
+  };
+  let chat = [];
+  try { chat = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { chat = []; }
+  try { if (localStorage.getItem(KEY + "-seen")) document.body.classList.add("ai-seen"); } catch (e) {}
+
+  const tab = () => (location.hash || "#checkin").slice(1);
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(chat.slice(-30))); } catch (e) {} };
+
+  function bubble(role, text) {
+    const d = document.createElement("div");
+    d.className = "ai-msg " + (role === "user" ? "me" : "bot");
+    d.textContent = text;
+    body.appendChild(d);
+    body.scrollTop = body.scrollHeight;
+    return d;
+  }
+  function chips() {
+    body.querySelectorAll(".ai-chips").forEach(c => c.remove());
+    const box = document.createElement("div");
+    box.className = "ai-chips";
+    (CHIPS[tab()] || CHIPS.checkin).forEach(q => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = q;
+      b.onclick = () => ask(q);
+      box.appendChild(b);
+    });
+    body.appendChild(box);
+    body.scrollTop = body.scrollHeight;
+  }
+  function render() {
+    body.innerHTML = "";
+    bubble("assistant", HELLO);
+    chat.forEach(m => bubble(m.role, m.content));
+    if (!chat.length) chips();
+  }
+
+  async function ask(q) {
+    q = (q || "").trim();
+    if (!q || send.disabled) return;
+    body.querySelectorAll(".ai-chips").forEach(c => c.remove());
+    chat.push({ role: "user", content: q });
+    bubble("user", q);
+    input.value = "";
+    send.disabled = true;
+    const wait = bubble("assistant", "");
+    wait.innerHTML = '<span class="ai-typing"><i></i><i></i><i></i></span>';
+    let answer;
+    try {
+      const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), 25000);   // 25 sec-kku mela wait illa
+      const r = await fetch("/api/assistant", {
+        method: "POST", headers: { "Content-Type": "application/json", "X-CSRF": "" }, signal: ctl.signal,
+        body: JSON.stringify({ messages: chat, tab: (typeof APPS !== "undefined" && APPS[tab()] ? APPS[tab()].name : tab()) }),
+      });
+      clearTimeout(stop);
+      if (r.redirected || r.status === 401) { location.href = "/login"; return; }
+      answer = (await r.json()).answer;
+    } catch (e) {
+      answer = e && e.name === "AbortError"
+        ? "Sorry, that took too long. Please try again in a moment."
+        : "Sorry, I could not connect. Check that TeSePr is running and try again.";
+    }
+    wait.textContent = answer;
+    chat.push({ role: "assistant", content: answer });
+    save();
+    send.disabled = false;
+    input.focus();
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function toggle(open) {
+    root.parentElement.classList.toggle("ai-open", open);
+    if (open) {
+      document.body.classList.add("ai-seen");
+      try { localStorage.setItem(KEY + "-seen", "1"); } catch (e) {}
+      if (!chat.length) chips();
+      setTimeout(() => input.focus(), 150);
+    }
+  }
+  document.getElementById("ai-fab").onclick = () => toggle(!document.body.classList.contains("ai-open"));
+  document.getElementById("ai-clear").onclick = () => { chat = []; save(); render(); input.focus(); };
+  form.onsubmit = e => { e.preventDefault(); ask(input.value); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
+  window.addEventListener("hashchange", () => { if (!chat.length) chips(); });
+  render();
+})();
+</script>
+
+</body>
+</html>

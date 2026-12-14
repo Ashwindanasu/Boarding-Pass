@@ -1,0 +1,21 @@
+# AshFlyer frontend - settings for Apache / cPanel hosting (ignored by other hosts)
+DirectoryIndex index.html
+
+AddType application/manifest+json .webmanifest
+AddType application/javascript .js
+
+# config.js and sw.js must always be fresh (backend address / service worker)
+<FilesMatch "^(config\.js|sw\.js)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-store"
+  </IfModule>
+</FilesMatch>
+
+# "/login" -> "/login.html" (same as Cloudflare Pages)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.*)$ $1.html [L]
+</IfModule>

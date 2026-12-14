@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - WhatsApp Sender{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="label">WaaS Product</div>
+    <div class="value" id="stat-product" style="font-size:22px; font-weight:700; color:var(--brand); margin-top:4px;">—
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Sent Today</div>
+    <div class="value" id="stat-sent-today">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Messages Sent (All Time)</div>
+    <div class="value" id="stat-sent">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Boarding Passes Available</div>
+    <div class="value" id="stat-bp-available">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Total Uploaded PDFs</div>
+    <div class="value" id="stat-bp-total">—</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent Activity</h2>
+  <p class="scroll-hint">Swipe sideways to see all columns &rarr;</p>
+  <div class="table-scroll">
+  <table class="data-table recent-table">
+    <thead>
+      <tr>
+        <th>First Name</th>
+        <th>Last Name</th>
+        <th>Phone Number</th>
+        <th>PDF File</th>
+        <th>Product</th>
+        <th>Status</th>
+        <th>Sent Date</th>
+      </tr>
+    </thead>
+    <tbody id="recent-body">
+      <tr class="empty-row">
+        <td colspan="7">Loading...</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

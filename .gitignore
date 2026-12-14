@@ -1,0 +1,50 @@
+# ---- Secrets / machine settings (NEVER upload) ----
+.env
+.env.*
+*.secret
+.ash_secret
+.portal_secret
+.cloud_link.json
+.edge_users.json
+.public_urls.json
+.tunnel_url
+*credentials*.json
+*.pem
+*.key
+
+# ---- Passenger data, uploads, results, logs (private) ----
+backend/downloads/
+backend/Uploaded excel/
+backend/Success Checkin/
+backend/Incomplete Checkin/
+backend/Success Download BP/
+backend/Incompete Download BP/
+backend/Incomplete Download BP/
+backend/data/
+backend/*.pdf
+backend/Flown/debug_pages/
+backend/Flown/jobs_saved.json
+backend/Flown/master_results.json
+backend/WhatsApp/uploads/
+backend/WhatsApp/Boarding_Pass/
+backend/WhatsApp/Waas Sent Success/
+backend/WhatsApp/*.db
+*.db
+*.sqlite
+*.log
+
+# ---- Tools, builds, local folders ----
+.venv/
+venv/
+tools/
+Update/
+_backup_before_portal/
+.wrangler/
+.vscode/
+__pycache__/
+*.pyc
+node_modules/
+*.zip
+frontend/_*.html
+frontend/_*.json
+backend/database/run_modes.json

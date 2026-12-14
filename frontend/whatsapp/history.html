@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script>location.replace("/whatsapp/send-message.html" + location.search);   // Dashboard / History remove: Send Message mattum</script>
+<script src="/config.js"></script>
+<script src="/assets/js/ash.js?v=8" data-svc="wa"></script>
+<link rel="stylesheet" href="/assets/css/theme.css?v=6">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>TeSePr</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png?v=8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/whatsapp/static/css/style.css?v=21">
+  
+<link rel="stylesheet" href="/assets/css/polish.css?v=5">
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Header: Boarding Pass app maadhiriye (logo | tabs | status) -->
+    <header class="topnav">
+      <div class="brand">
+        <h1>WhatsApp Sender</h1>
+      </div>
+      <nav class="tabs">
+        <a href="/whatsapp/index.html" class="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Dashboard</a>
+        <a href="/whatsapp/send-message.html" class="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          Send Message</a>
+        <a href="/whatsapp/history.html" class="on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          History</a>
+      </nav>
+      <div class="hright">
+<div class="mode-switch" id="mode-switch" role="tablist" data-locked="0">
+          <button type="button" class="mode-btn on" data-mode="manual" role="tab"
+            >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            Manual</button>
+          <button type="button" class="mode-btn" data-mode="auto" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
+            Automatic</button>
+        </div>
+      </div>
+    </header>
+<!-- Automatic view (queue of passengers sent by the automatic run) -->
+<section id="auto-view" class="auto-view" hidden>
+  <div class="card auto-card">
+    <div class="auto-stats">
+      <div class="astat t on" data-f="all" role="button" tabindex="0" title="Show all">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+        <div><div class="n" id="auto-total">0</div><div class="l">Total</div></div>
+      </div>
+      <div class="astat ok" data-f="success" role="button" tabindex="0" title="Show sent only">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div><div class="n" id="auto-sent">0</div><div class="l">Sent</div></div>
+      </div>
+      <div class="astat warn" data-f="pending" role="button" tabindex="0" title="Show pending only">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div><div class="n" id="auto-pending">0</div><div class="l">Pending</div></div>
+      </div>
+      <div class="astat err" data-f="failed" role="button" tabindex="0" title="Show failed only">
+        <div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+        <div><div class="n" id="auto-failed">0</div><div class="l">Failed</div></div>
+      </div>
+    </div>
+
+    <div class="auto-progress">
+      <div class="bar"><i id="auto-bar"></i></div>
+      <span class="pct" id="auto-pct">0%</span>
+    </div>
+
+    <div class="auto-head">
+      <h2>Automatic Queue <span class="auto-count" id="auto-count"></span></h2>
+      <div class="auto-file" id="auto-file"></div>
+    </div>
+
+    <div class="auto-list" id="auto-list">
+      <div class="auto-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        <div>Loading…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    <main class="main" id="manual-view">
+      
+<div class="page-header">
+  <div>
+    <h1>History</h1>
+  </div>
+  <input type="search" id="history-search" class="page-search" placeholder="Search by name / phone / PNR / product..." style="max-width:280px;">
+</div>
+
+<style>
+  .history-table th { font-size: 11.5px; }
+  .history-table td { font-size: 12.5px; }
+
+  /* Web Checkin / Boarding Pass / Flown page maadhiri: white tiles -> title + date / All files / download -> card rows */
+  #manual-view .hf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 18px; }
+  #manual-view .hf-stat { background: var(--card, #fff); box-shadow: 0 1px 3px rgba(15, 23, 42, .05); padding: 16px 18px; }
+  #manual-view .hf-stat .si { width: 44px; height: 44px; border-radius: 12px; }
+  .hf-title { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-dark); }
+  .hf-bar { margin-bottom: 4px; }
+  .history-table-wrap { margin-top: 14px; }
+  @media (min-width: 761px) {
+    table.history-table { border-collapse: separate; border-spacing: 0 8px; margin-top: -8px; }
+    table.history-table thead th { background: rgba(59, 111, 182, .08); color: var(--b1d, #2f5596); border: 0; padding: 12px 14px; }
+    table.history-table thead th:first-child { border-radius: 12px 0 0 12px; }
+    table.history-table thead th:last-child { border-radius: 0 12px 12px 0; }
+    table.history-table tbody td { padding: 13px 14px; background: var(--card, #fff); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    table.history-table tbody td:first-child { border-left: 1px solid var(--border); border-radius: 12px 0 0 12px; }
+    table.history-table tbody td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; }
+    table.history-table tbody tr:hover td { background: var(--c-fafbff, #fafbff); }
+    table.history-table tbody td:nth-child(4) { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; letter-spacing: .04em; }
+    table.history-table .empty-row td { border-radius: 12px; border: 1px dashed var(--border-strong); text-align: center; }
+  }
+  .hf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .hf-bar .quick { display: inline-flex; gap: 3px; padding: 4px; border-radius: 13px; background: var(--bg-hover); border: 1px solid var(--border); }
+  .hf-bar .quick .btn { margin: 0; border: 0; background: transparent; color: var(--text-muted); box-shadow: none; padding: 7px 14px;
+                        border-radius: 10px; font-weight: 700; font-size: 12.5px; }
+  .hf-bar .quick .btn:hover { color: var(--primary); background: transparent; transform: none; }
+  .hf-bar .quick .btn.active { background: var(--grad); color: #fff; box-shadow: 0 4px 12px rgba(var(--b1rgb, 59, 111, 182), .28); }
+  .hf-range { display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 13px;
+              background: var(--card, #fff); border: 1px solid var(--border-strong); }
+  .hf-range > svg { width: 16px; height: 16px; color: var(--primary); flex: none; }
+  .hf-range label { display: flex; flex-direction: column; gap: 0; margin: 0; font-size: 9.5px; font-weight: 800; letter-spacing: .07em;
+                    text-transform: uppercase; color: var(--text-muted); }
+  .hf-range input[type="datetime-local"] { width: auto; border: 0; background: transparent; padding: 1px 0; font: 600 12.5px var(--font);
+                                          color: var(--text-dark); box-shadow: none; outline: none; }
+  .hf-range .to { color: var(--text-muted); font-weight: 800; }
+  .hf-range #btn-range-filter { margin: 0; padding: 8px 16px; border-radius: 10px; }
+  .dtp-btn { display: block; border: 0; background: none; padding: 2px 0; cursor: pointer; font: 700 13px var(--font); color: var(--text-dark);
+             text-align: left; white-space: nowrap; border-radius: 6px; }
+  .dtp-btn:hover, .dtp-btn.on { color: var(--primary); }
+  .dtp-btn.empty { color: var(--text-muted); font-weight: 600; }
+  .hf-range label { position: relative; text-transform: uppercase; }
+  .dtp-pop { position: absolute; top: calc(100% + 10px); left: -12px; z-index: 40; width: 300px; padding: 14px; border-radius: 16px;
+             background: var(--card, #fff); border: 1px solid var(--border); box-shadow: 0 18px 44px rgba(15, 23, 42, .18);
+             text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-dark); animation: dtp-in .14s ease-out; }
+  @keyframes dtp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .dtp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .dtp-head b { font-size: 14.5px; font-weight: 800; }
+  .dtp-nav { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--card, #fff); color: var(--text-2);
+             font-size: 18px; line-height: 1; cursor: pointer; }
+  .dtp-nav:hover { border-color: var(--primary); color: var(--primary); }
+  .dtp-week, .dtp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .dtp-week span { text-align: center; font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; padding: 4px 0 6px; }
+  .dtp-days { row-gap: 3px; }
+  .dtp-d { height: 34px; border: 0; background: none; border-radius: 10px; cursor: pointer; font: 700 12.5px var(--font); color: var(--text-dark); }
+  .dtp-d:hover { background: var(--bg-hover); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .dtp-d.today { box-shadow: inset 0 0 0 1.5px var(--primary); color: var(--primary); }
+  .dtp-d.sel { background: var(--grad); color: #fff; box-shadow: 0 4px 12px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  .dtp-time { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .dtp-tl { font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-right: auto; }
+  .dtp-time select { width: auto; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card, #fff);
+                     font: 700 13px var(--font); color: var(--text-dark); cursor: pointer; }
+  .dtp-ap { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--bg-hover); border: 1px solid var(--border); margin-left: 4px; }
+  .dtp-ap button { border: 0; background: none; padding: 5px 9px; border-radius: 8px; font: 800 11.5px var(--font); color: var(--text-muted); cursor: pointer; }
+  .dtp-ap button.on { background: var(--grad); color: #fff; }
+  .dtp-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .dtp-link { border: 0; background: none; color: var(--primary); font: 700 12.5px var(--font); cursor: pointer; padding: 6px 4px; }
+  .dtp-done { border: 0; background: var(--grad); color: #fff; font: 700 12.5px var(--font); padding: 8px 18px; border-radius: 10px; cursor: pointer;
+              box-shadow: 0 4px 12px rgba(var(--b1rgb, 59, 111, 182), .28); }
+  @media (max-width: 760px) {
+    .dtp-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; }
+    .dtp-btn { font-size: 15px; padding: 6px 0; }
+  }
+  .hf-bar .spacer { flex: 1; }
+  .hf-bar #btn-export { margin: 0; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 11px; }
+  .hf-bar #btn-export svg { width: 15px; height: 15px; }
+  .hf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .hf-stat { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg-hover);
+             border: 1px solid var(--border); min-width: 0; }
+  .hf-stat .si { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+  .hf-stat .si svg { width: 20px; height: 20px; }
+  .hf-stat .value { font-size: 1.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-dark); }
+  .hf-stat .label { font-size: .7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
+  .hf-stat.t .si { background: var(--primary-light); color: var(--primary); }
+  .hf-stat.ok .si { background: var(--c-ecfdf5, #ecfdf5); color: var(--c-059669, #059669); } .hf-stat.ok .value { color: var(--c-059669, #059669); }
+  .hf-stat.err .si { background: var(--c-fff1f3, #fff1f3); color: var(--danger); } .hf-stat.err .value { color: var(--danger); }
+  .showing-text { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 11px; border-radius: 999px;
+                  font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--bg-hover); border: 1px solid var(--border); }
+  .showing-text:empty { display: none; }
+  .showing-text::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+  @media (max-width: 760px) {
+    .hf-bar { gap: 10px; }
+    .hf-bar .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+    .hf-bar .quick .btn { padding: 9px 4px; }
+    .hf-range { width: 100%; flex-wrap: wrap; padding: 10px 12px; }
+    .hf-range > svg, .hf-range .to { display: none; }
+    .hf-range label { flex: 1 1 140px; }
+    .hf-range input[type="datetime-local"] { width: 100%; font-size: 16px; }
+    .hf-range #btn-range-filter { flex: 1 1 100%; min-height: 42px; }
+    .hf-bar .spacer { display: none; }
+    .hf-bar #btn-export { width: 100%; justify-content: center; min-height: 42px; }
+    .hf-stats { gap: 8px; }
+    .hf-stat { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+    .hf-stat .si { width: 34px; height: 34px; }
+  }
+
+  /* Date filter: Records / Automatic page maadhiri presets + calendar */
+  .hf-bar .hf-date { position: relative; }
+  .hf-bar .hf-date .wdp-btn { height: 42px; padding: 0 14px; font-size: .84rem; }
+  /* Time section (calendar keezha, full width): Time title + From card -> To card */
+  .wdp-time { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 16px 14px;
+              border-top: 1px solid var(--border); background: var(--white); }
+  .wdp-time .wt-title { display: flex; align-items: center; gap: 10px; flex: none; }
+  .wdp-time .wt-title i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+                          background: var(--primary-light); color: var(--primary); }
+  .wdp-time .wt-title svg { width: 18px; height: 18px; }
+  .wdp-time .wt-title span { display: flex; flex-direction: column; font-size: .9rem; font-weight: 800; color: var(--text-dark); line-height: 1.15; }
+  .wdp-time .wt-title small { font-size: .68rem; font-weight: 600; color: var(--text-muted); }
+  .wdp-time .wt-row { display: flex; align-items: center; gap: 10px; }
+  .wdp-time .wt { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 14px; border-radius: 12px;
+                  background: var(--bg); border: 1px solid var(--border); }
+  .wdp-time .wt-l { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+  .wdp-time .wt-in { display: flex; align-items: center; gap: 4px; }
+  .wdp-time input { width: 40px; height: 36px; box-sizing: border-box; margin: 0; padding: 0; text-align: center; border-radius: 9px;
+                    border: 1.5px solid var(--border-strong); background: var(--white); color: var(--text-dark); outline: none;
+                    font: 800 1rem var(--font); font-variant-numeric: tabular-nums; }
+  .wdp-time input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .14); }
+  .wdp-time b { font-weight: 800; font-size: 1rem; color: var(--text-muted); }
+  .wdp-time .wt-ap { display: inline-flex; padding: 2px; gap: 2px; margin-left: 4px; border-radius: 9px; background: var(--white); border: 1px solid var(--border); }
+  .wdp-time .wt-ap button { border: 0; background: none; padding: 6px 8px; border-radius: 7px; cursor: pointer; font: 800 .7rem var(--font); color: var(--text-2); }
+  .wdp-time .wt-ap button.on { background: var(--primary); color: #fff; }
+  .wdp-time .wt-to { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                     background: var(--white); border: 1px solid var(--border); color: var(--primary); }
+  .wdp-time .wt-to svg { width: 13px; height: 13px; }
+  .wdp-time.off .wt-row { opacity: .45; }
+  @media (max-width: 600px) {
+    .wdp-time .wt-row { flex-direction: column; align-items: stretch; }
+    .wdp-time .wt-to { display: none; }
+  }
+  /* Compact calendar (History) */
+  .hf-bar .hf-date .wdp-pop { width: 480px; grid-template-columns: 124px minmax(0, 1fr); border-radius: 14px; }
+  .hf-date .wdp-presets { padding: 12px 8px; gap: 2px; }
+  .hf-date .wdp-presets button { padding: 9px 12px; font-size: .82rem; border-radius: 9px; }
+  .hf-date .wdp-cal { padding: 14px 16px 12px; }
+  .hf-date .wdp-head { margin-bottom: 10px; }
+  .hf-date .wdp-head b { font-size: .95rem; }
+  .hf-date .wdp-nav { width: 30px; height: 30px; border-radius: 9px; font-size: 1.1rem; }
+  .hf-date .wdp-week span { font-size: .66rem; padding-bottom: 6px; }
+  .hf-date .wdp-days { row-gap: 3px; }
+  .hf-date .wdp-d { height: 34px; font-size: .84rem; border-radius: 9px; }
+  .hf-date .wdp-d.s { border-radius: 8px 0 0 8px; } .hf-date .wdp-d.e { border-radius: 0 8px 8px 0; } .hf-date .wdp-d.s.e { border-radius: 8px; }
+  .hf-date .wdp-time { padding: 9px 12px 10px; gap: 7px; }
+  .hf-date .wdp-time .wt-title i { width: 32px; height: 32px; border-radius: 9px; }
+  .hf-date .wdp-time .wt-title svg { width: 17px; height: 17px; }
+  .hf-date .wdp-time .wt-title span { font-size: .9rem; }
+  .hf-date .wdp-time .wt-title small { font-size: .68rem; }
+  .hf-date .wdp-time .wt-row { gap: 6px; }
+  .hf-date .wdp-time .wt { padding: 5px 6px 5px 10px; border-radius: 10px; gap: 5px; }
+  .hf-date .wdp-time .wt-l { font-size: .66rem; }
+  .hf-date .wdp-time input { width: 38px; height: 36px; font-size: .98rem; border-radius: 9px; }
+  .hf-date .wdp-time b { font-size: .98rem; }
+  .hf-date .wdp-time .wt-ap button { padding: 6px 8px; font-size: .7rem; }
+  .hf-date .wdp-time .wt-to { width: 24px; height: 24px; }
+  .hf-date .wdp-time .wt-to svg { width: 11px; height: 11px; }
+  .hf-date .wdp-foot { padding: 11px 14px; }
+  /* Time: calendar-ku right side column (title -> From -> To, ondru keezha ondru) */
+  .hf-bar .hf-date .wdp-pop { width: 780px; grid-template-columns: 140px minmax(0, 1fr) 232px; }
+  .hf-date .wdp-time { grid-column: auto; border-top: 0; border-left: 1px solid var(--border); padding: 12px; gap: 10px;
+                       background: var(--bg); justify-content: flex-start; padding: 16px 14px; gap: 12px; }
+  .hf-date .wdp-time .wt-title { align-items: flex-start; }
+  .hf-date .wdp-time .wt-title small { white-space: normal; }
+  .hf-date .wdp-time .wt-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  .hf-date .wdp-time .wt { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; background: var(--white); }
+  .hf-date .wdp-time .wt-in { width: 100%; }
+  .hf-date .wdp-time .wt-ap { margin-left: auto; }
+  .hf-date .wdp-time .wt-to { align-self: center; transform: rotate(90deg); }
+  @media (max-width: 800px) {
+    .hf-bar .hf-date .wdp-pop { grid-template-columns: minmax(0, 1fr); width: calc(100vw - 24px); }
+    .hf-date .wdp-time { border-left: 0; border-top: 1px solid var(--border); }
+    .hf-date .wdp-time .wt-row { flex-direction: row; }
+    .hf-date .wdp-time .wt-to { display: none; }
+  }
+  .hf-date .wdp-b { padding: 8px 16px; font-size: .84rem; border-radius: 10px; }
+  .hf-date .wdp-sel { font-size: .8rem; padding-right: 0; }
+  .hf-bar .hf-date .wdp-btn:focus { outline: none; }
+  .hf-bar .hf-date .wdp-btn:focus-visible { box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .2); }
+</style>
+
+<div class="card">
+  <div class="hf-stats">
+    <div class="hf-stat t"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg></div>
+      <div><div class="value" id="hist-total">—</div><div class="label">Total</div></div></div>
+    <div class="hf-stat ok"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div><div class="value" id="hist-success">—</div><div class="label">Success</div></div></div>
+    <div class="hf-stat err"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+      <div><div class="value" id="hist-failed">—</div><div class="label">Failed</div></div></div>
+  </div>
+  <div class="hf-bar time-filter">
+    <h3 class="hf-title">Send History</h3>
+    <span class="spacer"></span>
+    <div class="wdp hf-date" id="hist-date"></div>
+    <div class="hf-file" id="hist-file"></div>
+    <button type="button" class="btn btn-accent btn-sm" id="btn-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Excel</button>
+  </div>
+
+  <div class="showing-text" id="showing-text"></div>
+  <p class="scroll-hint">Swipe sideways to see all columns &rarr;</p>
+  <div class="history-table-wrap">
+    <table class="data-table history-table">
+      <thead>
+        <tr>
+          <th>First Name</th><th>Last Name</th><th>Phone Number</th><th>PNR</th>
+          <th>Content</th><th>PDF File</th><th>Product</th><th>Status</th><th>Sent Date</th>
+        </tr>
+      </thead>
+      <tbody id="history-body">
+        <tr class="empty-row"><td colspan="9">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+    </main>
+  </div>
+  <script src="/whatsapp/static/js/common.js?v=2"></script>
+  <script src="/assets/js/filepick.js?v=7"></script>
+  <script src="/whatsapp/static/js/auto_mode.js?v=18"></script>
+  <script src="/whatsapp/static/js/header_search.js?v=1"></script>
+  
+<script src="/whatsapp/static/js/history.js?v=9"></script>
+
+
+</body>
+
+</html>

@@ -20,7 +20,8 @@
     el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span></span>';
     el.lastChild.textContent = text;
     el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
-    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove("show"); }, OK_MS);
+    // native timer: page thirumba draw aanaalum (cleanup) indha timer cancel aagaadhu -> popup eppavume pogum
+    nativeClearTimeout(el._t); el._t = nativeSetTimeout(function () { el.classList.remove("show"); }, OK_MS);
   }
   window.ashOkPopup = okPopup;
   function okSweep() {
@@ -89,7 +90,7 @@
     return [parts.slice(0, keep).join(sep)].concat(parts.slice(keep));
   });
 
-  var tplPromise = fetch("/assets/templates/settings.njk?v=72", { cache: "no-cache" })
+  var tplPromise = fetch("/assets/templates/settings.njk?v=75", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("Template not found (" + r.status + ")"); return r.text(); })
     .then(function (src) { return nunjucks.compile(src, env); });
 

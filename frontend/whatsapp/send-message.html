@@ -12,8 +12,8 @@
   <title>TeSePr</title>
   <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png?v=9">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/whatsapp/static/css/style.css?v=21">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/whatsapp/static/css/style.css?v=23">
   
 <style>
   /* Refresh Folder: soft pill + icon circle; scan aagumbodhu icon suthum */
@@ -73,7 +73,7 @@
   .bp-sdd-menu .bp-filter.active { background: var(--primary-light); color: var(--primary); }
   @media (max-width: 900px) { .bp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bp-bar .bp-sp { display: none; } }
 </style>
-<link rel="stylesheet" href="/assets/css/polish.css?v=7">
+<link rel="stylesheet" href="/assets/css/polish.css?v=9">
 </head>
 
 <body>
@@ -232,13 +232,36 @@
   tr.bp-row:hover .bp-tg, tr.bp-row.open .bp-tg { border-color: var(--primary); color: var(--primary); }
   tr.bp-row.open .bp-tg svg { transform: rotate(180deg); }
   tr.bp-det[hidden] { display: none !important; }
-  .bp-dinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  /* Details (row click): icon boxes + View PDF - colours page-oda variables mattum */
+  .bp-dinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
   tr.bp-det.anim .bp-dinfo { animation: p-rise .22s cubic-bezier(.2,.8,.2,1) both; }
-  .bp-dinfo span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .bp-dinfo small { font-size: .64rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); }
-  .bp-dinfo b { font-size: .86rem; font-weight: 700; color: var(--text-dark); overflow-wrap: anywhere; }
-  .bp-dinfo .bp-miss { font-style: normal; color: var(--danger); }
-  .bp-dinfo .bp-view { margin: 0 0 0 auto; }
+  tr.bp-det.anim .bp-di { animation: p-rise .3s cubic-bezier(.2,.8,.2,1) backwards; }
+  tr.bp-det.anim .bp-di:nth-child(2) { animation-delay: .03s; }
+  tr.bp-det.anim .bp-di:nth-child(3) { animation-delay: .06s; }
+  tr.bp-det.anim .bp-di:nth-child(4) { animation-delay: .09s; }
+  tr.bp-det.anim .bp-di:nth-child(5) { animation-delay: .12s; }
+  .bp-dgrid { flex: 1 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .bp-di { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px;
+           background: linear-gradient(180deg, rgba(var(--b1rgb, 59, 111, 182), .05), rgba(var(--b1rgb, 59, 111, 182), .015));
+           transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+  .bp-di:hover { border-color: var(--border-strong); box-shadow: 0 6px 16px -10px rgba(15, 23, 42, .25); transform: translateY(-1px); }
+  .bp-di i { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+             background: rgba(var(--b1rgb, 59, 111, 182), .12); color: var(--primary); }
+  .bp-di i svg { width: 17px; height: 17px; }
+  .bp-di span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .bp-di small { font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); }
+  .bp-di b { font-size: .88rem; font-weight: 700; color: var(--text-dark); white-space: nowrap; }
+  .bp-di .bp-pnr { font-family: var(--mono); letter-spacing: .04em; }
+  .bp-di.ok i { background: rgba(16, 185, 129, .12); color: #059669; }
+  .bp-di.ok b { color: #059669; }
+  .bp-di.bad i { background: rgba(225, 29, 72, .1); color: var(--danger); }
+  .bp-di.bad b { color: var(--danger); }
+  .bp-view { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; margin-left: auto;
+             border-radius: 12px; background: var(--grad); color: #fff; font-weight: 700; font-size: .86rem; text-decoration: none;
+             box-shadow: 0 8px 18px -8px rgba(var(--b1rgb, 59, 111, 182), .6); transition: transform .18s ease, box-shadow .2s ease; }
+  .bp-view svg { width: 17px; height: 17px; }
+  .bp-view:hover { transform: translateY(-1px); box-shadow: 0 12px 22px -8px rgba(var(--b1rgb, 59, 111, 182), .7); color: #fff; }
+  .bp-view:active { transform: scale(.98); }
   @media (max-width: 760px) {
     table.data-table.bp-table tbody tr.bp-row td:nth-child(3)::before { content: "Sent to"; }
     table.data-table.bp-table tbody tr.bp-row td:nth-child(4)::before { content: "Status"; }
@@ -250,7 +273,9 @@
     table.data-table.bp-table tbody tr.bp-det td::before { content: none !important; }
     table.data-table.bp-table tbody tr.bp-det td { display: block !important; }
     table.data-table.bp-table tbody tr.bp-det td { padding: 0 0 6px !important; }
-    .bp-dinfo .bp-view { margin: 4px 0 0; width: 100%; }
+    .bp-dgrid { flex-basis: 100%; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .bp-di { padding: 9px 12px; }
+    .bp-view { margin: 2px 0 0; width: 100%; }
   }
 </style>
 <style>
@@ -301,7 +326,7 @@
     <div class="count-pill">Total Excel Count<b id="count-total">0</b></div>
     <div class="count-pill">After Filtration Count<b id="count-filtered">0</b></div>
   </div>
-  <div class="sm-pick"><button type="button" class="sm-pickbtn" id="pk-bulk-btn" title="Choose boarding pass PDF files to upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Choose file</span></button><input type="file" id="pk-bulk-in" accept=".pdf,application/pdf" multiple hidden></div>
+  <div class="sm-pick"><button type="button" class="sm-pickbtn" id="pk-bulk-btn" title="Choose boarding pass PDF files to upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Choose PDF File</span></button><input type="file" id="pk-bulk-in" accept=".pdf,application/pdf" multiple hidden></div>
   <div class="sm-picknote" id="pk-bulk-note"></div>
   <button type="button" class="btn btn-primary sm-go" id="btn-show" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Verify &amp; Send</button>
 </section>
@@ -312,7 +337,7 @@
     <div class="su-f"><label for="su-phone">Phone Number</label><div class="su-ph"><span>+91</span><input type="tel" id="su-phone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" autocomplete="off"></div></div>
     <input type="hidden" id="su-file">   <!-- Choose file-la upload panna PDF per (box illa) -->
   </div>
-  <div class="sm-pick"><button type="button" class="sm-pickbtn" id="pk-single-btn" title="Choose the boarding pass PDF to send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Choose file</span></button><input type="file" id="pk-single-in" accept=".pdf,application/pdf" hidden></div>
+  <div class="sm-pick"><button type="button" class="sm-pickbtn" id="pk-single-btn" title="Choose the boarding pass PDF to send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Choose PDF File</span></button><input type="file" id="pk-single-in" accept=".pdf,application/pdf" hidden></div>
   <div class="sm-picknote" id="pk-single-note"></div>
   <div>
     <button type="button" class="btn btn-primary su-go" id="su-verify">Verify &amp; Send</button>
@@ -563,7 +588,7 @@
   <script src="/whatsapp/static/js/auto_mode.js?v=20"></script>
   <script src="/whatsapp/static/js/header_search.js?v=1"></script>
   
-<script src="/whatsapp/static/js/send_message.js?v=13"></script>
+<script src="/whatsapp/static/js/send_message.js?v=15"></script>
 <script src="/whatsapp/static/js/single_send.js?v=6"></script>
 <script>
 // Bulk Upload / Single Upload tabs + drop zone + Verify & Send enable (Web Checkin page maadhiri)
@@ -591,7 +616,8 @@
     const btn = $(key + "-btn"), txt = btn.querySelector("span"), note = $(key + "-note"), label = txt.textContent;
     const pdfs = files.filter((f) => /\.pdf$/i.test(f.name));
     note.className = "sm-picknote";
-    if (!pdfs.length) { note.textContent = "Choose PDF files (boarding passes)."; note.classList.add("bad"); return null; }
+    const skip = files.length - pdfs.length;   // PDF illaadha files edukkaadhu
+    if (!pdfs.length) { note.textContent = "Only PDF files can be chosen. Please choose a PDF file."; note.classList.add("bad"); return null; }
     btn.disabled = true;
     let added = 0, dup = 0, bad = 0, failed = 0;
     for (let i = 0; i < pdfs.length; i += 40) {
@@ -610,6 +636,7 @@
     if (dup) parts.push(`${dup} already in the folder`);
     if (bad) parts.push(`${bad} not valid`);
     if (failed) parts.push(`${failed} failed — try again`);
+    if (skip) parts.push(`${skip} not a PDF — skipped`);
     note.textContent = parts.join(" · ");
     note.classList.add(failed || (!added && !dup) ? "bad" : "ok");
     if (typeof loadBoardingPassCounts === "function") loadBoardingPassCounts();

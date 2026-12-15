@@ -392,6 +392,21 @@ function fmtDate(s) {
   return `${day}-${m}-${y}` + (t ? " " + t.slice(0, 5) : "");
 }
 
+// Details (row click): icon-oda chinna boxes
+const BP_SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const BP_IC = {
+  user: BP_SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  phone: BP_SV('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'),
+  cal: BP_SV('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+  pnr: BP_SV('<path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/>'),
+  pdf: BP_SV('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 18h4"/>'),
+  eye: BP_SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+};
+const bpItem = (ic, label, val, cls) =>
+  `<div class="bp-di${cls ? " " + cls : ""}"><i>${BP_IC[ic]}</i><span><small>${label}</small><b>${val}</b></span></div>`;
+// PNR: saved SPNR, illana PDF name-la irundhu ('Name_PNR_AMD.pdf')
+const bpPnr = (f) => f.spnr || ((/_([A-Za-z0-9]{5,8})_[A-Za-z]{3}\.pdf$/i.exec(f.file_name || "") || [])[1] || "").toUpperCase();
+
 function renderBoardingPassList() {
   const body = document.getElementById("bp-list-body");
   if (!body) return;
@@ -428,11 +443,13 @@ function renderBoardingPassList() {
       <td class="bp-tg-c"><button class="bp-tg" type="button" tabindex="-1" aria-label="Details">${chev}</button></td>
     </tr>
     <tr class="bp-det" data-k="${key}"${open ? "" : " hidden"}><td colspan="5"><div class="bp-dinfo">
-      <span><small>Phone</small><b>${bpEsc(formatPhone(f.sent_to_phone)) || bpEsc(f.sent_to_phone) || dash}</b></span>
-      <span><small>Sent Date</small><b>${bpEsc(fmtDate(f.sent_date)) || dash}</b></span>
-      ${f.spnr ? `<span><small>PNR</small><b class="bp-pnr">${bpEsc(f.spnr)}</b></span>` : ""}
-      <span><small>PDF</small><b>${f.file_exists ? "Available" : '<i class="bp-miss">Not found in folder</i>'}</b></span>
-      ${f.file_exists ? `<a class="btn btn-outline btn-sm bp-view" target="_blank" href="/api/boardingpass/file/${encodeURIComponent(f.file_name)}">View PDF</a>` : ""}
+      <div class="bp-dgrid">
+        ${bpItem("phone", "Phone", bpEsc(formatPhone(f.sent_to_phone)) || bpEsc(f.sent_to_phone) || dash)}
+        ${bpItem("cal", "Sent Date", bpEsc(fmtDate(f.sent_date)) || dash)}
+        ${bpItem("pnr", "PNR", bpPnr(f) ? `<span class="bp-pnr">${bpEsc(bpPnr(f))}</span>` : dash)}
+        ${f.file_exists ? "" : bpItem("pdf", "PDF", "Not found in folder", "bad")}
+      </div>
+      ${f.file_exists ? `<a class="bp-view" target="_blank" href="/api/boardingpass/file/${encodeURIComponent(f.file_name)}">${BP_IC.eye}<span>View PDF</span></a>` : ""}
     </div></td></tr>`;
   }).join("");
 }

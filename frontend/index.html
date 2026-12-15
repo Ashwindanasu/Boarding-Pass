@@ -17,7 +17,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" href="/static/icons/apple-180.png?v=8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: var(--c-f4f6fb, #f4f6fb);
@@ -31,7 +31,7 @@
       --err: #e11d48;
       --grad: linear-gradient(135deg, var(--b0, #4f3c99) 0%, var(--b2, #3e87c7) 50%, var(--b3, #18bcd4) 100%);
       --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
-      --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --bar-h: 60px;
     }
     * { box-sizing: border-box; }
@@ -84,9 +84,9 @@
     .right { justify-self: end; display: flex; align-items: center; gap: 6px; min-width: 0; }
     .right .tab { border: 1px solid var(--line); background: var(--soft); padding: 8px 12px; gap: 7px; }
     /* Settings: icon only (name shows on hover) - same size as the Refresh button */
-    .right .tab[data-app="settings"] { width: 40px; height: 40px; padding: 0; justify-content: center; }
-    .right .tab[data-app="settings"] .lbl { display: none; }
-    @media (max-width: 640px) { .right .tab[data-app="settings"] { width: 42px; height: 42px; border-radius: 12px; } }
+    .right .tab:is([data-app="settings"], [data-app="records"]) { width: 40px; height: 40px; padding: 0; justify-content: center; }
+    .right .tab:is([data-app="settings"], [data-app="records"]) .lbl { display: none; }   /* Records-um Settings maadhiri icon mattum */
+    @media (max-width: 640px) { .right .tab:is([data-app="settings"], [data-app="records"]) { width: 42px; height: 42px; border-radius: 12px; } }
     .iconbtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line);
                background: var(--soft); color: var(--muted); cursor: pointer; transition: .2s ease; flex: none; }
     .iconbtn:hover { color: var(--accent); border-color: var(--accent); }
@@ -132,12 +132,12 @@
               padding: 8px 18px; background: var(--c-fff1f3, #fff1f3); border-bottom: 1px solid var(--c-fecdd3, #fecdd3);
               color: var(--c-9f1239, #9f1239); font-size: .84rem; }
     .offbar i { width: 9px; height: 9px; border-radius: 50%; background: #e11d48; flex: none; box-shadow: 0 0 0 4px rgba(225, 29, 72, .15); }
-    .offbar span { flex: 1; min-width: 0; color: var(--c-be123c, #be123c); }
+    .offbar > span { flex: 1; min-width: 0; color: var(--c-be123c, #be123c); }
     .offbar code { background: rgba(225, 29, 72, .08); padding: 1px 6px; border-radius: 6px; }
     .offbar button { border: 0; border-radius: 10px; padding: 6px 14px; font: 700 .8rem var(--font); color: #fff; background: var(--grad); cursor: pointer; }
     body.pc-off .offbar { display: flex; }
     body.pc-off .frames { top: calc(var(--bar-h) + 40px); }
-    @media (max-width: 760px) { .offbar span { display: none; } }
+    @media (max-width: 760px) { .offbar > span { display: none; } }   /* "TeSePr" (b-kulla) maraiyaadhu */
     /* Page maarumbodhu smooth: ellaa frames-um mela mela; active mattum fade + konjam mela ezhumbi varum */
     .frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg);
                      opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(10px);
@@ -281,7 +281,7 @@
     .tm-card.man { border-color: #fcd34d; background: #fffbeb; }
   .tm-card.man .tm-row b { color: #b45309; background: #fef3c7; }
 </style>
-<link rel="stylesheet" href="/assets/css/polish.css?v=7">
+<link rel="stylesheet" href="/assets/css/polish.css?v=9">
 </head>
 <body>
   <div class="topbar">
@@ -352,9 +352,7 @@
     </div>
 
     <div class="offbar" id="offbar" role="status">
-      <i></i><b>TeSePr PC is offline</b>
-      <span>Pages open, but data and actions work only when the TeSePr PC is on and <code>run_all.bat</code> is running.</span>
-      <button type="button" onclick="NAMES.forEach(refreshState); show(current)">Retry</button>
+      <i></i><b>TeSePr PC is offline</b>   <!-- short-aa mattum; PC online aanaa 15 sec-la thaane pogum -->
     </div>
     <div class="frames">
     <iframe id="frame-checkin" title="Web Checkin"></iframe>

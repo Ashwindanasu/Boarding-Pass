@@ -123,9 +123,9 @@ body { animation: p-page .35s ease both; }   /* ovvoru page open aagumbodhum fad
 #bulkCard, #singleCard, #bulk, #single, #manualView, #autoView { animation: p-step .3s var(--ease) both; }
 
 /* ---------- Ellaa page-um orey maadhiri: font / size / smooth (colours maaraadhu) ---------- */
-/* Font: ellaa page-layum Plus Jakarta Sans (PNR maadhiri mono class irukkuradhu appadiye) */
-body, body button, body input, body select, body textarea { font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-body { letter-spacing: -.005em; }
+/* Font: ellaa page-layum Inter (Email Tool maadhiri) (PNR maadhiri mono class irukkuradhu appadiye) */
+body, body button, body input, body select, body textarea { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { letter-spacing: normal; }
 /* Left column (Bulk / Single Upload) ellaa page-layum 360px, gap 16px */
 @media (min-width: 1001px) { #manualView { grid-template-columns: 360px minmax(0, 1fr); } }
 .sm-grid { gap: 16px; }

@@ -69,6 +69,18 @@ def _wait_dns(url, timeout=60):
     return False
 
 
+def _watch(proc, url):
+    """Quick tunnel address Cloudflare-la expire aagidum (cloudflared odikittu irundhaalum) -> WhatsApp PDF link
+    work aagaadhu. Portal-oda adhe check (public_access.watch_tunnel): 3 dhadava fail -> restart, pudhu URL."""
+    try:
+        import sys
+        sys.path.insert(0, os.path.dirname(config.BASE_DIR))
+        import public_access
+        public_access.watch_tunnel(proc, url, "whatsapp")
+    except Exception as e:  # noqa: BLE001 - check illaama irundhaalum tunnel odum
+        print(f"[tunnel] address check not started ({e})")
+
+
 def _run_forever(exe, port):
     global _proc
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -95,6 +107,7 @@ def _run_forever(exe, port):
                 _wait_dns(url)
                 _write_url(url)
                 print(f"[tunnel] Public URL: {url}")
+                _watch(_proc, url)   # address dead aanaa (process odinaalum) thaane pudhu address
         _proc.wait()
         _write_url("")
         if not _stop:

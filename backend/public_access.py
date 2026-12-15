@@ -85,6 +85,47 @@ def _wait_dns(url: str, timeout: int = 60) -> None:
             time.sleep(2)
 
 
+def tunnel_dead(url: str) -> bool:
+    """Quick tunnel address Cloudflare-la poyiducha? (DNS illa / 530 'tunnel not found' / connect aagala).
+    Internet-e illana False (adhu tunnel thappu illa - cloudflared thaane thirumba connect aagum)."""
+    import urllib.error
+    import urllib.request
+    try:
+        socket.gethostbyname("www.cloudflare.com")
+    except OSError:
+        return False
+    try:
+        socket.gethostbyname(url.split("://", 1)[1])
+    except OSError:
+        return True
+    try:
+        urllib.request.urlopen(urllib.request.Request(url + "/", method="HEAD"), timeout=20).close()
+        return False
+    except urllib.error.HTTPError as e:
+        return e.code in (530, 1033)   # matha codes (401, 404, 502...) = tunnel uyiroda irukku
+    except Exception:  # noqa: BLE001 - timeout / connection reset
+        return True
+
+
+def watch_tunnel(proc, url: str, label: str, every: int = 60, fails_max: int = 3) -> None:
+    """cloudflared odikittu irundhaalum address dead aagidum (Cloudflare quick tunnel expire). Appo andha
+    process-ai stop pannum -> _run_forever pudhu address-oda thirumba start pannum (website-kum pogum)."""
+    def loop():
+        fails = 0
+        time.sleep(every)
+        while proc.poll() is None and not _stop:
+            fails = fails + 1 if tunnel_dead(url) else 0
+            if fails >= fails_max:
+                print(f"[internet] {label} address stopped working ({url}) - getting a new one")
+                try:
+                    proc.terminate()
+                except Exception:  # noqa: BLE001
+                    pass
+                return
+            time.sleep(every)
+    threading.Thread(target=loop, daemon=True, name=f"tunnel-watch-{label}").start()
+
+
 def _run_forever(exe: str, name: str, port: int, on_url=None) -> None:
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     while not _stop:
@@ -104,6 +145,7 @@ def _run_forever(exe: str, name: str, port: int, on_url=None) -> None:
                 got = True
                 _wait_dns(m.group(0))
                 _set_url(name, m.group(0))
+                watch_tunnel(proc, m.group(0), name)   # address dead aanaa thaane pudhusu
                 if on_url:
                     on_url(name, m.group(0))
         proc.wait()

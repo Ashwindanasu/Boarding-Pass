@@ -9,7 +9,7 @@
     --grad: linear-gradient(135deg, var(--b0, #4f3c99) 0%, var(--b2, #3e87c7) 50%, var(--b3, #18bcd4) 100%);
     --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
     --radius: 16px;
-    --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color-scheme: light;
   }
   * { box-sizing: border-box; }
@@ -1356,7 +1356,7 @@ td.r .wa-cid { display: inline; }
 #clTimePage .ac.gated .fields { opacity: .45; pointer-events: none; }
 
 /* ===== Records: File Name / Page / PNR / 4 stages mattum; row click -> keezha details (Web Checkin maadhiri, colours appadiye) ===== */
-table.rlist > tbody.xrow > tr.rrow { cursor: pointer; }
+table.rlist > tbody.xrow > tr.rrow { cursor: default; }   /* click-la details illa - eye button */
 table.rlist > tbody.xrow > tr.rrow > td { font-size: .86rem; }
 table.rlist > tbody.xrow > tr.rdet > td { border-top: 0 !important; padding: 0 14px 14px; background: var(--c-f8f9ff, #f8f9ff); }
 table.rlist > tbody.xrow > tr.rrow.open > td { background: var(--c-f8f9ff, #f8f9ff); }
@@ -1525,3 +1525,7 @@ tbody.xrow.pg-hide, tbody.xrow tr.pg-hide { display: none !important; }
   /* Card-kulla scroll illa: page mattum scroll aagum (finger thookkinaa card-la maattikkaadhu) */
   .tw.scroll { overflow: visible !important; max-height: none !important; }
 }
+
+/* Records date picker: future dates choose panna mudiyaadhu (inniku varaikkum mattum) */
+.dp-d:disabled, .dp-d.fut { cursor: not-allowed; opacity: .45; background: none !important; box-shadow: none !important; }
+.dp-nav:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }

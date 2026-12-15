@@ -17,7 +17,7 @@
   --radius: 16px;
   --grad: linear-gradient(135deg, var(--b0, #4f3c99) 0%, var(--b2, #3e87c7) 50%, var(--b3, #18bcd4) 100%);
   --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
-  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   color-scheme: light;
 }
@@ -1230,7 +1230,7 @@ table.data-table tbody tr:hover {
 .topnav .brand { gap: 12px; }
 .topnav .logo { width: 46px; height: 46px; border-radius: 13px; flex: none; }
 .topnav .logo svg { width: 24px; height: 24px; }
-.topnav h1 { font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+.topnav h1 { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          font-size: 1.35rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; margin: 0; white-space: nowrap; }
 .topnav .tabs a { padding: 8px 12px; font-size: .82rem; }
 .topnav .tabs a svg { width: 16px; height: 16px; }

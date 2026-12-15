@@ -1639,8 +1639,8 @@
             {% set np = f.passengers|length or 1 %}
             <tbody class="xrow up" data-type="upload" data-file-id="{{ f.FileId }}" data-d="{{ f.UploadedAt|strftime('%Y-%m-%d') }}" data-m="{{ f.Kind }}" data-mode="{{ f.RunMode or '' }}" data-s="{{ f.cls }}" data-find="{{ find }}">
               {% for p in (f.passengers if f.passengers|length else [none]) %}
-              {# Row-la File Name / Page / PNR / 4 stages mattum; click panna keezha full details (Web Checkin maadhiri) #}
-              <tr class="rrow" tabindex="0" aria-expanded="false">
+              {# Row-la File Name / Page / PNR / 4 stages mattum; full details eye (View details) button-la #}
+              <tr class="rrow" tabindex="0">
                 <td class="fcell"><b class="fname" title="{{ f.FileName }}">{{ fn[0] }}</b>
                   <small class="fsub">#{{ f.FileId }}</small></td>
                 <td class="nw pgc"><span class="tag {{ f.Kind }}">{{ "WhatsApp Sender" if f.Kind == "waas" else (KNAME[f.Kind] or f.Kind) }}</span></td>
@@ -1672,16 +1672,8 @@
                     <button type="submit" class="ib delete" data-tip="{{ 'Delete passenger' if p else 'Delete record' }}" aria-label="Delete record">{{ ICON.trash|safe }}</button>
                   </form>
                   {% endif %}
-                  <button type="button" class="rtg" tabindex="-1" aria-label="Details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
                 </div></td>
               </tr>
-              <tr class="rdet" hidden><td colspan="{{ 4 + stages|length }}"><div class="rdinfo">
-                {% if p %}<span><small>Passenger</small><b>{{ ((p.FirstName ~ ' ' ~ p.LastName)|trim) or '—' }}</b></span>
-                {% if p.Sector %}<span><small>Sector</small><b class="mono">{{ p.Sector }}</b></span>{% endif %}{% endif %}
-                <span><small>Mode</small><b>{% if f.RunMode in mode_names %}{{ modeBadge(f.RunMode) }}{% else %}—{% endif %}</b></span>
-                <span><small>Date &amp; Time</small><b>{% if f.UploadedAt %}{{ f.UploadedAt|strftime('%d %b %Y, %I:%M %p') }}{% else %}—{% endif %}</b></span>
-                <span><small>Record</small><b>#{{ f.FileId }} · {{ f.PaxCount }} passenger{{ '' if f.PaxCount == 1 else 's' }}</b></span>
-              </div></td></tr>
               {% endfor %}
             </tbody>
             {% else %}{% set r = e.r %}
@@ -2157,7 +2149,7 @@
               if (p === "today") return { from: iso(n), to: iso(n) };
               if (p === "yesterday") { const t = iso(new Date(y, m, d - 1)); return { from: t, to: t }; }
               if (p === "7d") return { from: iso(new Date(y, m, d - 6)), to: iso(n) };
-              if (p === "month") return { from: iso(new Date(y, m, 1)), to: iso(new Date(y, m + 1, 0)) };
+              if (p === "month") return { from: iso(new Date(y, m, 1)), to: iso(n) };   // inniku varaikkum (future illa)
               if (p === "lastmonth") return { from: iso(new Date(y, m - 1, 1)), to: iso(new Date(y, m, 0)) };
               return { from: "", to: "" };
             }
@@ -2179,10 +2171,13 @@
                 if (lo && v >= lo && v <= hi) c.push("in");
                 if (v === lo) c.push("s");
                 if (v === hi && lo) c.push("e");
-                html += `<button type="button" class="${c.join(" ")}" data-d="${v}" aria-label="${shortTxt(v, true)}"`
+                html += `<button type="button" class="${c.join(" ")}" data-d="${v}" aria-label="${shortTxt(v, true)}"${v > today ? " disabled" : ""}`
                       + `${lo && v >= lo && v <= hi ? ' aria-pressed="true"' : ""}>${day.getDate()}</button>`;
               }
               $("dpDays").innerHTML = html;
+              // Future month-ku pogaadhu (inniku varaikkum mattum choose panna mudiyum)
+              const nx = document.querySelector('.dp-nav[data-nav="1"]');
+              if (nx) nx.disabled = y > new Date().getFullYear() || (y === new Date().getFullYear() && m >= new Date().getMonth());
               $("dpSel").textContent = !draft.from ? "Pick a start day"
                 : !draft.to ? rangeTxt(draft) + " · now pick the end day" : rangeTxt(draft);
               const cur = JSON.stringify(draft);
@@ -2214,7 +2209,7 @@
             }));
             $("dpDays").addEventListener("click", e => {
               const b = e.target.closest("button[data-d]");
-              if (!b) return;
+              if (!b || b.disabled || b.dataset.d > iso(new Date())) return;   // future date choose aagaadhu
               const v = b.dataset.d;
               if (!draft.from || draft.to) draft = { from: v, to: "" };  // first click = From
               else if (v < draft.from) draft = { from: v, to: draft.from };  // second click = To
@@ -2387,18 +2382,13 @@
             sel.addEventListener("change", paint);
             paint();
           })();
-          (function () {   // Records: row click -> keezha details (View / Edit / Delete inge)
+          (function () {   // Records: row click-la details illa (eye = View details). Keyboard Enter -> View details
             const tbl = document.querySelector("table.rlist");
             if (!tbl) return;
-            tbl.addEventListener("click", e => {
-              const tr = e.target.closest("tr.rrow");
-              if (!tr || (e.target.closest("button, a, form, input") && !e.target.closest(".rtg"))) return;
-              const det = tr.nextElementSibling, open = !tr.classList.contains("open");
-              tr.classList.toggle("open", open); tr.setAttribute("aria-expanded", open);
-              if (det && det.classList.contains("rdet")) { det.hidden = !open; det.classList.toggle("anim", open); }
-            });
             tbl.addEventListener("keydown", e => {
-              if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr.rrow")) { e.preventDefault(); e.target.click(); }
+              if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr.rrow")) {
+                e.preventDefault(); const v = e.target.querySelector(".ib.view"); if (v) v.click();
+              }
             });
           })();
           (function () {

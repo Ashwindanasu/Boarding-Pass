@@ -398,6 +398,8 @@ function renderBoardingPassList() {
   const q = (document.getElementById("bp-search")?.value || "").trim().toLowerCase();
 
   const rows = bpFiles.filter(f => {
+    // All files list: Success aanadhu kaattaadhu (Success tile click panna mattum); file choose panna ellaa passengers-um
+    if (!bpFileSel && bpFilter === "all" && f.status === "Sent") return false;
     if (bpFilter !== "all" && f.status !== bpFilter) return false;
     if (!q) return true;
     return [f.file_name, f.spnr, f.sent_to_name, f.sent_to_phone, formatPhone(f.sent_to_phone), f.last5]
@@ -480,7 +482,7 @@ async function loadBoardingPassCounts(force) {
     document.getElementById("bp-available").textContent = data.available;
     document.getElementById("bp-total").textContent = data.total;
     const count = s => bpFiles.filter(f => f.status === s).length;
-    document.getElementById("bp-f-all").textContent = bpFiles.length;
+    document.getElementById("bp-f-all").textContent = bpFiles.length - (want ? 0 : count("Sent"));
     document.getElementById("bp-f-pending").textContent = count("Pending");
     document.getElementById("bp-f-sent").textContent = count("Sent");
     document.getElementById("bp-f-failed").textContent = count("Failed");

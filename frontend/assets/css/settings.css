@@ -1510,3 +1510,18 @@ tr.rdet.anim .rdinfo { animation: p-rise .22s cubic-bezier(.2,.8,.2,1) both; }
   .cl-dh h2 { flex: 1 1 100%; margin: 0; }
   .cl-dh .btn, .cl-dh .cl-back { flex: 1 1 0; justify-content: center; min-height: 42px; white-space: nowrap; }
 }
+
+/* Records - phone: 20 records orey dhadava + "Show more" (page romba neelam aagaama, scroll clear-aa) */
+.x-more { display: none; }
+tbody.xrow.pg-hide, tbody.xrow tr.pg-hide { display: none !important; }
+@media (max-width: 900px) {
+  .x-more:not([hidden]) {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 12px 0 4px;
+    border: 1px solid var(--line, #e2e8f0); border-radius: 14px; background: var(--card, #fff); color: var(--accent);
+    font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05); transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .x-more:active { transform: scale(.98); }
+  /* Card-kulla scroll illa: page mattum scroll aagum (finger thookkinaa card-la maattikkaadhu) */
+  .tw.scroll { overflow: visible !important; max-height: none !important; }
+}

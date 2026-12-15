@@ -773,7 +773,8 @@ def _record_upload(batch_id, display_name, rows):
         return
     try:
         automation.register_upload(display_name, "waas", f"wa{batch_id}", mode="manual", company=_company.current(), passengers=
-                                   [(r["row_no"], r["spnr"] or "", r["first_name"], r["last_name"] or r["first_name"],
+                                   [(r["row_no"], r["spnr"] or _pnr_of({"PdfFileName": r.get("pdf_name") or ""}),
+                                     r["first_name"], r["last_name"] or r["first_name"],
                                      r["sector_raw"] or "", r["phone"]) for r in rows])
     except Exception as e:  # noqa: BLE001 - Records illaama irundhaalum upload nadakkanum
         print(f"[records] WhatsApp upload not recorded ({e})")
@@ -1271,7 +1272,9 @@ def _single_check(data):
     first, last = (" ".join(parts[:-1]), parts[-1]) if len(parts) > 1 else (name, "")
     product_name, _map_id, _url = get_waas_mapping()
     return {"name": name, "first_name": first, "last_name": last, "phone": to_phone, "file": bp["FileName"],
-            "bp_id": bp["Id"], "spnr": (parse_boarding_pass_filename(bp["FileName"]) or {}).get("spnr"),
+            "bp_id": bp["Id"],
+            "spnr": _pnr_of({"SPNR": (parse_boarding_pass_filename(bp["FileName"]) or {}).get("spnr"),
+                             "PdfFileName": bp["FileName"]}) or None,
             "product": product_name}, None
 
 
@@ -1305,6 +1308,11 @@ def api_single_send():
         "VALUES (?, ?, ?, ?, ?, ?, ?)",
         (batch_id, 1, info["first_name"], info["last_name"], info["phone"][2:], info["file"], info["spnr"]), return_id=True)
     db.execute("UPDATE whatsappsender_excel_rows SET MatchedBoardingPassId=?, IsMatched=1 WHERE Id=?", (info["bp_id"], rid))
+    # Settings -> Records: Single Upload-um oru file-aa (1 passenger) serum; WhatsApp status adhula theriyum
+    sec = re.search(r"_([A-Za-z]{3})\.pdf$", info["file"], re.I)
+    _record_upload(batch_id, f"Single Upload - {info['name']}"[:250], [{
+        "row_no": 1, "spnr": info["spnr"] or "", "pdf_name": info["file"], "first_name": info["first_name"] or info["name"],
+        "last_name": info["last_name"], "sector_raw": sec.group(1).upper() if sec else "", "phone": info["phone"][2:]}])
     _SENDING[0] += 1
     try:
         out = _send_records([rid], (data.get("content") or "").strip() or config.DEFAULT_MESSAGE_CONTENT)
@@ -1630,13 +1638,16 @@ AUTO_WAAS_TICK_SECONDS = 10   # every 10 sec: new boarding pass -> WhatsApp quic
 
 def _track_waas(rec, ok, info):
     """Settings -> Records: indha passenger WaaS Success / Failed (+ reason). PNR = Excel SPNR / PNR column."""
-    if automation is None or not rec.get("SPNR") or not rec.get("LastName"):
+    # PNR: Excel SPNR, illana PDF name-la irundhu ('Name_PNR_AMD.pdf'); oru-vaarthai per -> adhuve Last Name
+    pnr = _pnr_of({"SPNR": rec.get("SPNR"), "PdfFileName": rec.get("DocFileName") or rec.get("PdfFileName") or ""})
+    last = rec.get("LastName") or rec.get("FirstName") or ""
+    if automation is None or not pnr or not last:
         return
     first = rec.get("FirstName") or ""
-    if first.upper().endswith(" " + rec["LastName"].upper()):  # 'Passenger Name' column-la full per vandhaa
+    if first.upper().endswith(" " + last.upper()):  # 'Passenger Name' column-la full per vandhaa
         first = ""
     to = format_whatsapp_phone(rec.get("PhoneNumber") or "")
-    automation.track(rec["SPNR"], first, rec["LastName"], "waas", "Success" if ok else "Failed",
+    automation.track(pnr, first, last, "waas", "Success" if ok else "Failed",
                      f"Sent to {to}: {rec.get('DocFileName') or ''}" if ok else str(info or "Send failed"))
 
 
@@ -1730,8 +1741,45 @@ def _auto_waas_tick():
             _auto_waas_record(name, file_time, "Failed", detail=str(e)[:500])
 
 
+def _backfill_single_records():
+    """Records-la illaadha pazhaya Single Upload sends-ai (Records feature-ku munnaadi) oru dhadava serkkum.
+    BatchId 'wa<id>' already irundhaa thodaadhu -> ovvoru start-lum safe."""
+    ups = automation.run("SELECT u.Id, u.FileName, u.UploadedDate, u.CompanyId FROM whatsappsender_excel_uploads u "
+                         "WHERE u.FileName LIKE 'Single Upload - %' AND NOT EXISTS (SELECT 1 FROM settings_records_files f "
+                         "WHERE f.BatchId = CONCAT('wa', u.Id)) ORDER BY u.Id", fetch=True) or []
+    for u in ups:
+        rows = automation.run("SELECT er.*, bp.FileName AS DocFileName FROM whatsappsender_excel_rows er "
+                              "LEFT JOIN whatsappsender_pdfs bp ON bp.Id = er.MatchedBoardingPassId WHERE er.BatchId = ?",
+                              (u["Id"],), fetch=True) or []
+        pax = []
+        for r in rows:
+            doc = r.get("DocFileName") or r.get("PdfFileName") or ""
+            sec = re.search(r"_([A-Za-z]{3})\.pdf$", doc, re.I)
+            pax.append((r["RowNo"], _pnr_of({"SPNR": r.get("SPNR"), "PdfFileName": doc}), r["FirstName"],
+                        r["LastName"] or r["FirstName"], sec.group(1).upper() if sec else "", r["PhoneNumber"]))
+        automation.register_upload(u["FileName"], "waas", f"wa{u['Id']}", pax, mode="manual",
+                                   company=u["CompanyId"], uploaded_at=u["UploadedDate"])
+        for r in rows:
+            if r.get("Status") not in ("Sent", "Failed"):
+                continue
+            doc = r.get("DocFileName") or r.get("PdfFileName") or ""
+            h = automation.run("SELECT Status, SentDate FROM whatsappsender_history WHERE PdfFileName = ? "
+                               "AND PhoneNumber LIKE ? ORDER BY Id DESC LIMIT 1",
+                               (doc, "%" + (r["PhoneNumber"] or "")[-10:]), fetch=True)
+            _track_waas(r, r["Status"] == "Sent", "Send failed")
+            pnr = _pnr_of({"SPNR": r.get("SPNR"), "PdfFileName": doc})
+            if h and h[0].get("SentDate") and pnr:   # Records time = unmaiyaa anuppuna time (ippo illa)
+                automation.run("UPDATE settings_records_status SET WaasAt = ? WHERE PNR = ? AND LastName = ?",
+                               (h[0]["SentDate"], pnr.upper()[:10], (r["LastName"] or r["FirstName"] or "").upper()[:60]))
+        print(f"[records] old Single Upload added: {u['FileName']} (#{u['Id']})")
+
+
 def _auto_waas_loop():
     _time.sleep(10)
+    try:
+        _backfill_single_records()
+    except Exception as e:  # noqa: BLE001 - Records illaama irundhaalum anuppudhal nadakkanum
+        print(f"[records] Single Upload backfill skipped ({e})")
     while True:
         try:
             _auto_waas_tick()

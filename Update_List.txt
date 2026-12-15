@@ -1,4 +1,4 @@
-AshFlyer frontend update - 2026-12-14 11:14:02
+AshFlyer frontend update - 2026-12-15 09:35:18
 
 Upload everything in the Update folder to the host ROOT (replace the old files):
   assets/css/polish.css

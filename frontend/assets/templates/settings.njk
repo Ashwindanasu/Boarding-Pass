@@ -1710,6 +1710,7 @@
             {% endfor %}
             <tbody><tr id="xNone" class="none-row" style="display:none"><td colspan="10" class="empty">Nothing matches your filter.</td></tr></tbody>
           </table></div>
+          <button type="button" class="x-more" id="xMore" hidden></button>
           {% else %}<div class="tw"><div class="empty">Nothing yet. Upload an Excel in Web Checkin, Boarding Pass, WhatsApp or Flown.</div></div>{% endif %}
         </section>
 
@@ -2237,9 +2238,32 @@
               return Object.keys(groups).every(k => k === skip || !F[k] ||
                 (k === "status" ? (tr.dataset.s || "").split(" ").includes(F[k]) : tr.dataset[groups[k][1]] === F[k]));
             }
+            // Phone: orey dhadava 20 records mattum (85000px neelam illaama); "Show more" adutha 20. Filter maathina thirumba 20.
+            const PAGE = 20, phone = matchMedia("(max-width: 900px)");
+            let lim = PAGE, keepLim = false;
             function apply() {
-              let shown = 0;
-              rows.forEach(tr => { const ok = hit(tr); tr.style.display = ok ? "" : "none"; shown += ok; });
+              if (!keepLim) lim = PAGE;
+              keepLim = false;
+              let shown = 0, pax = 0;   // pax = kaattura passenger rows (oru file-la neraya passengers irukkalaam)
+              rows.forEach(tr => {
+                const ok = hit(tr); tr.style.display = ok ? "" : "none";
+                shown += ok;
+                const lines = tr.querySelectorAll("tr.rrow");
+                if (!lines.length) { tr.classList.toggle("pg-hide", ok && phone.matches && pax++ >= lim); return; }
+                lines.forEach(r => {
+                  const hide = ok && phone.matches && pax >= lim;
+                  if (ok) pax++;
+                  r.classList.toggle("pg-hide", hide);
+                  const det = r.nextElementSibling;
+                  if (det && det.classList.contains("rdet")) det.classList.toggle("pg-hide", hide);
+                });
+              });
+              const more = $("xMore");
+              if (more) {
+                const left = phone.matches ? pax - lim : 0;
+                more.hidden = left <= 0;
+                more.textContent = `Show more (${Math.min(PAGE, left)} of ${left} left)`;
+              }
               $("xNone").style.display = shown ? "none" : "";
               let sno = 0;   // S.No: 1, 2, 3 ... over the passenger rows that are shown
               rows.forEach(tr => { if (tr.style.display !== "none") tr.querySelectorAll("td.sno").forEach(td => { td.textContent = ++sno; }); });
@@ -2288,6 +2312,8 @@
               try { history.replaceState(null, "", "?tab=records" + (F.app ? "&m=" + F.app : "")); } catch (e) {}
             }
             find.addEventListener("input", apply);
+            if ($("xMore")) $("xMore").addEventListener("click", () => { lim += PAGE; keepLim = true; apply(); });
+            phone.addEventListener("change", () => { keepLim = true; apply(); });
             // App / Status dropdowns: open / close (item click, outside click, Esc -> close; onnu open-na matradhu close)
             const DDS = ["fApp", "fStatus"];
             const ddSet = (id, open) => { const m = document.getElementById(id), b = document.getElementById(id + "Btn");

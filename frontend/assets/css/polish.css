@@ -152,8 +152,66 @@ tbody td { transition: background-color .18s var(--ease); }
 .afp-btn, .sdd-btn, .bp-sdd-btn, .qs-btn, .rbtn, .aretry, .waretry { transition: border-color .18s var(--ease), background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), transform .15s var(--ease); }
 :is(.afp-btn, .sdd-btn, .bp-sdd-btn, .rbtn, .aretry, .waretry):active:not(:disabled) { transform: scale(.97); }
 
+/* ---------- v6: innum smooth + azhagu (colours maaraadhu: motion, shadow, spacing mattum) ---------- */
+html { scroll-behavior: smooth; }
+.bp-list-wrap, .qlist, .vw-list, .afp-list, .table-wrap { scroll-behavior: smooth; overscroll-behavior: contain; }
+
+/* Page open aagumbodhu cards orovondaa mela ezhum (stagger) */
+@keyframes p-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.card { animation: p-up .45s var(--ease) backwards; }
+:is(.wrap, main, .grid, .cols, #root, .sm-grid, #manualView) > .card:nth-child(2) { animation-delay: .05s; }
+:is(.wrap, main, .grid, .cols, #root, .sm-grid, #manualView) > .card:nth-child(3) { animation-delay: .1s; }
+:is(.wrap, main, .grid, .cols, #root, .sm-grid, #manualView) > .card:nth-child(n+4) { animation-delay: .15s; }
+/* Stat tiles: konjam late-aa, orovondaa */
+.stats > *, .bp-tiles > *, .ftiles > *, .hf-stats > * { animation: p-up .4s var(--ease) backwards; }
+:is(.stats, .bp-tiles, .ftiles, .hf-stats) > :nth-child(2) { animation-delay: .04s; }
+:is(.stats, .bp-tiles, .ftiles, .hf-stats) > :nth-child(3) { animation-delay: .08s; }
+:is(.stats, .bp-tiles, .ftiles, .hf-stats) > :nth-child(n+4) { animation-delay: .12s; }
+/* Tile icon: hover-la konjam perusaagum */
+.stat .si, .bp-tile .bi, .ftile .fi, .hf-stat .si { transition: transform .25s var(--ease); }
+:is(.stat, .bp-tile, .ftile, .hf-stat):hover :is(.si, .bi, .fi) { transform: scale(1.07) rotate(-3deg); }
+
+/* Buttons: hover-la mela ezhum (shadow mattum, colour appadiye) */
+.btn:hover:not(:disabled), .sm-go:hover:not(:disabled), .su-go:hover:not(:disabled), .sm-pickbtn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled), .sm-go:active:not(:disabled), .su-go:active:not(:disabled) { transform: translateY(0) scale(.985); transition-duration: .08s; }
+.sm-go, .su-go, .sm-pickbtn { transition: transform .18s var(--ease), box-shadow .2s var(--ease), opacity .2s var(--ease), filter .2s var(--ease); }
+.btn:disabled, button:disabled { transition: opacity .2s var(--ease); }
+
+/* Open / close arrows ellaam smooth-aa thirumbum */
+:is(.qtoggle, .ftg, .bp-tg, .rtg, .dbtn, .sdd-btn, .bp-sdd-btn, .wdp-btn, .afp-btn, .airdd-btn) svg,
+.chev, .nat-chev, .caret, .airdd-caret, .afp-chev, .cl-airchev { transition: transform .28s var(--ease), color .2s var(--ease); }
+.rf-ic svg { transition: transform .45s var(--ease); }
+
+/* List rows: hover-la mella highlight, arrow button smooth */
+:is(.bp-tg, .ftg, .rtg, .qtoggle) { transition: background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease), transform .15s var(--ease); }
+:is(tr.bp-row, tr.frow, tr.rrow, .qrow):hover :is(.bp-tg, .ftg, .rtg, .qtoggle) { transform: translateY(-1px); box-shadow: 0 4px 10px -4px rgba(15, 23, 42, .18); }
+tr.bp-row, tr.frow, tr.rrow { transition: box-shadow .2s var(--ease); }
+.empty-row td, .none-row td { animation: p-fade .3s ease backwards; }
+.badge, .pill, .st, .stg span { transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease); }
+
+/* Details open panna (click) mella keezha varum */
+@keyframes p-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+tr.bp-det.anim > td > *, tr.rdet.anim > td > *, tr.fdet.anim > td > *, .qdet.anim { animation: p-open .28s var(--ease) backwards; }
+
+/* Settings: side menu + popups (dialog) */
+nav.side a { transition: color .2s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease), transform .18s var(--ease); }
+nav.side a:hover { transform: translateX(3px); }
+nav.side a:active { transform: translateX(1px) scale(.985); }
+dialog[open] { animation: p-rise .32s var(--ease) backwards; }
+dialog[open]::backdrop { animation: p-fade .24s ease backwards; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.toast, .rtoast, .alert { transition: opacity .25s var(--ease), transform .25s var(--ease); }
+
 /* Animation pidikkaadhavangalukku (Windows "Show animations" off) */
 @media (prefers-reduced-motion: reduce) {
+  html, .bp-list-wrap, .qlist, .vw-list { scroll-behavior: auto; }
+  .btn:hover, nav.side a:hover, :is(.stat, .bp-tile, .ftile, .hf-stat):hover :is(.si, .bi, .fi) { transform: none !important; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .stat:hover, .qrow:hover, :is(.stat, .bp-tile, .ftile, .astat)[data-f]:hover { transform: none; }
+}
+
+/* Phone: scroll smooth-aa irukka - fixed background / header blur off (mobile-la scroll lag aagum) */
+@media (max-width: 900px) {
+  html:not([data-theme="dark"]) body { background-attachment: scroll; }
+  html:not([data-theme="dark"]) body > .app > header, html:not([data-theme="dark"]) body > header { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .97); }
+  .card { animation: none; }
 }

@@ -32,7 +32,7 @@ body {
   padding: 0;
   font-family: var(--font);
   color: var(--text-dark);
-  font-size: 15px;
+  font-size: 16px;   /* matha pages maadhiri (Web Checkin 16px) - ella page-um ore size */
   height: 100%;
 }
 
@@ -1109,7 +1109,7 @@ table.data-table tbody tr:hover {
   }
 
   .topnav h1 {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
   }
 }
 
@@ -1235,7 +1235,7 @@ table.data-table tbody tr:hover {
 .topnav .tabs a { padding: 8px 12px; font-size: .82rem; }
 .topnav .tabs a svg { width: 16px; height: 16px; }
 
-@media (max-width: 600px) { .topnav h1 { font-size: 1.1rem; } }
+@media (max-width: 600px) { .topnav h1 { font-size: 1.15rem; } }
 
 /* ---------------- Manual | Automatic switch ---------------- */
 .mode-switch { display: inline-flex; gap: 4px; padding: 4px; margin-top: 10px; border-radius: 14px;
@@ -1370,11 +1370,11 @@ table.data-table td { overflow-wrap: break-word; }
   .main { padding-bottom: 96px; }   /* room for the floating alert */
 
   /* Header: brand row, then full-width tabs */
-  .topnav { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 12px; border-radius: 14px; }
+  .topnav { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 12px; border-radius: 14px; }
   .topnav .brand { gap: 10px; }
   .topnav .logo { width: 38px; height: 38px; border-radius: 11px; }
   .topnav .logo svg { width: 20px; height: 20px; }
-  .topnav h1 { font-size: 1.1rem; }
+  .topnav h1 { font-size: 1.15rem; }
   .tabs { width: 100%; justify-self: stretch; overflow: visible; }
   .topnav .tabs a { flex: 1 1 0; min-width: 0; justify-content: center; flex-direction: column; gap: 3px;
                     padding: 7px 4px; min-height: 48px; font-size: .74rem; white-space: normal; text-align: center; line-height: 1.15; }

@@ -135,6 +135,14 @@
     .offbar > span { flex: 1; min-width: 0; color: var(--c-be123c, #be123c); }
     .offbar code { background: rgba(225, 29, 72, .08); padding: 1px 6px; border-radius: 6px; }
     .offbar button { border: 0; border-radius: 10px; padding: 6px 14px; font: 700 .8rem var(--font); color: #fff; background: var(--grad); cursor: pointer; }
+    #offRetry { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; line-height: 15px;
+                box-shadow: 0 2px 8px rgba(225, 29, 72, .18); transition: transform .15s, box-shadow .15s, opacity .15s; }
+    #offRetry:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(225, 29, 72, .25); }
+    #offRetry:active { transform: translateY(0); }
+    #offRetry:disabled { opacity: .7; cursor: wait; transform: none; }
+    #offRetry svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    #offRetry.spin svg { animation: offspin .8s linear infinite; }
+    @keyframes offspin { to { transform: rotate(360deg); } }
     body.pc-off .offbar { display: flex; }
     body.pc-off .frames { top: calc(var(--bar-h) + 40px); }
     @media (max-width: 760px) { .offbar > span { display: none; } }   /* "TeSePr" (b-kulla) maraiyaadhu */
@@ -353,6 +361,7 @@
 
     <div class="offbar" id="offbar" role="status">
       <i></i><b>TeSePr PC is offline</b>   <!-- short-aa mattum; PC online aanaa 15 sec-la thaane pogum -->
+      <button type="button" id="offRetry" title="Check again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Retry</span></button>
     </div>
     <div class="frames">
     <iframe id="frame-checkin" title="Web Checkin"></iframe>
@@ -465,6 +474,28 @@
       show(t.dataset.app);
     }));
     document.getElementById("down-retry").addEventListener("click", () => show(current));
+
+    // Offline bar Retry: udane PC-a thirumba check pannum. Online aanaa open aana pages reload (offline-la load aagaama pona data varum)
+    document.getElementById("offRetry").addEventListener("click", async (e) => {
+      const b = e.currentTarget, t = b.querySelector("span");
+      if (b.disabled) return;
+      b.disabled = true; b.classList.add("spin"); t.textContent = "Checking…";
+      upAt = 0;
+      const [info] = await Promise.all([appsUp(), new Promise(r => setTimeout(r, 700))]);   // spin konjam theriyattum
+      b.classList.remove("spin"); b.disabled = false;
+      if (info) {
+        t.textContent = "Retry";
+        document.body.classList.remove("pc-off");
+        Object.keys(APPS).forEach(app => {
+          const f = document.getElementById("frame-" + app);
+          if (f.getAttribute("src")) f.src = APPS[app].url;
+        });
+        show(current);
+      } else {
+        t.textContent = "Still offline";
+        setTimeout(() => { t.textContent = "Retry"; }, 2000);
+      }
+    });
 
     // Refresh: Settings-la maathunadhu ellaa page-laiyum vara -> open aana ellaa tabs-um reload
     document.getElementById("refreshAll").addEventListener("click", (e) => {

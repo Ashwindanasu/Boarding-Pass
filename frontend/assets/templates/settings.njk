@@ -93,6 +93,7 @@
                     </div></div></div>
                 <div class="cl-f"><label for="clWinBtn">Chrome Windows</label><button type="button" class="cl-date cl-airbtn cl-cobtn" id="clWinBtn" title="Chrome windows for this company"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg><span id="clWinTxt">Not set</span><svg class="cl-airchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
                 <div class="cl-f"><label for="clWaBtn">WhatsApp Setup</label><button type="button" class="cl-date cl-airbtn cl-cobtn" id="clWaBtn" title="WhatsApp Product / MapId / folders for this company"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span id="clWaTxt">Not set</span><svg class="cl-airchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+                <div class="cl-f"><label for="clAccBtn">Access</label><button type="button" class="cl-date cl-airbtn cl-cobtn" id="clAccBtn" title="Bulk Upload / Single Upload for each page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="clAccTxt">All pages — Both</span><svg class="cl-airchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
                 <div class="cl-f"><label>Logo</label>
                   <label class="cl-logo" id="clLogoBox"><input type="file" id="clLogoIn" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
                     <img id="clLogoImg" alt="" hidden><span id="clLogoTxt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Upload logo<small>PNG / JPG / SVG</small></span></label>
@@ -232,6 +233,24 @@
             <span class="cl-aircount" id="clWaNote"></span><button type="button" class="btn cl-apply" id="clWaApply">Apply</button></div>
         </section>
 
+        <section class="card cl-dlg cl-page" id="clAccPage" hidden>
+          <div class="cl-dh"><h2>Access<small class="cl-for" id="clAccFor"></small></h2><button type="button" class="cl-back" data-cpback><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back</button></div>
+          <div class="cl-body">
+            <p class="cl-airtip">Choose what this client can use on each page. The other upload is hidden for their logins.</p>
+            <div class="auto-grid cl-accgrid">
+              {% for key, name, hint in [["checkin", "Web Checkin", "Excel upload or one passenger"], ["bp", "Boarding Pass", "Excel upload or one passenger"], ["whatsapp", "WhatsApp Sender", "Excel upload or one PDF"], ["flown", "Flown", "Excel upload or one passenger"]] %}
+              <div class="field"><div class="t">{{ name }}<span>{{ hint }}</span></div>
+                <div class="amt cl-accsel"><select id="cacc-{{ key }}" aria-label="{{ name }} access">
+                  <option value="both">Both</option><option value="bulk">Only Bulk Upload</option><option value="single">Only Single Upload</option>
+                </select></div></div>
+              {% endfor %}
+            </div>
+            <div class="msg err" id="clAccErr" hidden></div>
+          </div>
+          <div class="cl-foot"><button type="button" class="cl-link cl-rmv" id="clAccDel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset to Both</button>
+            <span class="cl-aircount" id="clAccNote"></span><button type="button" class="btn cl-apply" id="clAccApply">Apply</button></div>
+        </section>
+
         <dialog id="clView" class="cl-dlg wide"><div id="clViewBody"></div></dialog>
 
         <dialog id="clDel" class="cl-dlg cl-ask">
@@ -262,6 +281,7 @@
           };
           let airlines = [];   // keys chosen on the Choose Airline page
           let winSet = null, waSet = null;   // Chrome Windows / WhatsApp Setup of this client (null = common)
+          let accSet = null;   // Access of this client {page: "bulk" | "single"}; null = Both on every page
           let times = null;    // Set Time of this client {key: minutes / tries}; null = not set (Default Time is used)
           let clients = [], editing = null, removedUsers = [], logo = null, logoChanged = false, theme = false, colors = ["", ""], idPrefix = "";
 
@@ -764,6 +784,9 @@
             $("clWinBtn").classList.toggle("set", !!winSet);
             $("clWaTxt").textContent = waSet ? "Set for this company ✓" : "Not set — uses common";
             $("clWaBtn").classList.toggle("set", !!waSet);
+            const lim = accSet ? Object.keys(accSet).length : 0;
+            $("clAccTxt").textContent = lim ? `${lim} page${lim > 1 ? "s" : ""} limited ✓` : "All pages — Both";
+            $("clAccBtn").classList.toggle("set", !!lim);
           }
           function coFor() { return editing ? `${editing.company} · ${editing.client_id}` : ($("clCompany").value.trim() || "New client"); }
           function showCoPage(id) {
@@ -772,7 +795,7 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
           function closeCoPage() {
-            $("clWinPage").hidden = true; $("clWaPage").hidden = true; $("clEdit").hidden = false;
+            $("clWinPage").hidden = true; $("clWaPage").hidden = true; $("clAccPage").hidden = true; $("clEdit").hidden = false;
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
           document.querySelectorAll("[data-cpback]").forEach((b) => b.addEventListener("click", closeCoPage));
@@ -792,27 +815,47 @@
             try { await loadCommon(); } catch (e) { $("clWaErr").textContent = e.message; $("clWaErr").hidden = false; }
             WA_KEYS.forEach((k) => { $("cwa-" + k).value = waSet && waSet[k] || ""; $("cwa-" + k).placeholder = common ? common.wa[k] || "" : ""; });
           }
+          // Access: per page Both / Only Bulk Upload / Only Single Upload
+          const ACC_PAGES = ["checkin", "bp", "whatsapp", "flown"];
+          function openAcc() {
+            $("clAccFor").textContent = coFor(); $("clAccErr").hidden = true;
+            $("clAccDel").hidden = !accSet;
+            $("clAccNote").textContent = accSet ? "Limited for this company" : "Both on every page";
+            ACC_PAGES.forEach((k) => { $("cacc-" + k).value = accSet && accSet[k] || "both"; });
+            showCoPage("clAccPage");
+          }
           // Apply: an existing client is updated at once; a new client keeps them until Save
+          const CO = {
+            win: { btn: "clWinApply", err: "clWinErr", url: "/settings/clients/windows", key: "windows" },
+            wa: { btn: "clWaApply", err: "clWaErr", url: "/settings/clients/wa", key: "wa" },
+            acc: { btn: "clAccApply", err: "clAccErr", url: "/settings/clients/access", key: "access" },
+          };
           async function applyCo(kind, value) {
-            const btn = $(kind === "win" ? "clWinApply" : "clWaApply"), err = $(kind === "win" ? "clWinErr" : "clWaErr");
+            const co = CO[kind], btn = $(co.btn), err = $(co.err);
             if (editing) {
               btn.disabled = true;
               try {
-                const r = await fetch(kind === "win" ? "/settings/clients/windows" : "/settings/clients/wa", {
+                const r = await fetch(co.url, {
                   method: "POST", headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify(kind === "win" ? { id: editing.id, windows: value } : { id: editing.id, wa: value }) });
+                  body: JSON.stringify({ id: editing.id, [co.key]: value }) });
                 const j = await r.json().catch(() => ({}));
                 if (!r.ok) throw new Error(j.error || "Not applied. Please try again.");
-                value = (kind === "win" ? j.windows : j.wa) || null;
-                const key = kind === "win" ? "windows" : "wa";
-                editing[key] = value;
-                const inList = clients.find((x) => x.id === editing.id); if (inList) inList[key] = value;
+                value = j[co.key] || null;
+                editing[co.key] = value;
+                const inList = clients.find((x) => x.id === editing.id); if (inList) inList[co.key] = value;
               } catch (e) { err.textContent = e.message; err.hidden = false; return; }
               finally { btn.disabled = false; }
             }
-            if (kind === "win") winSet = value; else waSet = value;
+            if (kind === "win") winSet = value; else if (kind === "wa") waSet = value; else accSet = value;
             paintCoBtns(); closeCoPage();
           }
+          $("clAccBtn").addEventListener("click", openAcc);
+          $("clAccDel").addEventListener("click", () => applyCo("acc", null));
+          $("clAccApply").addEventListener("click", () => {
+            const out = {};
+            ACC_PAGES.forEach((k) => { const v = $("cacc-" + k).value; if (v === "bulk" || v === "single") out[k] = v; });
+            applyCo("acc", Object.keys(out).length ? out : null);
+          });
           $("clWinBtn").addEventListener("click", openWin);
           $("clWaBtn").addEventListener("click", openWa);
           $("clWinDel").addEventListener("click", () => applyCo("win", null));
@@ -851,7 +894,8 @@
             $("clLoc").value = c ? c.location : ""; setDate($("clJoin"), c ? c.joining : ""); setDate($("clEnd"), c ? c.end : ""); closeCal();
             airlines = c && c.airlines ? c.airlines.slice() : []; paintAir();
             times = c && c.times ? { ...c.times } : null; paintTimeBtn();
-            winSet = c && c.windows ? { ...c.windows } : null; waSet = c && c.wa ? { ...c.wa } : null; paintCoBtns();
+            winSet = c && c.windows ? { ...c.windows } : null; waSet = c && c.wa ? { ...c.wa } : null;
+            accSet = c && c.access ? { ...c.access } : null; paintCoBtns();
             logo = c && c.logo ? c.logo : null; theme = !!(c && c.theme); colors = c ? [c.color, c.color2] : ["", ""];
             logoColors = ["", ""]; picked = false; $("clPick").hidden = true;
             paintLogo(); paintTheme();
@@ -876,6 +920,7 @@
             if (!editing && times) body.times = times;   // new client: Set Time chosen before Save
             if (!editing && winSet) body.windows = winSet;
             if (!editing && waSet) body.wa = waSet;
+            if (!editing && accSet) body.access = accSet;
             $("clSave").disabled = true;
             try {
               const r = await fetch("/settings/clients/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

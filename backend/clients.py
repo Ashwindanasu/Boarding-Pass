@@ -89,6 +89,8 @@ def _setup() -> None:
                        "COMMENT 'Chrome Windows limit of this client (JSON, e.g. {\"bp.parallel\": 2})'")
         automation.run("ALTER TABLE settings_clients ADD COLUMN IF NOT EXISTS WaSetup TEXT NULL "
                        "COMMENT 'WhatsApp Setup of this client (JSON: wa.product, wa.map_id, wa.bp_folder, wa.drive_folder)'")
+        automation.run("ALTER TABLE settings_clients ADD COLUMN IF NOT EXISTS Access TEXT NULL "
+                       "COMMENT 'Access of this client per page (JSON, e.g. {\"checkin\": \"bulk\", \"flown\": \"single\"}; missing = both)'")
         _READY[0] = True
 
 
@@ -389,6 +391,50 @@ def set_wa(row_id: int, value) -> dict | None:
     return value
 
 
+# ---------------- Access (per page: Only Bulk Upload / Only Single Upload / Both). TeSePr's own ID = always Both.
+ACCESS_PAGES = {"checkin": "Web Checkin", "bp": "Boarding Pass", "whatsapp": "WhatsApp Sender", "flown": "Flown"}
+ACCESS_MODES = ("both", "bulk", "single")
+
+
+def _access(value) -> dict | None:
+    """Saved JSON / dict -> {page: "bulk" | "single"} (Both is not stored). Nothing limited -> None."""
+    got = _json(value)
+    out = {p: got[p] for p in ACCESS_PAGES if got.get(p) in ("bulk", "single")}
+    return out or None
+
+
+def check_access(value) -> dict | None:
+    """Access page Apply: every value must be both / bulk / single (raises ValueError). None / {} = all Both."""
+    if not value:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("Wrong Access values.")
+    for page, name in ACCESS_PAGES.items():
+        mode = value.get(page, "both") or "both"
+        if mode not in ACCESS_MODES:
+            raise ValueError(f"{name}: choose Both, Only Bulk Upload or Only Single Upload.")
+    return _access(value)
+
+
+def company_access(client_id: str) -> dict | None:
+    """Access limits of a company {page: "bulk" | "single"} or None (= Both everywhere)."""
+    return _co_value("Access", client_id, _access)
+
+
+def access_for_user(user: str) -> dict:
+    """Logged-in name -> {page: "both" | "bulk" | "single"} for all 4 pages. TeSePr logins -> Both everywhere."""
+    out = {p: "both" for p in ACCESS_PAGES}
+    if "@" in (user or ""):
+        out.update(company_access(user.rsplit("@", 1)[1]) or {})
+    return out
+
+
+def set_access(row_id: int, value) -> dict | None:
+    value = check_access(value)
+    _set_json("Access", row_id, value)
+    return value
+
+
 def new_id(company: str) -> str:
     head = _prefix(company) + dt.date.today().strftime("%y")
     for _ in range(200):
@@ -434,6 +480,7 @@ def all_clients() -> list:
             "times": _times(r.get("AutoTimes")),
             "windows": _windows(r.get("ChromeWindows")),
             "wa": _wa(r.get("WaSetup")),
+            "access": _access(r.get("Access")),
             "created": r["CreatedAt"].strftime("%Y-%m-%dT%H:%M:%S") if r.get("CreatedAt") else "",
             "users": by_client.get(r["ClientId"], []),
         })
@@ -474,6 +521,8 @@ def save(data: dict) -> dict:
     windows = None if windows is None else (json.dumps(check_windows(windows)) if windows else "")
     wa = data.get("wa")
     wa = None if wa is None else (json.dumps(check_wa(wa)) if check_wa(wa) else "")
+    access = data.get("access")   # None = keep, {} = Both everywhere, {...} = limits
+    access = None if access is None else (json.dumps(check_access(access)) if check_access(access) else "")
     logo = data.get("logo")   # None = keep, "" = remove, "data:image/..." = new
     if logo and (not str(logo).startswith("data:image/") or len(logo) > MAX_LOGO):
         raise ValueError("Logo must be an image (PNG / JPG / SVG) under 600 KB.")
@@ -524,6 +573,9 @@ def save(data: dict) -> dict:
                 if wa is not None:
                     sets.append("WaSetup=%s")
                     args.append(wa or None)
+                if access is not None:
+                    sets.append("Access=%s")
+                    args.append(access or None)
                 if not cid.upper().startswith(_prefix(company)):   # Company Name changed -> ID from the new name
                     old, cid = cid, new_id(company)
                     sets.append("ClientId=%s")
@@ -536,11 +588,11 @@ def save(data: dict) -> dict:
                         and not _taken(cid)):
                     cid = new_id(company)
                 cur.execute("INSERT INTO settings_clients (ClientId, CompanyName, Email, Username, PasswordHash, Location, "
-                            "JoiningDate, EndDate, Logo, Theme, ThemeColor, ThemeColor2, Airlines, AutoTimes, ChromeWindows, WaSetup) "
-                            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                            "JoiningDate, EndDate, Logo, Theme, ThemeColor, ThemeColor2, Airlines, AutoTimes, ChromeWindows, WaSetup, Access) "
+                            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                             (cid, company, email or None, username, generate_password_hash(password), location or None,
                              joining, end, logo or None, int(theme), color or None, color2 or None, air or None,
-                             times or None, windows or None, wa or None))
+                             times or None, windows or None, wa or None, access or None))
                 row_id = cur.lastrowid
             keep = [int(uid) for uid, _, _ in users if uid]
             removed = [int(x) for x in data.get("removed_users") or [] if str(x).isdigit() and int(x) not in keep]
@@ -695,6 +747,17 @@ def init(app) -> None:
         try:
             d = request.get_json(silent=True) or {}
             return jsonify(ok=True, wa=set_wa(int(d.get("id") or 0), d.get("wa")))
+        except ValueError as e:
+            return jsonify(error=str(e)), 400
+        except Exception as e:  # noqa: BLE001
+            return jsonify(error=f"Not applied ({e})."), 500
+
+    @app.post("/settings/clients/access")
+    def clients_access():
+        """Client page -> Access -> Apply: per page Only Bulk Upload / Only Single Upload / Both."""
+        try:
+            d = request.get_json(silent=True) or {}
+            return jsonify(ok=True, access=set_access(int(d.get("id") or 0), d.get("access")))
         except ValueError as e:
             return jsonify(error=str(e)), 400
         except Exception as e:  # noqa: BLE001

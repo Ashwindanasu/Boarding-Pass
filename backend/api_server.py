@@ -130,8 +130,42 @@ def me():
         return jsonify(error="Please log in."), 401
     import clients
     import company   # avatar letter = Company ID-oda mudhal ezhuthu (Admin@NBA26693 -> N, TeSePr login -> T of TESEPR)
+    try:
+        access = clients.access_for_user(user)   # client login -> Bulk / Single per page (Settings > Client > Access)
+    except Exception:  # noqa: BLE001  (DB down -> no limits shown; the proxy check below also lets it through)
+        access = None
     return jsonify(user=user, initial=company.from_user(user)[:1].upper(), company=company.from_user(user),
-                   admin=clients.is_settings_admin(user))   # admin -> Settings button
+                   admin=clients.is_settings_admin(user), access=access)   # admin -> Settings button
+
+
+# Settings > Client > Access: which calls are Bulk Upload / Single Upload of which page.
+# (svc, path) -> (page, mode). Web Checkin / Boarding Pass share the "bp" app: ?kind=checkin -> Web Checkin.
+_ACCESS_CALLS = {
+    ("bp", "api/upload"): (None, "bulk"), ("bp", "api/upload/check"): (None, "bulk"), ("bp", "api/single"): (None, "single"),
+    ("wa", "api/excel/upload"): ("whatsapp", "bulk"), ("wa", "api/send"): ("whatsapp", "bulk"),
+    ("wa", "api/single/verify"): ("whatsapp", "single"), ("wa", "api/single/send"): ("whatsapp", "single"),
+    ("flown", "upload"): ("flown", "bulk"), ("flown", "check"): ("flown", "single"),
+}
+_ACCESS_TEXT = {"bulk": "Bulk Upload", "single": "Single Upload"}
+
+
+def _access_blocked(user: str, svc: str, path: str):
+    """A client whose Access allows only Bulk (or only Single) on this page -> 403 for the other one."""
+    hit = _ACCESS_CALLS.get((svc, path.strip("/")))
+    if not hit or request.method != "POST" or "@" not in (user or ""):
+        return None
+    page, mode = hit
+    if page is None:
+        page = "checkin" if request.args.get("kind") == "checkin" else "bp"
+    import clients
+    try:
+        allowed = clients.access_for_user(user).get(page, "both")
+    except Exception:  # noqa: BLE001  (DB down -> do not block work)
+        return None
+    if allowed in ("both", mode):
+        return None
+    return jsonify(error=f"{_ACCESS_TEXT[mode]} is not allowed for your account on {clients.ACCESS_PAGES[page]}. "
+                         f"Use {_ACCESS_TEXT[allowed]}, or contact TeSePr."), 403
 
 
 # ------------------------------------------------------------------ backend apps
@@ -147,6 +181,9 @@ def proxy(svc, path):
     user = public_access.token_user(token)
     if not user:
         return jsonify(error="Please log in.", login=True), 401
+    blocked = _access_blocked(user, svc, path)
+    if blocked:
+        return blocked
 
     args = [(k, v) for k, v in request.args.items(multi=True) if k != "ash_t"]
     headers = {k: v for k, v in request.headers.items()

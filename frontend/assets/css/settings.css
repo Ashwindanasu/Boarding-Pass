@@ -51,6 +51,10 @@
 /* ---- Settings page ---- */
     .wrap { padding: 18px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
     header { display: flex; align-items: center; gap: 12px; }
+    /* Web Checkin / BP / WhatsApp / Flown header maadhiri: white card, same height */
+    header { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+             min-height: 76px; padding: 10px 20px; }
+    header h1 { line-height: 1.2; }
     header .logo { width: 46px; height: 46px; border-radius: 13px; }
     header h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
     header p { margin: 2px 0 0; color: var(--muted); font-size: .84rem; }
@@ -772,9 +776,10 @@
     }
 
     @media (max-width: 600px) {
-      .wrap { padding: 12px 12px 24px; gap: 12px; }
+      .wrap { padding: 10px 10px 24px; gap: 12px; }   /* Web Checkin phone maadhiri */
       header .logo { width: 40px; height: 40px; }
-      header h1 { font-size: 1.2rem; }
+      header h1 { font-size: 1.15rem; }
+      header { min-height: 0; padding: 12px 14px; }
       .card { padding: 16px; }
 
       /* Left menu -> 2 x 2 grid of big buttons */
@@ -1228,7 +1233,7 @@
     .cl-airbtn > span { gap: 5px; }
 
 /* Client page: Chrome Windows / WhatsApp Setup pages */
-#clWinPage .cl-dh h2 small, #clWaPage .cl-dh h2 small { display: block; margin-top: 3px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+#clWinPage .cl-dh h2 small, #clWaPage .cl-dh h2 small, #clAccPage .cl-dh h2 small { display: block; margin-top: 3px; font-size: .78rem; font-weight: 600; color: var(--muted); }
 .cl-wingrid { gap: 0 32px; }
 .cl-wingrid .field { border-bottom: 1px dashed var(--line); }
 .cl-wagrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
@@ -1529,3 +1534,14 @@ tbody.xrow.pg-hide, tbody.xrow tr.pg-hide { display: none !important; }
 /* Records date picker: future dates choose panna mudiyaadhu (inniku varaikkum mattum) */
 .dp-d:disabled, .dp-d.fut { cursor: not-allowed; opacity: .45; background: none !important; box-shadow: none !important; }
 .dp-nav:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
+
+/* Client > Access page: per page Both / Only Bulk Upload / Only Single Upload */
+.cl-accgrid { gap: 0 32px; }
+.cl-accgrid .field { border-bottom: 1px dashed var(--line); }
+.cl-accsel select { border-left: 0; background: var(--card, #fff); color: var(--text); padding: 9px 12px; min-width: 190px; cursor: pointer; }
+@media (max-width: 600px) { .cl-accsel select { width: 100%; } }
+#clAccPage .cl-apply { margin-right: 76px; }   /* clear of the assistant button */
+#clAccPage .cl-foot .cl-link { margin-right: 8px; }
+#clAccPage .cl-foot { align-items: center; justify-content: flex-start; gap: 12px; }
+#clAccPage .cl-foot > .btn { margin-left: auto; }
+#clAccPage .cl-foot .cl-aircount { margin: 0; align-self: center; line-height: 1.3; }

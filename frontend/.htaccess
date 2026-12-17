@@ -11,6 +11,14 @@ AddType application/javascript .js
   </IfModule>
 </FilesMatch>
 
+# Pages (.html) + app manifest: ovvoru dhadava server-kitta check pannum -> pudhu upload aana udane
+# app open pannaa latest version varum (uninstall / reinstall thevai illa). css/js ?v= vachu maarum.
+<FilesMatch "\.(html|webmanifest)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, must-revalidate"
+  </IfModule>
+</FilesMatch>
+
 # "/login" -> "/login.html" (same as Cloudflare Pages)
 <IfModule mod_rewrite.c>
   RewriteEngine On

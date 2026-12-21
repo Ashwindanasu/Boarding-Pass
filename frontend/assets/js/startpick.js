@@ -61,6 +61,9 @@
   .spk-d:disabled { color: #cbd5e1; cursor: default; }
   .spk-d.now { box-shadow: inset 0 0 0 2px var(--accent, #3b6fb6); color: var(--accent, #3b6fb6); }
   .spk-d.on { background: var(--accent, #3b6fb6); color: #fff; box-shadow: 0 4px 10px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  .spk-d.now:hover:not(:disabled) { color: var(--accent, #3b6fb6); box-shadow: inset 0 0 0 2px var(--accent, #3b6fb6); }   /* hover-laiyum today number theriyanum */
+  .spk-d.on:hover:not(:disabled) { background: var(--accent, #3b6fb6); color: #fff; filter: brightness(1.08);
+                                   box-shadow: 0 4px 10px rgba(var(--b1rgb, 59, 111, 182), .3); }   /* select aana date: hover-la blue + white thaan */
   .spk-time { display: flex; flex-direction: column; gap: 12px; padding: 14px 12px; background: var(--soft, #f8f9fd); border-left: 1px solid var(--line, #e5e8f1); }
   .spk-tl { display: flex; align-items: center; gap: 6px; font-size: .68rem; font-weight: 800; color: var(--muted, #64748b); text-transform: uppercase; letter-spacing: .08em; }
   .spk-tl svg { width: 13px; height: 13px; }
@@ -208,7 +211,7 @@
     const sum = q(".spk-sum");
     sum.classList.toggle("err", !!err);
     const w = when(D);
-    sum.textContent = err || (w.getTime() <= Date.now() + 60e3 ? "Current time — runs as soon as the Excel is uploaded"
+    sum.textContent = err || (w.getTime() <= Date.now() + 60e3 ? "Current time"
       : (cur && cur.dataset.empty === "After check-in" ? "Download " : "Starts ") + fmt(w, true));
   }
   function place() {

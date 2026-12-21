@@ -186,6 +186,20 @@ def _find_columns(header):
     return pnr_col, last_col, full_col, first_col
 
 
+def _pnr_columns(header):
+    """Ellaa PNR maadhiri columns (Airline PNR, PNR, SPNR, Booking Ref ...), order: Airline PNR -> PNR -> matha.
+    Ovvoru row-layum idhula 6 letter/number irukkura mudhal value dhaan PNR (read_excel)."""
+    norm = [_norm(h) for h in header]
+    exact = ("pnr", "pnrno", "pnrnumber", "pnrcode", "bookingref", "bookingreference")
+    groups = ([i for i, h in enumerate(norm) if h.startswith("airline") and ("pnr" in h or "ref" in h)],
+              [i for i, h in enumerate(norm) if h in exact],
+              [i for i, h in enumerate(norm) if "pnr" in h])
+    out = []
+    for g in groups:
+        out += [i for i in g if i not in out]
+    return out
+
+
 def _sector_column(header):
     """Excel 'Sector' / 'Route' / 'Journey' column (optional)."""
     norm = [_norm(h) for h in header]
@@ -200,7 +214,42 @@ def _cell(v):
     return str(v).strip()
 
 
-def read_excel(file_storage):
+# Airline column ("6E 2013", "AI 2786") / Supplier ("6E") -> 6E (IndiGo) rows mattum Flown check aagum
+# (Boarding Pass / Web Checkin page maadhiri). Column illana ellaa rows-um 6E-aa edukkum.
+AIRLINE_HEADERS = {"airline", "airlines", "carrier", "airlinecode", "flight", "flightno", "flightnumber", "flights"}
+SUPPLIER_HEADERS = {"supplier", "suppliercode", "carriercode"}
+_FLIGHT_RE = re.compile(r"\b([A-Z0-9]{2})\s*-?\s*\d{1,4}[A-Z]?\b")
+
+
+def _airline_columns(header):
+    norm = [_norm(h) for h in header]
+    find = lambda names: next((i for i, h in enumerate(norm) if h in names), None)
+    return find(AIRLINE_HEADERS), find(SUPPLIER_HEADERS)
+
+
+def _intl_codes(sector):
+    """Sector-la India illaadha airport codes (backend/airports.py - Web Checkin maadhiri). Theriyaatti []."""
+    try:
+        import sys
+        parent = os.path.dirname(BASE_DIR)
+        if parent not in sys.path:
+            sys.path.insert(0, parent)
+        import airports
+        return airports.international_codes(sector)
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _airline_of(text, sup):
+    """'6E' / 'AI' / 'AI+6E' ...  (6E+ = 6E-um matha airline-um)"""
+    text, sup = (text or "").upper(), (sup or "").upper().replace(" ", "")
+    if "INDIGO" in text or sup in ("6E", "INDIGO"):
+        return "6E" if not text or "INDIGO" in text or all(c == "6E" for c in _FLIGHT_RE.findall(text)) else "6E+"
+    codes = list(dict.fromkeys(_FLIGHT_RE.findall(text)))
+    return "+".join(codes) if codes else (sup or "Not given")
+
+
+def read_excel(file_storage, stats=None):
     """
     Returns (entries, issues, info)
       entries: [{"excel_row", "pnr", "last_name", "first_name"}]   -> rows to check
@@ -208,6 +257,9 @@ def read_excel(file_storage):
       info:    text describing which sheet/columns were used
     Rows with the same PNR are all kept: the PNR is checked only once and the
     result is filled into every row of that PNR (see run_job).
+    Airline / Supplier column irundhaa 6E (IndiGo) rows mattum entries/issues-la varum;
+    matha airline rows stats["others"]-la (check aagaadhu).
+    stats (dict, optional): total, has_airline, others [{excel_row, pnr, name, airline}]
     """
     wb = load_workbook(file_storage, read_only=True, data_only=True)
 
@@ -217,10 +269,16 @@ def read_excel(file_storage):
             pnr_col, last_col, full_col, first_col = _find_columns(header)
             if pnr_col is None or (last_col is None and full_col is None):
                 continue
+            pnr_cols = _pnr_columns(header) or [pnr_col]   # Airline PNR / PNR / SPNR - 6 character value edukkum
             sector_col = _sector_column(header)
+            air_col, sup_col = _airline_columns(header)
+            others, intl = [], []
+            if stats is not None:
+                stats.update(total=0, has_airline=air_col is not None or sup_col is not None, others=others, intl=intl)
 
             info = (f"Sheet '{ws.title}', header row {h_idx + 1}: "
-                    f"PNR = column '{header[pnr_col]}', "
+                    + (f"PNR = column '{header[pnr_col]}', " if len(pnr_cols) == 1 else
+                       "PNR = the 6-character one of columns " + ", ".join(f"'{header[c]}'" for c in pnr_cols) + ", ")
                     + (f"Last Name = column '{header[last_col]}'" if last_col is not None
                        else f"Last Name = last word of column '{header[full_col]}'"))
 
@@ -233,7 +291,8 @@ def read_excel(file_storage):
                 if not any(row):
                     continue
                 excel_row = r_idx + 1
-                pnr = get(row, pnr_col).upper().replace(" ", "")
+                cands = [get(row, c).upper().replace(" ", "") for c in pnr_cols]
+                pnr = next((v for v in cands if PNR_RE.match(v)), next((v for v in cands if v), ""))
                 full = get(row, full_col)
                 first = get(row, first_col)
                 if last_col is not None:
@@ -243,6 +302,21 @@ def read_excel(file_storage):
                     name = parts[-1] if parts else ""
                     if not first and len(parts) > 1:
                         first = " ".join(parts[:-1])
+
+                if stats is not None:
+                    stats["total"] += 1
+                if air_col is not None or sup_col is not None:
+                    air = _airline_of(get(row, air_col), get(row, sup_col))
+                    if air != "6E":   # IndiGo illa -> Flown check aagaadhu
+                        others.append({"excel_row": excel_row, "pnr": pnr,
+                                       "name": " ".join(x for x in (first, name) if x) or full, "airline": air})
+                        continue
+                raw_sector = get(row, sector_col) if sector_col is not None else ""
+                codes = _intl_codes(raw_sector)
+                if codes:   # 6E International sector -> idhuvum Flown check aagum (popup-la thaniya kaatta list)
+                    intl.append({"excel_row": excel_row, "pnr": pnr,
+                                 "name": " ".join(x for x in (first, name) if x) or full,
+                                 "sector": raw_sector, "codes": ", ".join(codes)})
 
                 problems = []
                 if not pnr:
@@ -260,11 +334,19 @@ def read_excel(file_storage):
                 else:
                     sector = get(row, sector_col) if sector_col is not None else ""
                     frm, to = parse_sector(sector)
+                    if codes:   # International 'TCR->BLR->HAN' -> mudhal From, kadaisi To (connecting legs ellaam)
+                        allc = re.findall(r"[A-Z]{3}", re.sub(r"[^A-Z]", " ", sector.upper()))
+                        if len(allc) > 2:
+                            frm, to = allc[0], allc[-1]
                     entries.append({"excel_row": excel_row, "pnr": pnr, "last_name": name,
                                     "first_name": first, "full_name": full,
-                                    "sector": f"{frm}-{to}" if to else frm})
+                                    "sector": f"{frm}-{to}" if to else frm, "intl": bool(codes)})
             unique = len({e["pnr"] for e in entries})
             info += f" · {len(entries)} rows, {unique} unique PNRs (each PNR is checked only once)"
+            if others:
+                info += f" · {len(others)} row(s) of other airlines skipped (only IndiGo 6E is checked)"
+            if intl:
+                info += f" · {len(intl)} International 6E row(s) included"
             return entries, issues, info
 
     try:
@@ -291,9 +373,11 @@ def _record_upload(entries, file_name, job_id, company=None):
         print(f"[records] Flown upload not recorded ({e})")
 
 
-def new_job(entries, kind, source, issues=None, info="", parallel=1):
+def new_job(entries, kind, source, issues=None, info="", parallel=1, start_at=None):
+    """start_at (epoch seconds): Set time - andha time varaikkum wait panni appuram dhaan check (illana udane)."""
     job_id = uuid.uuid4().hex[:8]
     job = {
+        "start_at": int(start_at) if start_at else None,
         "id": job_id,
         "kind": kind,
         "company": _company.current(),
@@ -441,6 +525,16 @@ def run_job(job_id):
     if not todo:
         job["state"] = "DONE"
         return
+
+    # Set time: andha time varaikkum wait (Stop pannaa niruththum; Stop rows-ai stop_job update pannum)
+    if job.get("start_at") and job["start_at"] > time.time():
+        log(f"Scheduled — checking starts at {datetime.fromtimestamp(job['start_at']):%d %b %H:%M}.")
+        while job["start_at"] and time.time() < job["start_at"]:
+            if stopped():
+                log("Job stopped before its start time.")
+                return
+            time.sleep(2)
+        job["start_at"] = None
 
     # Group rows by PNR (in Excel order): each PNR is opened on the site only once.
     groups = {}
@@ -783,13 +877,17 @@ def upload():
     if not f or not f.filename.lower().endswith((".xlsx", ".xlsm")):
         return jsonify(error=(ee.ext_error(f.filename if f else "") if ee else "") or "Please upload an .xlsx file."), 400
     data = f.read()
+    stats = {}
     try:
-        entries, issues, info = read_excel(io.BytesIO(data))
+        entries, issues, info = read_excel(io.BytesIO(data), stats)
     except ValueError as e:
         return jsonify(error=str(e)), 400
     except Exception as e:
         return jsonify(error=ee.open_error(data, e) if ee else f"Could not read the Excel file: {e}"), 400
     if not entries and not issues:
+        if stats.get("others"):
+            return jsonify(error="No IndiGo (6E) rows to check in this Excel — "
+                                 f"{len(stats.get('others') or [])} other-airline row(s). Flown checks only IndiGo (6E)."), 400
         return jsonify(error="No passenger rows found under the header. Fill PNR and Last Name from the next row."), 400
     parallel = DEFAULT_PARALLEL
     if automation is not None:
@@ -802,10 +900,53 @@ def upload():
         except Exception as e:  # noqa: BLE001
             print(f"[flown] company Chrome Windows not read ({e})")
     parallel = max(1, min(parallel, MAX_PARALLEL))
-    job = new_job(entries, "bulk", f.filename, issues, info, parallel=parallel)
+    start_at = None   # Set time (Today / Tomorrow + HH:MM) -> epoch seconds; kaali = udane
+    raw = (request.form.get("start_at") or "").strip()
+    if raw:
+        try:
+            start_at = int(float(raw))
+        except ValueError:
+            return jsonify(error="The start time is not valid. Choose Today / Tomorrow and a time again."), 400
+        if start_at < time.time() + 60:
+            return jsonify(error="The start time has already passed. Choose a time at least 5 minutes from now."), 400
+        if start_at > time.time() + 3 * 86400:
+            return jsonify(error="Choose a start time for today or tomorrow."), 400
+        info += f" · Starts at {datetime.fromtimestamp(start_at):%d %b %H:%M}"
+    job = new_job(entries, "bulk", f.filename, issues, info, parallel=parallel, start_at=start_at)
     threading.Thread(target=_record_upload, args=(entries, f.filename, job["id"], job["company"]), daemon=True).start()
-    return jsonify(id=job["id"], count=len(entries), pnrs=len({e["pnr"] for e in entries}), parallel=parallel,
-                   issues=len(issues), info=info)
+    return jsonify(id=job["id"], count=len(entries), pnrs=len({e["pnr"] for e in entries}), parallel=parallel, start_at=start_at,
+                   issues=len(issues), info=info, different_airline=len(stats.get("others") or []),
+                   international=len(stats.get("intl") or []))
+
+
+@app.post("/upload/check")
+def upload_check():
+    """Verify & Upload popup (upload-kku munnaadi): Total Excel count, 6E rows (Domestic + International - rendum check aagum),
+    Different Airline rows (check aagaadhu) - lists-oda. Edhuvum run aagaadhu."""
+    f = request.files.get("file")
+    ee = _excel_errors()
+    if not f or not f.filename.lower().endswith((".xlsx", ".xlsm")):
+        return jsonify(error=(ee.ext_error(f.filename if f else "") if ee else "") or "Please upload an .xlsx file."), 400
+    data = f.read()
+    stats = {}
+    try:
+        entries, issues, _info = read_excel(io.BytesIO(data), stats)
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    except Exception as e:
+        return jsonify(error=ee.open_error(data, e) if ee else f"Could not read the Excel file: {e}"), 400
+    if not stats.get("total"):
+        return jsonify(error="No passenger rows found under the header. Fill PNR and Last Name from the next row."), 400
+    others, intl = stats.get("others") or [], stats.get("intl") or []
+    return jsonify(
+        total=stats["total"], e6=len(entries), ready=len(entries),
+        pnrs=len({e["pnr"] for e in entries}), has_airline=stats.get("has_airline", False),
+        entries=[{"row": e["excel_row"], "pnr": e["pnr"], "first": e.get("first_name", ""),
+                  "last": e["last_name"], "sector": e.get("sector", ""), "intl": bool(e.get("intl"))} for e in entries],
+        others=[{"row": o["excel_row"], "pnr": o["pnr"], "name": o["name"], "airline": o["airline"]} for o in others],
+        intl=[{"row": o["excel_row"], "pnr": o["pnr"], "name": o["name"], "sector": o["sector"], "codes": o["codes"]}
+              for o in intl],
+        issues=[{"row": i["excel_row"], "pnr": i["pnr"], "name": i["last_name"], "problem": i["problem"]} for i in issues])
 
 
 AUTO_JOB = "auto"
@@ -892,7 +1033,9 @@ def job_status(job_id):
 def busy():
     """Portal top bar green dot: Flown check job odudhaa / automatic check nadakkudhaa."""
     co = _company.current()
+    now = time.time()
     running = any(j.get("state") in ("RUNNING", "QUEUED") and (j.get("company") or _company.ORG) == co
+                  and not (j.get("start_at") and j["start_at"] > now)   # Set time-kku wait panradhu = busy illa
                   for j in list(JOBS.values()))
     return jsonify(busy=running or bool(globals().get("AUTO_LIVE")))
 
@@ -900,7 +1043,7 @@ def busy():
 @app.get("/jobs")
 def jobs():
     out = [{"id": j["id"], "kind": j["kind"], "source": j["source"], "created": j["created"],
-            "state": j["state"], "count": len(j["rows"])}
+            "state": j["state"], "count": len(j["rows"]), "start_at": j.get("start_at")}
            for j in (JOBS[i] for i in reversed(JOB_ORDER)) if _my_job(j["id"])]
     auto = _auto_job()
     if auto is not None:  # Automatic checks eppovume list-la (kadaisi-la)
@@ -1007,6 +1150,7 @@ def retry_job(job_id):
     for r in rows:
         r.update(status="PENDING", error="", step="", checked_at="")
     job["run"] = job.get("run", 0) + 1
+    job["start_at"] = None   # Retry = udane check
     job["state"] = "QUEUED"
     job["log"].append(f"{datetime.now():%H:%M:%S}  Retry: checking {len(rows)} row(s) again...")
     threading.Thread(target=run_job, args=(job_id,), daemon=True).start()

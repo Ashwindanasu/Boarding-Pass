@@ -1743,7 +1743,11 @@ def _auto_waas_tick():
 
 def _backfill_single_records():
     """Records-la illaadha pazhaya Single Upload sends-ai (Records feature-ku munnaadi) oru dhadava serkkum.
-    BatchId 'wa<id>' already irundhaa thodaadhu -> ovvoru start-lum safe."""
+    BatchId 'wa<id>' already irundhaa thodaadhu -> ovvoru start-lum safe.
+    Oru dhadava mattum: .records_backfill_done file irundhaa thirumba serkkaadhu (Records clear panna apram thirumba varaadhu)."""
+    done = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".records_backfill_done")
+    if os.path.exists(done):
+        return
     ups = automation.run("SELECT u.Id, u.FileName, u.UploadedDate, u.CompanyId FROM whatsappsender_excel_uploads u "
                          "WHERE u.FileName LIKE 'Single Upload - %' AND NOT EXISTS (SELECT 1 FROM settings_records_files f "
                          "WHERE f.BatchId = CONCAT('wa', u.Id)) ORDER BY u.Id", fetch=True) or []
@@ -1772,6 +1776,8 @@ def _backfill_single_records():
                 automation.run("UPDATE settings_records_status SET WaasAt = ? WHERE PNR = ? AND LastName = ?",
                                (h[0]["SentDate"], pnr.upper()[:10], (r["LastName"] or r["FirstName"] or "").upper()[:60]))
         print(f"[records] old Single Upload added: {u['FileName']} (#{u['Id']})")
+    with open(done, "w", encoding="utf-8") as f:
+        f.write("Old Single Upload sends were added to Records once. Delete this file to add them again.\n")
 
 
 def _auto_waas_loop():

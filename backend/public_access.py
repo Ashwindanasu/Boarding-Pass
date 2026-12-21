@@ -139,6 +139,18 @@ def _run_forever(exe: str, name: str, port: int, on_url=None) -> None:
             return
         _procs.append(proc)
         got = False
+
+        def _no_url_guard(p=proc):
+            """cloudflared address kudukkaama maatikittaa (Cloudflare quick tunnel request hang) -> 90 sec apram
+            stop; keezha irukkura loop pudhu cloudflared start pannum (illana website 'PC is offline'-nu nikkum)."""
+            time.sleep(90)
+            if not got and p.poll() is None and not _stop:
+                print(f"[internet] {name}: no address from Cloudflare in 90 sec - trying again")
+                try:
+                    p.terminate()
+                except Exception:  # noqa: BLE001
+                    pass
+        threading.Thread(target=_no_url_guard, daemon=True, name=f"tunnel-guard-{name}").start()
         for line in proc.stdout:
             m = _URL_RE.search(line)
             if m and not got:

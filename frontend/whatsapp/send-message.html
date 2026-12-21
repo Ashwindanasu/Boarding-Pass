@@ -185,6 +185,9 @@
   #su-card .su-go { display: inline-flex; align-items: center; justify-content: center; }
   .sm-go { width: 100%; height: 46px; margin-top: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; }
   .sm-go:disabled { opacity: .55; cursor: not-allowed; }
+  /* Web Checkin maadhiri "Download sample Excel" link */
+  .sm-sample { color: var(--b1, #3b6fb6); font-size: .82rem; font-weight: 600; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; margin-top: 12px; }
+  .sm-sample:hover { text-decoration: underline; }
   #su-card .su-grid { grid-template-columns: 1fr; gap: 12px; }
   #su-card .su-go { width: 100%; height: 46px; margin-top: 12px; border-radius: 12px; }
   #su-card .su-go:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
@@ -304,6 +307,75 @@
   .su-dl dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
   .su-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
   @media (max-width: 900px) { .su-grid { grid-template-columns: 1fr; } }
+  /* Verify & Send: Boarding Pass "Verify & Run" maadhiri header + 1 Excel check tiles */
+  #fs-overlay .fs-header { justify-content: flex-start; gap: 14px; padding: 14px 24px; background: linear-gradient(180deg, #f8f9ff, #fff); }
+  #fs-overlay .fs-body { padding: 16px 24px; }
+  .vf-hi { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; flex: none; color: #fff;
+           background: var(--grad); box-shadow: 0 8px 20px rgba(var(--b1rgb, 59, 111, 182), .3); }
+  .vf-hi svg { width: 22px; height: 22px; }
+  .vf-ht { min-width: 0; }
+  .vf-ht h2 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
+  .vf-ht p { margin: 2px 0 0; color: var(--text-muted); font-size: .84rem; overflow-wrap: anywhere; }
+  .vf-x { margin-left: auto; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--card, #fff);
+          color: var(--text-muted); cursor: pointer; display: grid; place-items: center; flex: none; }
+  .vf-x:hover { color: var(--text-dark); border-color: var(--text-muted); }
+  .vf-x svg { width: 16px; height: 16px; }
+  .vf-sec { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-size: .76rem; font-weight: 800;
+            letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+  .vf-sec.first { margin-top: 0; }
+  .vf-sec::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .vf-sec .vf-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                  background: var(--primary); color: #fff; font-size: .72rem; letter-spacing: 0; }
+  .vf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .vf-stat { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--card, #fff); }
+  .vf-stat > div { min-width: 0; }
+  .vf-stat .vi { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--primary-light); color: var(--primary); }
+  .vf-stat .vi svg { width: 20px; height: 20px; }
+  .vf-stat b { display: block; font-size: 1.45rem; font-weight: 800; line-height: 1.1; color: var(--text-dark); }
+  .vf-stat small { display: block; margin-top: 2px; font-size: .74rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-stat small.vf-sub { margin-top: 1px; font-size: .7rem; font-weight: 800; }
+  .vf-stat[data-v] { cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+  .vf-stat[data-v]:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .vf-stat.sel { border-color: var(--primary); background: #fafaff; box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .1); }
+  .vf-stat.bad.sel { border-color: var(--danger); background: #fffafb; box-shadow: 0 0 0 4px rgba(225, 29, 72, .1); }
+  .vf-stat.skip.sel { border-color: #b45309; background: #fffcf7; box-shadow: 0 0 0 4px rgba(180, 83, 9, .1); }
+  .vf-itable { min-width: 700px; font-size: 13.5px; }
+  .vf-itable td:last-child { color: var(--danger); font-weight: 600; text-align: left; }
+  .vf-itable th:last-child { text-align: left; }
+  .vf-itable td:first-child { font-weight: 700; }
+  .vf-stat.ok .vi { background: #25d366; color: #fff; }
+  .vf-stat.ok b { color: var(--primary); }
+  .vf-stat.ok small.vf-sub { color: #16a34a; }
+  .vf-stat.bad .vi { background: #fff1f2; color: var(--danger); }
+  .vf-stat.bad b, .vf-stat.bad small.vf-sub { color: var(--danger); }
+  .vf-stat.skip .vi { background: #fff7ed; color: #b45309; }
+  .vf-stat.skip b, .vf-stat.skip small.vf-sub { color: #b45309; }
+  .vf-stat.zero .vi { background: #f1f5f9; color: var(--text-muted); }
+  .vf-stat.zero b, .vf-stat.zero small.vf-sub { color: var(--text-muted); }
+  .vf-note { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #fff7ed; color: #b45309; font-size: .8rem; font-weight: 600; line-height: 1.5; }
+  .vf-note:empty { display: none; }
+  #fs-overlay .select-all-row { padding-top: 0; }
+  /* Full page illa - nadu-la popup (Boarding Pass Verify & Run maadhiri) */
+  #fs-overlay { background: rgba(15, 23, 42, .45); backdrop-filter: blur(3px); padding: 16px; }
+  #fs-overlay.open { display: grid; place-items: center; }
+  .vf-box { width: min(1000px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; overflow: hidden;
+            background: var(--card, #fff); border-radius: 22px; box-shadow: 0 30px 80px rgba(15, 23, 42, .35); }
+  .vf-box .fs-body { flex: 1 1 auto; min-height: 0; }
+  #fs-overlay .fs-table-wrap { max-height: 46vh; }
+  @media (max-width: 600px) {
+    #fs-overlay { padding: 8px; }
+    .vf-box { max-height: calc(100dvh - 16px); border-radius: 18px; }
+    #fs-overlay .fs-table-wrap { max-height: none; }
+  }
+  @media (max-width: 900px) { .vf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 400px) { .vf-stats { gap: 8px; } .vf-stat { padding: 10px; gap: 8px; } .vf-stat small { font-size: .7rem; white-space: normal; line-height: 1.25; } }
+  @media (max-width: 600px) {
+    #fs-overlay .fs-header { padding: 12px 14px; gap: 10px; }
+    #fs-overlay .fs-body { padding: 12px 14px; }
+    .vf-hi { width: 38px; height: 38px; border-radius: 11px; } .vf-hi svg { width: 19px; height: 19px; }
+    .vf-ht h2 { font-size: 1.02rem; } .vf-ht p { font-size: .8rem; }
+    .vf-stat { padding: 10px 12px; gap: 10px; } .vf-stat .vi { width: 34px; height: 34px; border-radius: 10px; } .vf-stat b { font-size: 1.25rem; }
+  }
 </style>
 <div class="sm-grid">
 <aside class="sm-side">
@@ -330,6 +402,10 @@
   <div class="sm-pick"><button type="button" class="sm-pickbtn" id="pk-bulk-btn" title="Choose boarding pass PDF files to upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Choose PDF File</span></button><input type="file" id="pk-bulk-in" accept=".pdf,application/pdf" multiple hidden></div>
   <div class="sm-picknote" id="pk-bulk-note"></div>
   <button type="button" class="btn btn-primary sm-go" id="btn-show" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Verify &amp; Send</button>
+  <a class="sm-sample" href="/assets/files/whatsapp_sample.xlsx?v=1" download="whatsapp_sample.xlsx" title="Columns: PNR, First Name, Last Name, Sector, Date, Phone Number, File Name">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+    Download sample Excel
+  </a>
 </section>
 <section class="card sm-card" id="su-card" hidden>
   <h2><span class="sm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Single Upload</h2>
@@ -428,11 +504,35 @@
 
 <!-- Full screen matched-records overlay -->
 <div class="fullscreen-overlay" id="fs-overlay">
+<div class="vf-box" role="dialog" aria-modal="true">
   <div class="fs-header">
-    <h2>Matched Recipients</h2>
-    <button class="btn btn-outline btn-sm" id="fs-close">✕ Close</button>
+    <div class="vf-hi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+    <div class="vf-ht"><h2>Verify &amp; Send</h2><p id="vfSub"></p></div>
+    <button type="button" class="vf-x" id="fs-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="fs-body">
+    <div class="vf-sec first"><span class="vf-n">1</span><span>Excel check</span></div>
+    <div class="vf-stats">
+      <div class="vf-stat"><span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>
+        <div><b id="vfTotal">0</b><small>Total Excel Count</small></div></div>
+      <div class="vf-stat ok" data-v="ready" role="button" tabindex="0" title="Show who will get the WhatsApp"><span class="vi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.5.1.3.6 1 1.3 1.6.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.9c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.3z"/></svg></span>
+        <div><b id="vfReady">0</b><small>Ready to Send</small><small class="vf-sub">PDF found</small></div></div>
+      <div class="vf-stat bad" data-v="miss" role="button" tabindex="0" title="Show rows whose PDF is not in the Boarding Pass folder"><span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M10 12l4 4M14 12l-4 4"/></svg></span>
+        <div><b id="vfMiss">0</b><small>PDF Not Found</small><small class="vf-sub">Won't send</small></div></div>
+      <div class="vf-stat skip" data-v="other" role="button" tabindex="0" title="Show rows with a wrong phone number, empty File Name, already sent or repeated"><span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>
+        <div><b id="vfOther">0</b><small>Other Problems</small><small class="vf-sub">Won't send</small></div></div>
+    </div>
+    <div class="vf-note" id="vfNote"></div>
+    <div class="vf-sec"><span class="vf-n">2</span><span id="vfListT">Ready to Send</span></div>
+    <div id="vfIssues" hidden>
+      <div class="fs-table-wrap">
+        <table class="data-table issue-table vf-itable">
+          <thead><tr><th>Excel Row</th><th>Name</th><th>Phone</th><th>File Name</th><th>Problem</th></tr></thead>
+          <tbody id="vfIssueBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="vfRecips">
     <div class="select-all-row">
       <input type="checkbox" id="select-all"> <label for="select-all" style="margin:0;cursor:pointer;">Select
         All</label>
@@ -459,7 +559,9 @@
       </table>
     </div>
 
-    <div class="card" style="margin-top:20px;">
+    </div>
+    <!-- Message editor: popup-la kaattala (default message dhaan pogum) -->
+    <div class="card" style="display:none">
       <div
         style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <h2>WhatsApp Message Content & Live Preview</h2>
@@ -530,6 +632,7 @@
     <button class="btn btn-accent" id="btn-send">Send WhatsApp Message</button>
   </div>
 </div>
+</div>
 
 <!-- Scrollable PDF viewer popup modal -->
 <!-- "Success Download BP" folder picker -->
@@ -589,7 +692,7 @@
   <script src="/whatsapp/static/js/auto_mode.js?v=20"></script>
   <script src="/whatsapp/static/js/header_search.js?v=1"></script>
   
-<script src="/whatsapp/static/js/send_message.js?v=15"></script>
+<script src="/whatsapp/static/js/send_message.js?v=20"></script>
 <script src="/whatsapp/static/js/single_send.js?v=6"></script>
 <script>
 // Bulk Upload / Single Upload tabs + drop zone + Verify & Send enable (Web Checkin page maadhiri)
@@ -607,9 +710,8 @@
     try { inp.files = f; } catch (x) { return; }
     inp.dispatchEvent(new Event("change"));
   });
-  // Excel load aanadhum (count strip theriyum) Verify & Send on; problems panel irundhaa right card theriyum
+  // Verify & Send on/off send_message.js-la (Excel load aanadhum on); problems panel irundhaa right card theriyum
   const sync = () => {
-    $("btn-show").disabled = $("count-strip").style.display === "none";
     $("issue-card").hidden = $("issue-panel").style.display === "none";
   };
   // Choose PDF: Verify button mela (Bulk = niraya PDFs, Single = oru PDF -> File Name box-la fill) -> Boarding Pass folder-ku upload

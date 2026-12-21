@@ -122,9 +122,11 @@ import excel_errors  # Excel upload error -> correct reason
 PNR_RE = re.compile(r"^[A-Z0-9]{6}$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
 PNR_HEADERS = {"pnr", "pnrno", "pnrnumber", "pnrcode", "bookingreference", "bookingref", "bookingid"}
-# PNR = "Airline PNR" column-la irukkura value mattum (vera "PNR" column irundhaalum adhai edukkaadhu)
+# PNR: Airline PNR / PNR / SPNR ... columns-la ovvoru row-layum 6 letter/number value (Airline PNR mudhalla)
 AIRLINE_PNR_HEADERS = {"airlinepnr", "airlinepnrno", "airlinepnrnumber", "airlinepnrcode", "airlinebookingreference",
                        "airlinebookingref", "airlinereference", "airlineref"}
+# Plain PNR columns (Airline PNR illaattaa / adhu kaali-na). SPNR maadhiri matha "pnr" columns kadaisi-la.
+PLAIN_PNR_HEADERS = {"pnr", "pnrno", "pnrnumber", "pnrcode", "bookingref", "bookingreference"}
 LAST_HEADERS = {"lastname", "surname", "familyname", "lname", "passengerlastname"}
 FIRST_HEADERS = {"firstname", "fname", "givenname", "forename", "passengerfirstname", "first"}
 PHONE_HEADERS = {"phone", "phonenumber", "phoneno", "phonenum", "ph", "phno", "mobile", "mobileno",
@@ -184,12 +186,17 @@ def parse_excel(data: bytes, problems: list | None = None, kind: str = "bp", pho
 
     pnr_col, last_col, sector_col, phone_col, email_col, first_col, start = 0, 1, 2, 3, 4, None, 0
     nat_col = corp_col = pax_col = air_col = sup_col = None
+    pnr_cols = [0]   # Airline PNR / PNR / SPNR ... - ovvoru row-layum 6 character value dhaan PNR
     for i, row in enumerate(rows[:10]):
         names = [_norm(c) for c in row]
         find = lambda headers: next((j for j, n in enumerate(names) if n in headers), None)
         loose = lambda *words: next((j for j, n in enumerate(names) if any(w in n for w in words)), None)
-        p = find(AIRLINE_PNR_HEADERS)
-        p = p if p is not None else next((j for j, n in enumerate(names) if "airline" in n and "pnr" in n), None)
+        cols = []
+        for g in ([j for j, n in enumerate(names) if n in AIRLINE_PNR_HEADERS or ("airline" in n and "pnr" in n)],
+                  [j for j, n in enumerate(names) if n in PLAIN_PNR_HEADERS],
+                  [j for j, n in enumerate(names) if "pnr" in n]):
+            cols += [j for j in g if j not in cols]
+        p = cols[0] if cols else None
         l = find(LAST_HEADERS)
         if p is not None and l is not None:
             is_num = lambda n: any(w in n for w in ("mobile", "phone", "contact", "number"))
@@ -205,6 +212,7 @@ def parse_excel(data: bytes, problems: list | None = None, kind: str = "bp", pho
             em = find(EMAIL_HEADERS)
             em = em if em is not None else loose("email", "mail")
             pnr_col, last_col, phone_col, email_col = p, l, ph, em
+            pnr_cols = cols
             sector_col = find(SECTOR_HEADERS)
             first_col = find(FIRST_HEADERS)
             nat_col = find(NATIONALITY_HEADERS)
@@ -222,7 +230,7 @@ def parse_excel(data: bytes, problems: list | None = None, kind: str = "bp", pho
             if texts and any(w in n for n in names for w in HEADER_WORDS):
                 need = [label for label, heads in (("Airline PNR", AIRLINE_PNR_HEADERS), ("First Name", FIRST_HEADERS),
                                                    ("Last Name", LAST_HEADERS))
-                        if not any(n in heads for n in names)]
+                        if not any(n in heads or (label == "Airline PNR" and "pnr" in n) for n in names)]
                 raise ValueError(f"{'Columns' if len(need) > 1 else 'Column'} {' and '.join(repr(n) for n in need)} not found in row {i + 1}. "
                                  f"Columns found: {', '.join(texts[:8])}. Rename {'them' if len(need) > 1 else 'it'} to "
                                  f"{' / '.join(repr(n) for n in need)} (or use 'Download sample Excel') and upload again.")
@@ -252,7 +260,9 @@ def parse_excel(data: bytes, problems: list | None = None, kind: str = "bp", pho
                      has_corp=two_phones, has_pax=two_phones, corp=0, pax=0, intl=0)
     out = []
     for n, row in enumerate(rows[start:], start=start + 1):   # n = Excel row number
-        pnr, last = cell(row, pnr_col).upper(), cell(row, last_col)
+        cands = [cell(row, c).upper().replace(" ", "") for c in pnr_cols]   # Airline PNR -> PNR -> SPNR
+        pnr = next((v for v in cands if PNR_RE.match(v)), next((v for v in cands if v), ""))
+        last = cell(row, last_col)
         if not (pnr or last):
             continue
         air = airline_of(row)
@@ -1242,24 +1252,9 @@ WRONG_BOOKING_LABEL = "Wrong PNR / Last Name"
 INTL_LABEL = "International Not Available to Checkin"
 AIR_LABEL = "Different Airline"   # Excel-la 6E (IndiGo) illaadha airline
 
-# India airports (IATA). Web Checkin: sector-la idhula illaadha code irundhaa = International -> check-in pannaadhu
-INDIA_AIRPORTS = frozenset("""
-AGR AGX AIP AJL AKD AMD ATQ AYJ BBI BDQ BEK BEP BHJ BHO BHU BKB BLR BOM BPM BUP CBD CCJ CCU CDP CJB CNN COH COK
-DAE DBD DBR DED DEL DEP DGH DHM DIB DIU DMU GAU GAY GBI GDB GOI GOP GOX GWL HBX HDO HGI HJR HSR HSS HYD IDR
-IMF ISK IXA IXB IXC IXD IXE IXG IXH IXI IXJ IXK IXL IXM IXN IXP IXQ IXR IXS IXT IXU IXV IXW IXY IXZ JAI JDH
-GOA JGA JGB JLG JLR JRG JRH JSA KBK KJB KLH KNU KQH KTU KUU LKO LTU LUH MAA MYQ MZU NAG NDC NMI NVY PAB PAT PBD
-PGH PNQ PNY PUT PYB PYG RAJ RDP REW RJA RPR RQY RUP SAG SDW SHL SLV SSE STV SXR SXV TCR TEI TEZ TIR TJV TNI
-TRV TRZ UDR VDY VGA VNS VTZ ZER
-""".split())
-
-
-def international_codes(sector) -> list:
-    """Sector-la India-kku veliya irukkura airport codes ('MAA-DXB' / 'DEL->DXB->DEL' -> ['DXB']).
-    Airport codes (3 letters) mattum paarkkum: city name ('Chennai - Dubai') / sector illana [] (check-in nadakkum)."""
-    words = [w for w in re.split(r"[^A-Z]+", str(sector or "").upper()) if w and w != "TO"]
-    if not words or any(len(w) != 3 for w in words):
-        return []
-    return [c for c in dict.fromkeys(words) if c not in INDIA_AIRPORTS]
+# India airports + International check: airports.py (Flown-um idhe use pannum).
+# Web Checkin: sector-la India illaadha code irundhaa = International -> check-in pannaadhu
+from airports import INDIA_AIRPORTS, international_codes  # noqa: E402,F401
 NO_RETRY_LABELS = {WRONG_BOOKING_LABEL, "Check Manually",  # thirumba try pannaalum maaradhu
                    "Sector Not Found"}
 MAX_ROW_ATTEMPTS = 3  # Failed aanaa evlo dhadava try pannanum (success-na 1 podhum)

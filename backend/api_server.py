@@ -144,7 +144,7 @@ _ACCESS_CALLS = {
     ("bp", "api/upload"): (None, "bulk"), ("bp", "api/upload/check"): (None, "bulk"), ("bp", "api/single"): (None, "single"),
     ("wa", "api/excel/upload"): ("whatsapp", "bulk"), ("wa", "api/send"): ("whatsapp", "bulk"),
     ("wa", "api/single/verify"): ("whatsapp", "single"), ("wa", "api/single/send"): ("whatsapp", "single"),
-    ("flown", "upload"): ("flown", "bulk"), ("flown", "check"): ("flown", "single"),
+    ("flown", "upload"): ("flown", "bulk"), ("flown", "upload/check"): ("flown", "bulk"), ("flown", "check"): ("flown", "single"),
 }
 _ACCESS_TEXT = {"bulk": "Bulk Upload", "single": "Single Upload"}
 

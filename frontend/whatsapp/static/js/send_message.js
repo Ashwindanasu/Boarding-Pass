@@ -5,6 +5,7 @@ let currentBatchId = null;
 let currentExcelFileName = null;
 let matchedRecords = [];      // from /api/excel/batch/<id>/matched
 let selectedRecordIds = new Set();
+let lastCheck = null;         // last "Upload" (filter) counts -> Verify & Send popup tiles
 
 function escHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -16,7 +17,7 @@ function showAlert(message, type) {
   if (!alertBox) return;
   alertBox.innerHTML = `<div class="alert alert-${type}">${escHtml(message).replace(/\n/g, "<br>")}</div>`;
   clearTimeout(showAlert._t);
-  showAlert._t = setTimeout(() => { alertBox.innerHTML = ""; }, type === "error" ? 15000 : 6000);
+  showAlert._t = setTimeout(() => { alertBox.innerHTML = ""; }, type === "error" ? 5000 : 4000);   // konja neram kazhichu thaanaa poidum
 }
 
 // Read a JSON response; if the server sent something else, explain it.
@@ -100,6 +101,7 @@ async function uploadExcel(file) {
 async function handleExcelLoaded(res) {
   hideIssues();
   uploadSkippedRows = [];
+  lastCheck = null;
   const data = await readJson(res);
   if (!res.ok) {
     showAlert(data.error || "Could not read the Excel file.", "error");
@@ -114,13 +116,14 @@ async function handleExcelLoaded(res) {
   renderExcelChip(data.file_name, data.total_records);
   if (uploadSkippedRows.length) {
     showAlert(
-      `Excel uploaded — ${data.total_records} rows loaded, ${uploadSkippedRows.length} row(s) skipped because of problems (see the list below). Fix them in the Excel and upload again, or click 'Upload' to continue with the valid rows.`,
+      `Excel uploaded — ${data.total_records} rows loaded, ${uploadSkippedRows.length} row(s) skipped because of problems (see the list below). Fix them in the Excel and upload again, or click 'Verify & Send' to continue with the valid rows.`,
       "error"
     );
     showIssues("Rows skipped from the Excel", uploadSkippedRows);
   } else {
-    showAlert(`Excel uploaded successfully — ${data.total_records} records found. Click 'Upload' to check against Boarding Pass folder.`, "success");
+    showAlert(`Excel uploaded successfully — ${data.total_records} records found. Click 'Verify & Send' to check and send.`, "success");
   }
+  document.getElementById("btn-show").disabled = false;
   loadBoardingPassCounts();
   return true;
 }
@@ -233,66 +236,68 @@ document.getElementById("folder-modal")?.addEventListener("click", (e) => {
   if (e.target.id === "folder-modal") closeFolderPicker();   // click outside the box closes it
 });
 
-function renderExcelChip(fileName, totalRecords) {
-  const area = document.getElementById("excel-chip-area");
-  area.innerHTML = `
-    <div class="excel-filename-chip">
-      📄 <b>${escHtml(fileName)}</b> &nbsp;•&nbsp; ${totalRecords} records
-      <button class="btn btn-outline btn-sm" id="btn-replace-excel" type="button">Replace Excel</button>
-      <button class="btn btn-primary btn-sm" id="btn-upload-filter" type="button">Upload</button>
-    </div>`;
-
-  document.getElementById("btn-replace-excel").addEventListener("click", () => excelInput.click());
-  document.getElementById("btn-upload-filter").addEventListener("click", runFiltration);
+// Excel chip + "Upload" step illa: Excel choose pannadhum Verify & Send direct-aa (check + details popup)
+function renderExcelChip() {
+  document.getElementById("excel-chip-area").innerHTML = "";
 }
 
 async function runFiltration() {
   if (!currentBatchId) {
     showAlert("Please upload an Excel file first.", "error");
-    return;
+    return false;
   }
-  showAlert("Checking passenger records against Boarding Pass folder...", "success");
 
   try {
     const res = await fetch(`/api/excel/batch/${currentBatchId}/filter`, { method: "POST" });
     const data = await readJson(res);
     if (!res.ok) {
-      showAlert(data.error || "Filtration failed.", "error");
-      return;
+      showAlert(data.error || "Checking the Excel failed.", "error");
+      return false;
     }
 
-    document.getElementById("count-total").textContent = data.total_excel_count;
-    document.getElementById("count-filtered").textContent = data.after_filter_count;
-    document.getElementById("count-strip").style.display = "flex";
+    const allIssues = [...uploadSkippedRows, ...(data.issues || [])]
+      .sort((a, b) => (a.row ?? 1e9) - (b.row ?? 1e9));
+    // Verify & Send popup: PDF Not Found / Other Problems tiles + list (page-la kaattaadhu)
+    const isMiss = i => /not found in the Boarding Pass folder|deleted or moved|matches more than one/i.test(i.reason || "");
+    const missRows = allIssues.filter(isMiss), otherRows = allIssues.filter(i => !isMiss(i));
+    lastCheck = {
+      total: (Number(data.total_excel_count) || 0) + uploadSkippedRows.length,
+      ready: Number(data.after_filter_count) || 0,
+      miss: missRows.length,
+      other: otherRows.length,
+      missRows,
+      otherRows,
+    };
 
-    const allIssues = [...uploadSkippedRows, ...(data.issues || [])];
-    const problemCount = allIssues.length;
-
-    if (data.after_filter_count === 0) {
-      showAlert(
-        `Filtration completed: 0 of ${data.total_excel_count} records matched.` +
-          (problemCount ? ` See the problem list below for the reason on each row.` : " Check the File Name column in the Excel."),
-        "error"
-      );
-    } else if (problemCount) {
-      showAlert(
-        `${data.after_filter_count} of ${data.total_excel_count} records are ready to send. ${problemCount} row(s) will NOT be sent — see the problem list below. Click 'Verify & Send' to send the ready ones.`,
-        "error"
-      );
-    } else {
-      showAlert(
-        `Filtration completed! All ${data.after_filter_count} records matched a PDF in the folder. Click 'Verify & Send' to view and send.`,
-        "success"
-      );
-    }
-    showIssues("Rows that will NOT be sent", allIssues);
+    hideIssues();
     loadBoardingPassCounts();
+    return true;
   } catch (e) {
     showAlert(networkError("checking the Excel against the folder", e), "error");
+    return false;
   }
 }
 
-document.getElementById("btn-show").addEventListener("click", openShowOverlay);
+// Verify & Send: Boarding Pass folder-oda check panni, appuram details popup
+async function verifyAndShow() {
+  const btn = document.getElementById("btn-show");
+  if (btn.disabled) return;
+  const html = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Checking…";
+  try {
+    if (await runFiltration()) {
+      const box = document.getElementById("alert-box");   // pazhaya "Excel uploaded" alert popup mela theriyaadhu
+      if (box) { clearTimeout(showAlert._t); box.innerHTML = ""; }
+      await openShowOverlay();
+    }
+  } finally {
+    btn.innerHTML = html;
+    btn.disabled = !currentBatchId;
+  }
+}
+
+document.getElementById("btn-show").addEventListener("click", verifyAndShow);
 
 // ---------------------------------------------------------------------------
 // Boarding Pass bulk upload & Folder Refresh
@@ -554,7 +559,7 @@ async function openShowOverlay() {
     return;
   }
   if (!matchedRecords.length) {
-    showAlert("No passengers are ready to send. Upload the Excel, click 'Upload', and check the problem list.", "error");
+    showAlert("No passengers are ready to send. Check the problem list in the popup.", "error");
   }
 
   // Pre-select all matched records by default
@@ -564,8 +569,52 @@ async function openShowOverlay() {
 
   renderFsTable();
   updateWaPreview();
+  paintCheck();
   document.getElementById("fs-overlay").classList.add("open");
 }
+
+// Boarding Pass "Verify & Run" maadhiri: File name + 1 Excel check counts
+function paintCheck() {
+  const c = lastCheck || { total: matchedRecords.length, ready: matchedRecords.length, miss: 0, other: 0 };
+  const set = (id, n) => {
+    const el = document.getElementById(id);
+    el.textContent = n;
+    el.closest(".vf-stat").classList.toggle("zero", !n && id !== "vfTotal");
+  };
+  set("vfTotal", c.total); set("vfReady", c.ready); set("vfMiss", c.miss); set("vfOther", c.other);
+  document.getElementById("vfSub").textContent =
+    `File: ${currentExcelFileName || "Excel"} · ${c.ready} ready to send`;
+  const bad = c.miss + c.other;
+  document.getElementById("vfNote").textContent = bad
+    ? `${bad} row(s) will not be sent. Click the PDF Not Found / Other Problems box to see the reason for each row.`
+    : "";
+  // Default: anuppa ready irundhaa Ready to Send list, illaattaa problem list
+  vfShow(c.ready ? "ready" : c.miss ? "miss" : c.other ? "other" : "ready");
+}
+
+// Tile click: Ready to Send = anuppa pora list; PDF Not Found / Other Problems = andha rows + reason
+function vfShow(v) {
+  const c = lastCheck || {};
+  document.querySelectorAll(".vf-stat[data-v]").forEach(t => t.classList.toggle("sel", t.dataset.v === v));
+  const titles = { ready: "Ready to Send", miss: "PDF Not Found — will NOT be sent", other: "Other Problems — will NOT be sent" };
+  document.getElementById("vfListT").textContent = titles[v];
+  document.getElementById("vfRecips").hidden = v !== "ready";
+  document.getElementById("vfIssues").hidden = v === "ready";
+  if (v === "ready") return;
+  const rows = (v === "miss" ? c.missRows : c.otherRows) || [];
+  document.getElementById("vfIssueBody").innerHTML = rows.length ? rows.map(i => `
+    <tr>
+      <td>${i.row ? escHtml(i.row) : "—"}</td>
+      <td>${escHtml(i.name) || "—"}</td>
+      <td style="white-space:nowrap;">${escHtml(formatPhone(i.phone)) || escHtml(i.phone) || "—"}</td>
+      <td>${escHtml(i.file) || "—"}</td>
+      <td class="issue-reason">${escHtml(i.reason)}</td>
+    </tr>`).join("") : '<tr class="empty-row"><td colspan="5">No rows here.</td></tr>';
+}
+document.querySelectorAll(".vf-stat[data-v]").forEach(t => {
+  t.addEventListener("click", () => vfShow(t.dataset.v));
+  t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vfShow(t.dataset.v); } });
+});
 
 function renderFsTable() {
   const body = document.getElementById("fs-table-body");
@@ -625,6 +674,9 @@ document.getElementById("select-all").addEventListener("change", (e) => {
 
 document.getElementById("fs-close").addEventListener("click", () => {
   document.getElementById("fs-overlay").classList.remove("open");
+});
+document.getElementById("fs-overlay").addEventListener("click", (e) => {   // popup veliya click = close
+  if (e.target.id === "fs-overlay") e.target.classList.remove("open");
 });
 
 document.addEventListener("keydown", (event) => {
@@ -790,6 +842,7 @@ document.getElementById("btn-send").addEventListener("click", async () => {
       document.getElementById("count-strip").style.display = "none";
       document.getElementById("excel-chip-area").innerHTML = "";
       document.getElementById("to-display").value = "";
+      document.getElementById("btn-show").disabled = true;
       setDefaultMessage();
       loadBoardingPassCounts();
     }

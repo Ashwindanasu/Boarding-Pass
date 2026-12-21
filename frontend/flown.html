@@ -337,6 +337,20 @@ header .qs-box, header .qs-btn { height: 38px; }
  @media(min-width:761px){th,td{text-align:center}.legs{align-items:center}.leg{justify-content:center}
   .arow>span{text-align:center;justify-self:center}.arow .astatus,.arow .afile{align-items:center}}
 
+/* Manual view (desktop): page scroll aagaadhu; header, upload card, counts, Results title nikkum - table mattum scroll
+   (WhatsApp Sender maadhiri). Problem rows card irundhaa right side mattum scroll. */
+@media (min-width: 1001px) and (min-height: 560px) {
+  body:has(#manualView:not([hidden])) { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  body:has(#manualView:not([hidden])) > header { flex: none; width: 100%; }
+  body:has(#manualView:not([hidden])) > main { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+  #manualView:not([hidden]) { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  #manualView > .side { max-height: 100%; overflow-y: auto; align-self: start; }
+  #manualView > .mainc { min-height: 0; height: 100%; display: flex; flex-direction: column; overflow-y: auto; }
+  #manualView > .mainc > .card { flex: none; }
+  .mainc:not(:has(#issuesCard:not([hidden]))) > .card:not(.issues) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-bottom: 0; }
+  .mainc:not(:has(#issuesCard:not([hidden]))) > .card:not(.issues) > * { flex: none; }
+  .mainc:not(:has(#issuesCard:not([hidden]))) > .card:not(.issues) > .table-wrap { flex: 1 1 auto; min-height: 0; max-height: none; overscroll-behavior: contain; }
+}
 /* Automatic view: page scroll aagaadhu; header + counts + queue title nikkum, list mattum scroll */
 @media (min-width: 701px) and (min-height: 480px) {
   body:has(#autoView:not([hidden])) { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
@@ -442,6 +456,151 @@ tr.fdet.anim .fdinfo { animation: p-rise .22s cubic-bezier(.2,.8,.2,1) both; }
   font-size: .82rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
 .fd-err b { display: block; font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
 @media (max-width: 600px) { .fd-leg { min-width: 0; flex: 1 1 100%; } .fd-arrow { display: none; } }
+/* Verify & Upload popup (Boarding Pass / WhatsApp maadhiri): 1 Excel check tiles (click = list) -> Upload & Check */
+.fv-back { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, .45);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.fv-back[hidden] { display: none; }
+.fv-box { width: min(900px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card, #fff); border-radius: 22px; box-shadow: 0 30px 80px rgba(15, 23, 42, .35); }
+.fv-head { display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #f8f9ff, #fff); }
+.fv-hi { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; flex: none; color: #fff; background: var(--grad);
+  box-shadow: 0 8px 20px rgba(var(--b1rgb, 59, 111, 182), .3); }
+.fv-hi svg { width: 22px; height: 22px; }
+.fv-head > div:nth-child(2) { min-width: 0; }
+.fv-head h3 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
+.fv-head p { margin: 2px 0 0; color: var(--mute); font-size: .84rem; overflow-wrap: anywhere; }
+button.fv-x { margin: 0 0 0 auto; width: 34px; height: 34px; padding: 0; border-radius: 10px; flex: none; }
+button.fv-x svg { width: 16px; height: 16px; }
+.fv-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 24px; }
+.fv-sec { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-size: .76rem; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--mute); }
+.fv-sec.first { margin-top: 0; }
+.fv-sec::after { content: ""; flex: 1; height: 1px; background: var(--line); order: 2; }
+.fv-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--pri); color: #fff; font-size: .72rem; letter-spacing: 0; }
+.fv-pill { order: 3; padding: 4px 12px; border-radius: 999px; background: var(--soft); text-transform: none; letter-spacing: 0; font-size: .74rem; font-weight: 700; }
+.fv-pill:empty { display: none; }
+.fv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fv-stat { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card, #fff); }
+.fv-stat > div { min-width: 0; }
+.fv-stat[data-v] { cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.fv-stat[data-v]:hover { transform: translateY(-2px); border-color: var(--pri); }
+.fv-stat .vi { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--pri-soft); color: var(--pri);
+  font: 900 .88rem var(--font); letter-spacing: -.02em; }
+.fv-stat .vi svg { width: 20px; height: 20px; }
+.fv-stat b { display: block; font-size: 1.45rem; font-weight: 800; line-height: 1.1; color: var(--ink); }
+.fv-stat small { display: block; margin-top: 2px; font-size: .74rem; font-weight: 700; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fv-stat small.sub { margin-top: 1px; font-size: .7rem; font-weight: 800; }
+.fv-stat.e6 .vi { background: #28369c; color: #fff; }
+.fv-stat.e6 b { color: var(--pri); }
+.fv-stat.e6 small.sub { color: var(--ok); }
+.fv-stat.skip .vi { background: var(--warnbg); color: var(--warn); }
+.fv-stat.skip b, .fv-stat.skip small.sub { color: var(--warn); }
+.fv-stat.bad .vi { background: var(--badbg); color: var(--bad); }
+.fv-stat.bad b, .fv-stat.bad small.sub { color: var(--bad); }
+.fv-stat.zero .vi { background: var(--soft); color: var(--mute); }
+.fv-stat.zero b, .fv-stat.zero small.sub { color: var(--mute); }
+.fv-stat.sel { border-color: var(--pri); background: #fafaff; box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .1); }
+.fv-stat.skip.sel { border-color: var(--warn); background: #fffcf7; box-shadow: 0 0 0 4px rgba(180, 83, 9, .1); }
+.fv-stat.bad.sel { border-color: var(--bad); background: #fffafb; box-shadow: 0 0 0 4px rgba(190, 18, 60, .1); }
+.fv-note { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--warnbg); color: var(--warn); font-size: .8rem; font-weight: 600; line-height: 1.5; }
+.fv-note:empty { display: none; }
+.fv-tw { max-height: 42vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+.fv-tw table { font-size: .84rem; }
+.fv-tw th { position: sticky; top: 0; z-index: 1; background: var(--soft); font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--mute); }
+.fv-tw tbody tr:last-child td { border-bottom: 0; }
+.fv-tw td.why { color: var(--bad); font-weight: 600; }
+.fv-tw td.air { color: var(--warn); font-weight: 700; }
+.fv-tw td.empty { text-align: center; color: var(--mute); padding: 18px; }
+/* Set time (header-la, close button-kku left): click -> adhe idathula Today / Tomorrow + HH:MM (24 hr) + x - Web Checkin maadhiri */
+.fv-st { position: relative; margin-left: auto; flex: none; display: flex; align-items: center; }
+.fv-st + button.fv-x { margin-left: 0; }
+button.fv-stb { margin: 0; height: 34px; padding: 0 12px; gap: 6px; border-radius: 10px; font-size: .8rem; }
+button.fv-stb svg { width: 15px; height: 15px; flex: none; }
+button.fv-stb[hidden], .fv-mset[hidden] { display: none; }
+.fv-mset { display: flex; align-items: center; gap: 6px; }
+.fv-mset select { height: 34px; margin: 0; padding: 0 8px; border: 1.5px solid var(--line2); border-radius: 10px; background: var(--card, #fff);
+  font: 700 .82rem var(--font); color: var(--ink); cursor: pointer; }
+.fv-mset select:focus { outline: 0; border-color: var(--pri); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .12); }
+.fv-mtime { height: 34px; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0 9px; border: 1.5px solid var(--line2); border-radius: 10px;
+  background: var(--card, #fff); color: var(--ink); cursor: text; text-transform: none; letter-spacing: 0; font-size: .84rem; }
+.fv-mtime:focus-within { border-color: var(--pri); box-shadow: 0 0 0 3px rgba(var(--b1rgb, 59, 111, 182), .12); }
+.fv-mtime.set { color: var(--pri); border-color: var(--pri); background: var(--pri-soft); }
+.fv-mtime.bad { color: #dc2626; border-color: #dc2626; background: #fef2f2; }
+.fv-mtime svg { width: 15px; height: 15px; flex: none; }
+.fv-mset .fv-mtime input { width: 50px; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit;
+  font: 800 .88rem var(--mono); letter-spacing: .04em; outline: 0; }
+.fv-mtime input::placeholder { color: var(--mute); opacity: .7; }
+.fv-mx { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: var(--mute); cursor: pointer; }
+.fv-mx:hover { background: var(--badbg); color: var(--bad); }
+.fv-mx svg { width: 13px; height: 13px; }
+.fv-err { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--badbg); color: var(--bad); font-size: .8rem; font-weight: 700; line-height: 1.4; }
+.fv-err:empty { display: none; }
+@media (max-width: 600px) {
+  .fv-head { flex-wrap: wrap; }
+  .fv-st { order: 3; flex: 1 1 100%; margin: 0; }
+  button.fv-stb { padding: 0 10px; }
+  .fv-mset select { flex: 1; }
+}
+.fv-foot { display: flex; align-items: center; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--line); }
+.fv-foot span { margin-right: auto; font-size: .8rem; font-weight: 600; color: var(--mute); }
+.fv-foot button { margin: 0; }
+@media (max-width: 760px) { .fv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fv-stats > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 600px) {
+  .fv-back { padding: 8px; }
+  .fv-box { max-height: calc(100dvh - 16px); border-radius: 18px; }
+  .fv-head { padding: 12px 14px; gap: 10px; } .fv-body { padding: 12px 14px; }
+  .fv-hi { width: 38px; height: 38px; border-radius: 11px; } .fv-hi svg { width: 19px; height: 19px; }
+  .fv-head h3 { font-size: 1.02rem; } .fv-head p { font-size: .8rem; }
+  .fv-stat { padding: 10px; gap: 8px; } .fv-stat .vi { width: 34px; height: 34px; border-radius: 10px; } .fv-stat b { font-size: 1.25rem; }
+  .fv-stat small { white-space: normal; line-height: 1.25; }
+  .fv-foot { flex-wrap: wrap; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .fv-foot span { flex: 1 1 100%; }
+  .fv-foot button { flex: 1 1 0; min-height: 44px; }
+  .fv-tw { max-height: none; }
+  .fv-tw table, .fv-tw tbody, .fv-tw tr, .fv-tw td { display: block; width: 100%; }
+  .fv-tw thead { display: none; }
+  .fv-tw tr { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .fv-tw td { display: flex; gap: 10px; padding: 3px 0; border: 0; }
+  .fv-tw td::before { content: attr(data-l); flex: 0 0 92px; font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--mute); padding-top: 2px; }
+  .fv-tw td.empty::before { display: none; }
+}
+
+/* ===== Verify & Upload popup: smooth animations (colours maaraadhu). Keyframes "from" mattum - animation odaatti kooda normal-aa theriyum ===== */
+@keyframes fv-fade { from { opacity: 0; } }
+@keyframes fv-rise { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@keyframes fv-up { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fv-slide { from { opacity: 0; transform: translateX(10px); } }
+.fv-back:not([hidden]) { animation: fv-fade .22s ease-out; }
+.fv-back:not([hidden]) .fv-box { animation: fv-rise .32s cubic-bezier(.2, .9, .3, 1.15); }
+.fv-back.closing { opacity: 0; transition: opacity .18s ease-in; }
+.fv-back.closing .fv-box { transform: translateY(10px) scale(.98); transition: transform .18s ease-in; }
+.fv-back:not([hidden]) .fv-stat { animation: fv-up .38s cubic-bezier(.2, .8, .3, 1) backwards; }
+.fv-back:not([hidden]) .fv-stat:nth-child(2) { animation-delay: .06s; }
+.fv-back:not([hidden]) .fv-stat:nth-child(3) { animation-delay: .12s; }
+.fv-stat { transition: border-color .2s ease, box-shadow .25s ease, transform .2s cubic-bezier(.2, .8, .3, 1), background-color .2s ease; }
+.fv-stat[data-v]:hover { box-shadow: 0 10px 22px -12px rgba(15, 23, 42, .28); }
+.fv-stat[data-v]:active { transform: translateY(0) scale(.98); }
+.fv-stat .vi { transition: transform .25s cubic-bezier(.2, .8, .3, 1.4); }
+.fv-stat[data-v]:hover .vi, .fv-stat.sel .vi { transform: scale(1.08); }
+.fv-note:not(:empty) { animation: fv-up .3s ease-out; }
+#fvListT { display: inline-block; animation: fv-slide .25s ease-out; }
+#fvBody tr { animation: fv-up .28s ease-out backwards; transition: background-color .15s ease; }
+#fvBody tr:nth-child(2) { animation-delay: .02s; } #fvBody tr:nth-child(3) { animation-delay: .04s; }
+#fvBody tr:nth-child(4) { animation-delay: .06s; } #fvBody tr:nth-child(5) { animation-delay: .08s; }
+#fvBody tr:nth-child(6) { animation-delay: .1s; } #fvBody tr:nth-child(n+7) { animation-delay: .12s; }
+#fvBody tr:hover td { background: var(--soft); }
+.fv-mset:not([hidden]) { animation: fv-slide .22s ease-out; }
+button.fv-stb, button.fv-x, #fvCancel, #fvGo { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, filter .2s ease; }
+button.fv-stb:hover, #fvCancel:hover { transform: translateY(-1px); }
+button.fv-x:hover { transform: rotate(90deg); }
+#fvGo:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 10px 22px -10px rgba(var(--b1rgb, 59, 111, 182), .6); filter: brightness(1.05); }
+#fvGo:not(:disabled):active, #fvCancel:active { transform: scale(.97); }
+.fv-err:not(:empty) { animation: fv-up .22s ease-out; }
+.fv-mtime { transition: border-color .2s ease, background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+.fv-body { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  .fv-back, .fv-back *, .fv-back.closing, .fv-back.closing .fv-box { animation: none !important; transition: none !important; }
+}
 </style><link rel="stylesheet" href="/assets/css/polish.css?v=9">
 </head><body>
 <header>
@@ -493,7 +652,7 @@ tr.fdet.anim .fdinfo { animation: p-rise .22s cubic-bezier(.2,.8,.2,1) both; }
     <b id="dropName">Drop your Excel file here</b>
     <small id="dropSub">or click to browse · .xlsx</small>
    </label>
-   <button type="submit" id="bulkBtn" disabled><svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M7 5v14l12-7z"/></svg> Upload &amp; Check All</button>
+   <button type="submit" id="bulkBtn" disabled><svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M7 5v14l12-7z"/></svg> <span>Verify &amp; Upload</span></button>
    <a class="dl" href="/sample"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download sample Excel</a>
    <div class="msg" id="bulkMsg"></div>
   </form>
@@ -539,6 +698,42 @@ tr.fdet.anim .fdinfo { animation: p-rise .22s cubic-bezier(.2,.8,.2,1) both; }
  </div>
  </div>
 </main>
+<div class="fv-back" id="fvModal" hidden>
+ <div class="fv-box" role="dialog" aria-modal="true" aria-labelledby="fvTitle">
+  <div class="fv-head">
+   <div class="fv-hi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+   <div><h3 id="fvTitle">Verify &amp; Upload</h3><p id="fvSub"></p></div>
+   <div class="fv-st" id="fvSt">
+    <button type="button" class="sec fv-stb" id="fvMLink" title="Start the check later"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Set time</span></button>
+    <span class="fv-mset" id="fvMSet" hidden>
+     <select id="fvMDay" aria-label="Day"><option value="0">Today</option><option value="1">Tomorrow</option></select>
+     <label class="fv-mtime" id="fvMTBox"><input type="text" id="fvMTIn" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" aria-label="Time, 24 hour (HH:MM)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></label>
+     <span class="fv-mx" id="fvMX" role="button" tabindex="0" title="Run immediately"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+    </span>
+   </div>
+   <button type="button" class="sec fv-x" id="fvX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="fv-body">
+   <div class="fv-err" id="fvErr"></div>
+   <div class="fv-sec first"><span class="fv-n">1</span><span>Excel check</span><span class="fv-pill" id="fvNoAir"></span></div>
+   <div class="fv-stats">
+    <div class="fv-stat"><span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>
+     <div><b id="fvTotal">0</b><small>Total Excel Count</small></div></div>
+    <div class="fv-stat e6" data-v="e6" role="button" tabindex="0" title="Show the 6E rows that will be checked"><span class="vi">6E</span>
+     <div><b id="fvE6">0</b><small>6E Count</small><small class="sub" id="fvE6Sub">Will check</small></div></div>
+    <div class="fv-stat skip" data-v="other" role="button" tabindex="0" title="Show rows of other airlines (not checked)"><span class="vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>
+     <div><b id="fvOther">0</b><small>Different Airline</small><small class="sub">Won't run</small></div></div>
+   </div>
+   <div class="fv-note" id="fvNote"></div>
+   <div class="fv-sec"><span class="fv-n">2</span><span id="fvListT">6E rows — will check</span></div>
+   <div class="fv-tw"><table><thead id="fvHead"></thead><tbody id="fvBody"></tbody></table></div>
+  </div>
+  <div class="fv-foot"><span id="fvFoot"></span>
+   <button type="button" class="sec" id="fvCancel">Cancel</button>
+   <button type="button" id="fvGo"><svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M7 5v14l12-7z"/></svg> Upload &amp; Check</button>
+  </div>
+ </div>
+</div>
 <script>
 let current = null, timer = null;
 const $ = s => document.querySelector(s);
@@ -552,9 +747,12 @@ async function post(url, body, msgEl){   // upload box-la message illa -> mela p
   try { r = await fetch(url, {method:"POST", body}); j = await r.json(); }
   catch(e){ popup("Server not reachable.", "err"); return; }
   if (!r.ok){ popup(j.error || "Upload failed", "err"); return; }
-  if (j.count !== undefined && j.issues)
+  if (j.start_at)
+    popup(`Scheduled — Flown check starts ${fvWhenText(j.start_at)}`);
+  else if (j.count !== undefined && j.issues)
     popup(`Uploaded — ${j.issues} row(s) have missing or invalid data, see the list below.`, "warn");
-  else popup("Uploaded successfully");
+  else popup("Uploaded successfully" + (j.different_airline ? ` · ${j.different_airline} other-airline row(s) not checked` : "")
+            );
   await loadJobs(); select(j.id);
   return true;
 }
@@ -583,10 +781,140 @@ function popup(text, kind) {
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), kind === "ok" ? 3000 : 6000);
 }
 $("#single").onsubmit = e => { e.preventDefault(); post("/check", new FormData(e.target), $("#singleMsg")); };
+// Verify & Upload: munnaadi /upload/check (edhuvum run aagaadhu) -> popup (6E mattum check aagum) -> Upload & Check
+let fvData = null;
 $("#bulk").onsubmit = async e => {
   e.preventDefault(); if (!$("#fileIn").files.length) return;
+  const btn = $("#bulkBtn"), txt = btn.querySelector("span");
+  btn.disabled = true; txt.textContent = "Checking…";
+  let r, j;
+  try { r = await fetch("/upload/check", {method: "POST", body: new FormData(e.target)}); j = await r.json(); }
+  catch (x) { j = null; }
+  txt.textContent = "Verify & Upload"; btn.disabled = !$("#fileIn").files.length;
+  if (!j) {   // reply vandhu aana JSON illa = Flown service pazhaya version (restart venum)
+    popup(r ? `Could not check the Excel (HTTP ${r.status}). Please restart TeSePr and try again.` : "Server not reachable.", "err"); return;
+  }
+  if (!r.ok) { popup(j.error || "Could not read the Excel file.", "err"); return; }
+  fvData = j; fvOpen();
+};
+function fvCount(el, n) {   // 0 -> n, 0.5 sec-la smooth-aa ennum
+  n = Number(n) || 0;
+  if (!n || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = n; return; }
+  const t0 = performance.now(), dur = 500;
+  const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step); };
+  el.textContent = 0; requestAnimationFrame(step);
+}
+function fvOpen() {
+  const j = fvData, set = (id, n, tile) => { fvCount($(id), n); if (tile) $(id).closest(".fv-stat").classList.toggle("zero", !n); };
+  set("#fvTotal", j.total); set("#fvE6", j.entries.length, 1); set("#fvOther", j.others.length, 1);   // 6E = Domestic + International
+  $("#fvSub").textContent = `File: ${$("#fileIn").files[0]?.name || "Excel"} · ${j.ready} × 6E`;
+  $("#fvNoAir").textContent = j.has_airline ? "" : "No Airline column — all rows are taken as 6E";
+  const bad = j.issues.length;
+  $("#fvNote").textContent = [   // other-airline note venaam (Different Airline tile-laye theriyum)
+    bad ? `${bad} row(s) have a wrong or missing PNR / name and will be listed after upload.` : ""].filter(Boolean).join(" ");
+  $("#fvFoot").textContent = j.ready ? `${j.ready} row(s) · ${j.pnrs} PNR(s) will be checked` : "No 6E rows to check";
+  $("#fvGo").disabled = !j.ready;
+  fvShow(j.entries.length ? "e6" : "other");
+  fvTimeReset();
+  $("#fvModal").hidden = false;
+}
+// ---- 3 How do you want to run?: Immediately / Set time (Today / Tomorrow + HH:MM, 24 hr) - Web Checkin maadhiri ----
+const FV_GAP = 5 * 60e3;   // Today: ippo-la irundhu 5 nimisham kazhichu thaan
+const fvPad = n => String(n).padStart(2, "0");
+function fvAt() {   // epoch seconds (0 = time illa = udane)
+  const v = $("#fvMTIn").value;
+  if ($("#fvMSet").hidden || v.length !== 5) return 0;
+  const d = new Date(); d.setDate(d.getDate() + Number($("#fvMDay").value));
+  const [h, m] = v.split(":").map(Number); d.setHours(h, m, 0, 0);
+  return Math.round(d.getTime() / 1000);
+}
+function fvMin() { const d = new Date(Date.now() + FV_GAP + 59e3); return fvPad(d.getHours()) + ":" + fvPad(d.getMinutes()); }
+function fvSoon() { const at = fvAt(); return !!at && at * 1000 < Date.now() + FV_GAP; }
+function fvWhenText(at) {   // "Today, 14:30" / "Tomorrow, 06:00"
+  const d = new Date(at * 1000), t = new Date(); t.setHours(0, 0, 0, 0);
+  const day = Math.round((new Date(d).setHours(0, 0, 0, 0) - t) / 864e5);
+  return (day === 0 ? "Today" : day === 1 ? "Tomorrow" : d.toLocaleDateString("en-IN", {day: "2-digit", month: "short"})) + ", " + fvPad(d.getHours()) + ":" + fvPad(d.getMinutes());
+}
+function fvTimePaint() {
+  const open = !$("#fvMSet").hidden, at = fvAt();
+  $("#fvMLink").hidden = open;
+  $("#fvMTBox").classList.toggle("set", !!at && !fvSoon());
+  $("#fvMTBox").classList.toggle("bad", fvSoon());
+  $("#fvGo").lastChild.textContent = at ? " Schedule" : " Upload & Check";
+}
+function fvTimeReset() { $("#fvMSet").hidden = true; $("#fvMDay").value = "0"; $("#fvMTIn").value = ""; $("#fvErr").textContent = ""; fvTimePaint(); }
+$("#fvMLink").addEventListener("click", () => { $("#fvMSet").hidden = false; fvTimePaint(); $("#fvMTIn").focus(); });
+$("#fvMX").addEventListener("click", fvTimeReset);   // x = udane (Immediately)
+$("#fvMX").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fvTimeReset(); } });
+$("#fvMTIn").addEventListener("input", e => {   // 00-23 : 00-59 mattum; AM / PM illa (railway time)
+  const el = $("#fvMTIn"), del = /^delete/.test(e.inputType || "");
+  let h = "", m = "";
+  for (const c of el.value) {
+    if (c === ":") { if (h.length === 1) h = "0" + h; continue; }
+    if (!/\d/.test(c)) continue;
+    if (h.length < 2) { if (!h) h = c > "2" ? "0" + c : c; else if (!(h === "2" && c > "3")) h += c; }
+    else if (m.length < 2 && !(!m && c > "5")) m += c;
+  }
+  const v = h.length === 2 ? h + (m || !del ? ":" + m : "") : h;
+  if (el.value !== v) el.value = v;
+  $("#fvErr").textContent = fvSoon() ? `Today: choose ${fvMin()} or later (at least 5 minutes from now), or Tomorrow.` : "";
+  fvTimePaint();
+});
+$("#fvMTIn").addEventListener("blur", () => {   // mudiyaadha time -> sivappu
+  $("#fvMTBox").classList.toggle("bad", fvSoon() || (!!$("#fvMTIn").value && $("#fvMTIn").value.length !== 5));
+});
+$("#fvMDay").addEventListener("change", () => {
+  $("#fvErr").textContent = fvSoon() ? `Today: choose ${fvMin()} or later (at least 5 minutes from now), or Tomorrow.` : "";
+  fvTimePaint();
+});
+function fvTimeOpts() {   // {start_at} illa error text; Set time open aana time type pannala = udane
+  if ($("#fvMSet").hidden || !$("#fvMTIn").value) return {};
+  if ($("#fvMTIn").value.length !== 5) return "Type the time as HH:MM in 24 hours (e.g. 13:00).";
+  if (fvSoon()) return `Choose a time at least 5 minutes from now (${fvMin()} or later), or Tomorrow.`;
+  return {start_at: fvAt()};
+}
+function fvShow(v) {
+  const j = fvData || {entries: [], others: [], intl: []};
+  document.querySelectorAll(".fv-stat[data-v]").forEach(t => t.classList.toggle("sel", t.dataset.v === v));
+  const cols = {
+    e6: [["Excel Row", "row"], ["PNR", "pnr"], ["First Name", "first"], ["Last Name", "last"], ["Sector", "sector"]],
+    other: [["Excel Row", "row"], ["PNR", "pnr"], ["Name", "name"], ["Airline", "airline", "air"]],
+  }[v];
+  const rows = {e6: j.entries, other: j.others}[v] || [];
+  const lt = $("#fvListT"); lt.textContent = {e6: "6E rows — will check", other: "Different Airline — will NOT be checked"}[v];
+  lt.style.animation = "none"; void lt.offsetWidth; lt.style.animation = "";   // title slide thirumba
+  $(".fv-tw").scrollTop = 0;
+  $("#fvHead").innerHTML = "<tr>" + cols.map(c => `<th>${c[0]}</th>`).join("") + "</tr>";
+  $("#fvBody").innerHTML = rows.length
+    ? rows.map(r => "<tr>" + cols.map(c => `<td data-l="${c[0]}"${c[2] ? ` class="${c[2]}"` : ""}>${esc(r[c[1]]) || "—"}</td>`).join("") + "</tr>").join("")
+    : `<tr><td class="empty" colspan="${cols.length}">No rows here.</td></tr>`;
+}
+document.querySelectorAll(".fv-stat[data-v]").forEach(t => {
+  t.addEventListener("click", () => fvShow(t.dataset.v));
+  t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fvShow(t.dataset.v); } });
+});
+const fvClose = () => {   // smooth close: fade + konjam keezha, apparam hide
+  const m = $("#fvModal"); if (m.hidden || m.classList.contains("closing")) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { m.hidden = true; return; }
+  m.classList.add("closing");
+  setTimeout(() => { m.hidden = true; m.classList.remove("closing"); }, 180);
+};
+$("#fvX").onclick = fvClose; $("#fvCancel").onclick = fvClose;
+$("#fvModal").addEventListener("click", e => { if (e.target.id === "fvModal") fvClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#fvModal").hidden) fvClose(); });
+$("#fvGo").onclick = async () => {
+  const go = $("#fvGo"); if (go.disabled) return;
+  const t = fvTimeOpts();
+  if (typeof t === "string") { $("#fvErr").textContent = t; $("#fvMTBox").classList.add("bad"); $("#fvMTIn").focus(); return; }
+  $("#fvErr").textContent = "";
+  go.disabled = true;
+  const fd = new FormData($("#bulk"));
+  if (t.start_at) fd.append("start_at", t.start_at);
   // Upload aanadhum Excel box empty aagum (adutha file-kku ready)
-  if (await post("/upload", new FormData(e.target), $("#bulkMsg"))) { $("#fileIn").value = ""; showFile(); }
+  const ok = await post("/upload", fd, $("#bulkMsg"));
+  go.disabled = false;
+  if (ok) { fvClose(); $("#fileIn").value = ""; showFile(); }
 };
 document.querySelectorAll("#upTabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#upTabs button").forEach(x => x.classList.toggle("on", x === b));
@@ -679,16 +1007,43 @@ $("#clearBtn").onclick = async () => {
   } catch (e) { popup(e.message || "Server not reachable.", "err"); }
   finally { loadJobs(); }   // X enable / disable list-ai paarthu
 };
+// Automatic-aa Flown check aana files (Web Checkin / Boarding Pass upload) -> "All files" list-la "af:<file id>"
+let afRows = [];
+const fileTime = t => { const d = Date.parse(String(t || "").replace(" ", "T")); return isNaN(d) ? 0 : d; };
+function afFiles(){
+  const m = new Map();
+  afRows.forEach(r => { if (!r.file_id) return;
+    const k = "af:" + r.file_id, f = m.get(k) || { v: k, name: r.file || "File #" + r.file_id, at: r.file_at || "", badge: "#" + r.file_id, n: 0 };
+    f.n++; m.set(k, f); });
+  return [...m.values()].map(({ n, ...f }) => ({ ...f, extra: `Automatic · ${n} passenger${n === 1 ? "" : "s"}` }));
+}
+async function afJob(id){   // Automatic file -> Manual Results table maadhiri rows
+  try { const r = await fetch("/auto/status"); if (r.ok) afRows = (await r.json()).rows || []; } catch(e){}
+  const STAT = { pending: "PENDING", stopped: "NOT CHECKED" };
+  const rows = afRows.filter(r => r.file_id && (id === "all" || "af:" + r.file_id === id)).map((r, i) => ({
+    no: i + 1, excel_row: "", job_id: "af:" + r.file_id, job_state: "AUTO", pnr: r.pnr, first_name: r.first_name || "", last_name: r.last_name || "", pax_name: r.passenger || "",
+    sector: r.sector || "", pnr_status: "",
+    error: r.label === "Failed" || r.state === "stopped" ? r.note || "" : "",   // Flown / Un-Flown / Pending-ku Error box venaam
+    status: r.result || STAT[r.state] || (r.state === "success" ? "FLOWN" : "FAILED"),
+    legs: (r.legs || []).map(l => ({ sector: l.sector, label: l.label,
+      status: l.status || (/^(no|un)/i.test(l.label) ? "UN-FLOWN" : /^flown$/i.test(l.label) ? "FLOWN" : "NOT FLOWN YET") })) }));
+  return { id, state: "AUTO", rows, issues: [], log: [] };
+}
 async function loadJobs(){
   // Automatic checks: Automatic tab-la thaan (Manual dropdown-la illa)
-  const jobs = (await (await fetch("/jobs")).json()).filter(j => j.id !== "auto");
+  const [jobs, auto] = await Promise.all([
+    fetch("/jobs").then(r => r.json()).then(l => l.filter(j => j.id !== "auto")),
+    fetch("/auto/status").then(r => r.ok ? r.json() : null).catch(() => null)]);
   if (current === "auto") current = null;
+  if (auto) afRows = auto.rows || [];
   $("#clearBtn").disabled = !jobs.some(j => j.state === "DONE" || j.state === "STOPPED");   // clear panna onnum illana X off
   const STATE = { DONE: "Done", RUNNING: "Running", QUEUED: "Waiting", STOPPED: "Stopped", ERROR: "Error" };
   jobPick.set(jobs.map(j => j.id === "auto"
       ? { v: "auto", top: true, kind: "auto", name: "Automatic checks", sub: `After departure · ${j.count} passenger${j.count === 1 ? "" : "s"}` }
       : { v: j.id, name: j.source || "Upload", at: j.created,
-          extra: `${j.count} row${j.count === 1 ? "" : "s"} · ${STATE[j.state] || j.state}` }));
+          extra: `${j.count} row${j.count === 1 ? "" : "s"} · ${j.state === "QUEUED" && j.start_at ? "Starts " + fvWhenText(j.start_at) : STATE[j.state] || j.state}` })
+    .concat(afFiles()).sort((a, b) => fileTime(b.at) - fileTime(a.at)));
+  if (current && current.startsWith("af:") && !afFiles().some(f => f.v === current)) current = null;
   if (current) jobPick.setValue(current === "all" ? "" : current);
   else select("all");   // default: All files (ellaa uploads-um)
 }
@@ -733,12 +1088,12 @@ document.addEventListener("click", e => { if (!$("#stMenu").hidden && !e.compose
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#stMenu").hidden) { stClose(); $("#stBtn").focus(); } });
 // Download: oru file choose panna mattum (All files-la off)
 function setDl(id){ const d = $("#dlBtn"), on = !!id && id !== "all";
-  if (on) d.href = `/job/${id}/download`; else d.removeAttribute("href");
+  if (on) d.href = id.startsWith("af:") ? "/@portal/settings/records/export?file_id=" + id.slice(3) : `/job/${id}/download`; else d.removeAttribute("href");
   d.classList.toggle("off", !on); d.setAttribute("aria-disabled", on ? "false" : "true");
   d.title = on ? "Download Excel of this file" : "Choose a file to download"; d.setAttribute("aria-label", d.title); }
 $("#dlBtn").addEventListener("click", e => { if ($("#dlBtn").classList.contains("off")) e.preventDefault(); });
 function select(id){ current = id; fStatus = ""; stClose(); jobPick.setValue(id === "all" ? "" : id); setDl(id); clearInterval(timer); poll();
-  timer = setInterval(poll, id === "auto" ? 15000 : id === "all" ? 3000 : 2000); }
+  timer = setInterval(poll, id === "auto" || id.startsWith("af:") ? 15000 : id === "all" ? 3000 : 2000); }
 
 // ---- Search bar: type -> Search (button empty-aa irundhaa disabled); X / empty -> ellaam
 function makeSearch(id, onApply) {
@@ -804,7 +1159,11 @@ $("#rows").addEventListener("keydown", (e) => {
 });
 async function poll(){
   if (!current) return;
-  const j = await (await fetch(`/job/${current}`)).json();
+  const j = current.startsWith("af:") ? await afJob(current) : await (await fetch(`/job/${current}`)).json();
+  if (current === "all") {   // All files: Automatic-aa check aana passengers-um
+    const n = j.rows.length;
+    j.rows = j.rows.concat((await afJob("all")).rows.map((r, i) => ({ ...r, no: n + i + 1, orig_no: i + 1 })));
+  }
   $("#jobInfo").textContent = "";
   paintStatus(j.rows);
   const view = j.rows.filter(r => (!fStatus || (TG[fStatus] ? TG[fStatus].includes(r.status) : r.status === fStatus)) && searchMatch(fSearch, r.pnr, r.last_name, r.first_name, r.pax_name, r.sector));
@@ -835,7 +1194,7 @@ async function poll(){
       ${r.error ? `<div class="fd-err"><b>Error / Note</b>${esc(r.error)}</div>` : ""}
     </div></td></tr>`; }).join("")
     : `<tr><td colspan="6" class="hint">${j.state === "AUTO" ? "No automatic checks yet. They appear here after a boarding pass is downloaded." : "No valid rows to check."}</td></tr>`;
-  $("#stats").innerHTML = (j.state === "RUNNING" || j.state === "QUEUED" ? `<span class="pill s-CHECKING">${j.state === "RUNNING" ? "Checking…" : "Waiting…"}</span>` : "")
+  $("#stats").innerHTML = (j.state === "RUNNING" || j.state === "QUEUED" ? `<span class="pill s-CHECKING">${j.state === "RUNNING" ? "Checking…" : j.start_at ? "Starts " + fvWhenText(j.start_at) : "Waiting…"}</span>` : "")
     + (j.issues.length ? `<span class="pill s-FAILED">Missing/Invalid: ${j.issues.length}</span>` : "");
   $("#issuesCard").hidden = !j.issues.length;
   $("#issuesTitle").textContent = `Rows with missing or invalid data (not checked): ${j.issues.length}`;

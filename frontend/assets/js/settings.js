@@ -82,6 +82,29 @@
     return nunjucks.runtime.markSafe(s.replace(/</g, "\\u003c").replace(/>/g, "\\u003e")
                                       .replace(/&/g, "\\u0026").replace(/'/g, "\\u0027"));
   });
+  // Failed reason: neelamaana / technical error -> chinna simple reason (full text tooltip-la irukkum)
+  function reason(t) {
+    t = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+    if (!t) return t;
+    var m;
+    if (/invalid session id|no such window|session deleted|chrome not reachable|disconnected|target window already closed|browser has closed/i.test(t))
+      return "Browser closed during the check. Please Retry.";
+    if (/timed? ?out|TimeoutException/i.test(t)) return "IndiGo site took too long. Please Retry.";
+    if (/net::ERR_|ERR_INTERNET|ERR_NAME_NOT_RESOLVED|Max retries exceeded|Connection (refused|reset|aborted)/i.test(t))
+      return "Internet problem. Please Retry.";
+    if ((m = /^Wrong PNR '([^']*)'/i.exec(t))) return "Wrong PNR (" + m[1] + ")";
+    if (/could not find a booking/i.test(t)) return "PNR or Last Name is wrong";
+    if ((m = /Different Airline \(([A-Z0-9]{2})\)/i.exec(t))) return "Different airline (" + m[1] + ")";
+    if (/Different Airline/i.test(t)) return "Different airline";
+    if (/International Not Available/i.test(t) && (m = /\b([A-Z]{3}(?:-[A-Z]{3})+) is an international/.exec(t))) return "International flight (" + m[1] + ")";
+    if (/International Not Available/i.test(t)) return "International flight";
+    if (/No 'Download Boarding Pass' link/i.test(t)) return "Boarding pass not ready yet";
+    if (/^Message: |Stacktrace|selenium|WebDriver|Exception/i.test(t)) return "Browser error. Please Retry.";
+    t = t.split(/(?<=[.!?])\s/)[0];   // mudhal sentence mattum
+    return t.length > 80 ? t.slice(0, 77).trim() + "…" : t;
+  }
+  env.addFilter("reason", reason);
+  window.ashReason = reason;
   // Python str.rsplit(sep, maxsplit)
   env.addFilter("rsplit", function (str, sep, max) {
     var parts = String(str).split(sep);
@@ -90,7 +113,7 @@
     return [parts.slice(0, keep).join(sep)].concat(parts.slice(keep));
   });
 
-  var tplPromise = fetch("/assets/templates/settings.njk?v=76", { cache: "no-cache" })
+  var tplPromise = fetch("/assets/templates/settings.njk?v=80", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("Template not found (" + r.status + ")"); return r.text(); })
     .then(function (src) { return nunjucks.compile(src, env); });
 

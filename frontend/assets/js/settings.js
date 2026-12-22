@@ -113,7 +113,7 @@
     return [parts.slice(0, keep).join(sep)].concat(parts.slice(keep));
   });
 
-  var tplPromise = fetch("/assets/templates/settings.njk?v=93", { cache: "no-cache" })
+  var tplPromise = fetch("/assets/templates/settings.njk?v=96", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("Template not found (" + r.status + ")"); return r.text(); })
     .then(function (src) { return nunjucks.compile(src, env); });
 

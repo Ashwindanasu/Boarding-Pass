@@ -329,6 +329,13 @@ def init_app(app) -> None:
             except Exception as e:  # import fail aanaalum Records page varum
                 print(f"Records import failed: {e}")
             files = _decorate_record_statuses(automation.records(company=_my_company()))
+            # WhatsApp Sender upload-la innum Pending (anuppala) passengers Records-la venaam - WhatsApp Sender page-la mattum
+            for f in files:
+                if f["Kind"] == "waas" and f["passengers"]:
+                    f["passengers"] = [p for p in f["passengers"]
+                                       if ((p.get("st") or {}).get("waas") or {}).get("status") != "Pending"]
+                    f["_drop"] = not f["passengers"]
+            files = [f for f in files if not f.pop("_drop", False)]
             stages = [("checkin", "Check-in"), ("bp", "Boarding Pass"), ("waas", "WhatsApp"), ("flown", "Flown")]
             totals = {k: {} for k, _ in stages}
             seen = {k: set() for k, _ in stages}
@@ -475,6 +482,41 @@ def init_app(app) -> None:
             payload.append({"file_id": f["FileId"], "class": f["cls"], "stages": stages})
         return jsonify(files=payload)
 
+    def _wa_export_status(rows: list) -> None:
+        """Export: WhatsApp Sender upload rows -> Waas Status / Date WhatsApp Sender page maadhiri (PNR illaadha
+        Single Upload-um; Records page-la irukkura adhe status)."""
+        ids = sorted({r.get("File ID") for r in rows if r.get("File ID")})
+        if not ids:
+            return
+        try:
+            marks = ",".join("?" * len(ids))
+            files = automation.run(f"SELECT FileId, Kind, BatchId, UploadedAt FROM settings_records_files "
+                                   f"WHERE Kind = 'waas' AND FileId IN ({marks})", tuple(ids), fetch=True) or []
+            if not files:
+                return
+            wa = automation._wa_rows(files)
+            fmarks = ",".join("?" * len(files))
+            nos: dict = {}
+            for p in automation.run(f"SELECT FileId, RowNo FROM settings_records_passengers WHERE FileId IN ({fmarks}) "
+                                    "ORDER BY FileId, RowNo", tuple(f["FileId"] for f in files), fetch=True) or []:
+                nos.setdefault(p["FileId"], []).append(p["RowNo"])
+            batch = {f["FileId"]: f.get("BatchId") for f in files}
+            seen: dict = {}
+            for r in rows:
+                fid = r.get("File ID")
+                if fid not in batch:
+                    continue
+                n = seen.get(fid, 0)
+                seen[fid] = n + 1
+                lst = nos.get(fid) or []
+                row_no = lst[n] if n < len(lst) else None
+                w = wa.get((batch[fid], row_no))
+                if w:
+                    r["Waas Status"] = w["status"]
+                    r["Waas Date & Time"] = w["at"].strftime("%d-%m-%Y %I:%M %p") if w.get("at") else ""
+        except Exception as e:  # noqa: BLE001
+            print(f"[records] WhatsApp export status skipped ({e})")
+
     @app.get("/settings/records/export")
     def export_records():
         """Records -> Excel: settings_records_report view (ellaa passengers + 4 status + failed reason).
@@ -502,6 +544,7 @@ def init_app(app) -> None:
         else:
             rows = automation.run(sql + (" WHERE `File Name` LIKE ?" if q else "") + " ORDER BY `S.No`",
                                   ((f"%{q}%",) if q else ()), fetch=True) or []
+        _wa_export_status(rows)
         head = ["S.No", "PNR", "First Name", "Last Name", "Phone Number", "Email", "File Name", "Date", "Time",
                 "Checkin Status", "Checkin Date & Time", "Download Boarding Pass Status", "Boarding Pass Date & Time",
                 "Waas Status", "Waas Date & Time", "Flown Status", "Flown Date & Time", "Final Status", "Remark"]

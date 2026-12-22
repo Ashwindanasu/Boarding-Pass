@@ -593,7 +593,7 @@ def _mark_not_used(st: dict, kind: str, run_mode: str) -> None:
     """Indha upload use pannaadha steps -> "Not Processed". Same rules as settings_records_report (automation.sql):
        page   - file later page-la upload aachu (e.g. Boarding Pass page -> Web Checkin use aagala)
        stop   - neenga Stop pannadhu
-       manual - Manual upload andha page mattum odum (adutha steps eppovum Not Processed)
+       manual - Manual upload andha page mattum odum (Web Checkin / Boarding Pass / WhatsApp: adutha steps eppovum Not Processed)
        after  - indha upload-la munnaadi step Not Processed / Failed -> chain nindhudhu; adutha steps Not Processed
                 (vera upload / Flown page-la pannuna status edukkaadhu)
        munnaadi step innum Pending -> adutha steps-um Pending."""
@@ -605,7 +605,7 @@ def _mark_not_used(st: dict, kind: str, run_mode: str) -> None:
         why = None
         if i < k:
             why = f"{name} not processed (uploaded on the {STAGE_NAMES[kind]} page)"
-        elif i > k >= 0 and run_mode == "manual" and kind in ("checkin", "bp"):
+        elif i > k >= 0 and run_mode == "manual" and kind in ("checkin", "bp", "waas"):
             why = f"{name} not processed (Manual upload runs {STAGE_NAMES[kind]} only)"
         # Stop pannadhu = Failed-aave irukkum (reason "Stopped By User", Records-la Failed click -> Retry)
         elif i > k and blocked:
@@ -634,7 +634,7 @@ def _not_used_note(remark: str, name: str) -> str:
 def records(limit: int = 200, company: str | None = None) -> list:
     """Records page: latest uploaded files; ovvoru passenger-kkum 4 step status + remark."""
     import json
-    files = run("SELECT FileId, FileName, Kind, CompanyId, UploadedAt, PaxCount, RunMode, RunTimes FROM settings_records_files "
+    files = run("SELECT FileId, FileName, Kind, CompanyId, UploadedAt, PaxCount, RunMode, RunTimes, BatchId FROM settings_records_files "
                 + ("WHERE CompanyId = ? " if company else "") + "ORDER BY FileId DESC LIMIT ?",
                 ((company, int(limit)) if company else (int(limit),)), fetch=True)
     if not files:
@@ -655,6 +655,7 @@ def records(limit: int = 200, company: str | None = None) -> list:
     by_file: dict = {}
     for p in pax:
         by_file.setdefault(p["FileId"], []).append(p)
+    wa_rows = _wa_rows(files)
 
     for f in files:
         people = []
@@ -679,6 +680,10 @@ def records(limit: int = 200, company: str | None = None) -> list:
                 for stage in ("checkin", "bp"):
                     st[stage] = st[stage] or dict(none)
                 if kind == "waas":
+                    # WhatsApp Sender upload: andha upload-oda row status (PNR illaadha Single Upload-um)
+                    w = wa_rows.get((f.get("BatchId"), p.get("RowNo")))
+                    if w:
+                        st["waas"] = w
                     st["waas"] = st["waas"] or {"status": "Pending", "remark": "WhatsApp not sent yet", "at": None}
                     sent = st["waas"]["status"] == "Success" or st["bp"]["status"] == "Success"
                     st["flown"] = st["flown"] or ({"status": "Pending", "remark": "Waiting for the flight to depart",
@@ -705,6 +710,40 @@ def records(limit: int = 200, company: str | None = None) -> list:
         f["passengers"] = people
         f["summary"] = {stage: _summary([_effective(x["st"], stage) for x in people], stage) for stage in STAGES}
     return files
+
+
+def _wa_rows(files: list) -> dict:
+    """WhatsApp Sender uploads (BatchId 'wa<id>') -> {(BatchId, RowNo): waas status} from whatsappsender_excel_rows
+    + history (sent time / phone). Never raises."""
+    ids = {}
+    for f in files:
+        b = str(f.get("BatchId") or "")
+        if f.get("Kind") == "waas" and b.startswith("wa") and b[2:].isdigit():
+            ids[int(b[2:])] = f
+    if not ids:
+        return {}
+    out = {}
+    try:
+        marks = ",".join("?" * len(ids))
+        rows = run(f"SELECT BatchId, RowNo, PdfFileName, PhoneNumber, Status FROM whatsappsender_excel_rows "
+                   f"WHERE BatchId IN ({marks})", tuple(ids), fetch=True) or []
+        for r in rows:
+            f = ids.get(r["BatchId"])
+            state = {"Sent": "Success", "Failed": "Failed"}.get(r.get("Status") or "")
+            if not f or not state:
+                continue
+            pdf = r.get("PdfFileName") or ""
+            h = run("SELECT PhoneNumber, SentDate FROM whatsappsender_history WHERE PdfFileName = ? AND Status = ? "
+                    "AND SentDate >= ? ORDER BY SentDate LIMIT 1",
+                    (pdf, "Success" if state == "Success" else "Failed", f["UploadedAt"]), fetch=True)
+            h = h[0] if h else {}
+            to = h.get("PhoneNumber") or r.get("PhoneNumber") or ""
+            remark = (f"Sent to {to}: {pdf}" if state == "Success"
+                      else f"Send failed ({pdf}). See the WhatsApp Sender page for the reason.")
+            out[(f"wa{r['BatchId']}", r["RowNo"])] = {"status": state, "remark": remark, "at": h.get("SentDate")}
+    except Exception as e:  # noqa: BLE001
+        print(f"[automation] WhatsApp rows not read ({e})")
+    return out
 
 
 def _effective(st: dict, stage: str) -> str:

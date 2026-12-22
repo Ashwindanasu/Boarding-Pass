@@ -10,7 +10,7 @@ from datetime import datetime
 
 from flask import Flask, render_template, request, jsonify, send_file, send_from_directory, abort, redirect
 from markupsafe import escape
-from werkzeug.exceptions import HTTPException
+from werkzeug.exceptions import HTTPException, NotFound
 from werkzeug.utils import secure_filename
 import openpyxl
 import pymysql
@@ -566,6 +566,34 @@ def api_boardingpass_file(filename):
             return send_from_directory(folder, safe_name)
 
     abort(404)
+
+
+@app.route("/api/records/sent-pdf")
+def api_records_sent_pdf():
+    """Settings -> Records: WhatsApp-la anuppuna boarding pass PDF-ai view (PNR + per vachu history-la thedum)."""
+    pnr = (request.args.get("pnr") or "").strip().upper()
+    first = (request.args.get("first") or "").strip().upper()
+    last = (request.args.get("last") or "").strip().upper()
+    name = (request.args.get("pdf") or "").strip()
+    co = _company.current()
+    if not name and pnr:
+        rows = db.query_all(
+            "SELECT FirstName, LastName, PdfFileName FROM whatsappsender_history WHERE Status='Success' AND CompanyId=? "
+            "AND (UPPER(SPNR)=? OR UPPER(PdfFileName) LIKE ?) ORDER BY SentDate DESC LIMIT 50",
+            (co, pnr, f"%{pnr}%"))
+        def score(r):
+            fn, ln = (r.get("FirstName") or "").upper(), (r.get("LastName") or "").upper()
+            return (ln == last) + (fn == first)
+        best = max(rows, key=score) if rows else None
+        name = (best or {}).get("PdfFileName") or ""
+    if name:
+        try:
+            return api_boardingpass_file(name)
+        except NotFound:
+            pass
+    return ("<div style='font:15px system-ui;padding:40px;text-align:center;color:#475569'>"
+            "<b style='font-size:18px;color:#0f172a'>PDF not found</b><br><br>The boarding pass PDF sent on WhatsApp "
+            "for this passenger is no longer on this PC (moved or deleted).</div>", 404)
 
 
 # =============================================================================

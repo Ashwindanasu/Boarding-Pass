@@ -903,7 +903,7 @@ def init_app(app) -> None:
     def save_whatsapp():
         new = {k: request.form.get(k, "").strip() for k in ("wa.product", "wa.map_id", "wa.bp_folder", "wa.drive_folder")}
         if new["wa.map_id"] and not new["wa.map_id"].isdigit():
-            flash("MapId must be numbers only.", "err")
+            flash("Mapping ID must be numbers only.", "err")
             return _back("whatsapp")
         if new["wa.drive_folder"] and not os.path.isdir(new["wa.drive_folder"]):
             flash("Google Drive Folder not found: " + new["wa.drive_folder"], "err")
@@ -919,7 +919,7 @@ def init_app(app) -> None:
         wa_setups.sync_in_use(new, session["user"])   # list-la "In use" setup-um same values
         automation.log("settings", session["user"], "WhatsApp Setup Saved",
                        f"Product: {new['wa.product']}, MapId: {new['wa.map_id']}")
-        flash("WhatsApp Setup saved. Next messages use the new MapId.", "ok")
+        flash("WhatsApp Setup saved. Next messages use the new Mapping ID.", "ok")
         return _back("whatsapp")
 
     @app.post("/settings/background")
@@ -2246,8 +2246,8 @@ SETTINGS_PAGE = """<!DOCTYPE html>
               <h2>WhatsApp Setup</h2>
             </div>
             <div class="row2">
-              <div><label>Default Product</label><input type="text" name="wa.product" value="{{ wa.product }}" placeholder="{{ wa.d_product }}"></div>
-              <div><label>Default MapId</label><input type="text" name="wa.map_id" value="{{ wa.map_id }}" placeholder="{{ wa.d_map_id }}"></div>
+              <div><label>Product</label><input type="text" name="wa.product" value="{{ wa.product }}" placeholder="{{ wa.d_product }}"></div>
+              <div><label>Mapping ID</label><input type="text" name="wa.map_id" value="{{ wa.map_id }}" placeholder="{{ wa.d_map_id }}"></div>
             </div>
             <label>Boarding Pass Folder</label><input type="text" name="wa.bp_folder" value="{{ wa.bp_folder }}" placeholder="{{ wa.d_bp_folder }}">
             <label>Google Drive Folder</label><input type="text" name="wa.drive_folder" value="{{ wa.drive_folder }}" placeholder="{{ wa.d_drive_folder or 'Found automatically' }}">

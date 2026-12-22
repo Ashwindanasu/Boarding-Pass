@@ -316,14 +316,16 @@ def check_wa(value) -> dict | None:
         return None
     w = {k: str((value or {}).get(k) or "").strip() for k in WA_KEYS}
     if w["wa.map_id"] and not w["wa.map_id"].isdigit():
-        raise ValueError("Default MapId must be numbers only.")
-    if w["wa.drive_folder"] and not os.path.isdir(w["wa.drive_folder"]):
-        raise ValueError("Google Drive Folder not found: " + w["wa.drive_folder"])
+        raise ValueError("Mapping ID must be numbers only.")
+    # Form-la ippo ore "Boarding Pass Folder" box: adhe path save + read (drive_folder) rendukkum.
+    # Adhanaala first folder-ah create pannittu, appuram Drive folder irukkaa nu check.
     if w["wa.bp_folder"]:
         try:
             os.makedirs(w["wa.bp_folder"], exist_ok=True)
         except OSError:
             raise ValueError("Boarding Pass Folder cannot be created: " + w["wa.bp_folder"]) from None
+    if w["wa.drive_folder"] and not os.path.isdir(w["wa.drive_folder"]):
+        raise ValueError("Google Drive Folder not found: " + w["wa.drive_folder"])
     return _wa(w)
 
 
@@ -777,7 +779,12 @@ def init(app) -> None:
                       "wa.drive_folder": wa["wa.drive_folder"] or (drive[0] if drive else "")}
             except Exception:  # noqa: BLE001
                 pass
-            return jsonify(windows={k: automation.num(v, k, 1) for k in WINDOW_KEYS}, wa=wa)
+            try:
+                import wa_setups
+                folders = wa_setups.folder_choices()   # Boarding Pass Folder dropdown
+            except Exception:  # noqa: BLE001
+                folders = []
+            return jsonify(windows={k: automation.num(v, k, 1) for k in WINDOW_KEYS}, wa=wa, folders=folders)
         except Exception as e:  # noqa: BLE001
             return jsonify(error=f"Could not read the settings ({e})."), 500
 

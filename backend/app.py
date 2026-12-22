@@ -73,7 +73,7 @@ DOWNLOAD_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "downlo
 
 
 def _default_save_dir() -> str:
-    """Final boarding pass PDF save aagura folder: Google Drive 'My Drive/Boarding Pass'.
+    """Final boarding pass PDF save aagura folder: Google Drive 'My Drive/IndiGo Boarding Pass'.
 
     BP_SAVE_DIR environment variable set panna adhu use aagum. Google Drive for Desktop
     illana project-oda downloads folder.
@@ -83,7 +83,7 @@ def _default_save_dir() -> str:
     for my_drive in (os.path.join(os.path.expanduser("~"), "My Drive"),  # Drive mirror mode
                      r"G:\My Drive"):                                        # Drive stream mode
         if os.path.isdir(my_drive):
-            return os.path.join(my_drive, "Boarding Pass")
+            return os.path.join(my_drive, "IndiGo Boarding Pass")
     return DOWNLOAD_ROOT
 
 

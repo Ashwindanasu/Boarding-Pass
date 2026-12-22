@@ -49,3 +49,4 @@ frontend/_*.html
 frontend/_*.json
 backend/database/run_modes.json
 backend/WhatsApp/.records_backfill_done
+backend/WhatsApp/.template_vars.json

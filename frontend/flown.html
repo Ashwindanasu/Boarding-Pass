@@ -601,7 +601,7 @@ button.fv-x:hover { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) {
   .fv-back, .fv-back *, .fv-back.closing, .fv-back.closing .fv-box { animation: none !important; transition: none !important; }
 }
-</style><link rel="stylesheet" href="/assets/css/polish.css?v=9">
+</style><link rel="stylesheet" href="/assets/css/polish.css?v=15">
 </head><body>
 <header>
  <div class="brand">
@@ -637,10 +637,10 @@ button.fv-x:hover { transform: rotate(90deg); }
   </div>
   <form class="card" id="single" hidden>
    <h2 class="ut"><span class="ui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Single PNR Check</h2>
-   <label>PNR</label><input type="text" name="pnr" maxlength="6" required style="text-transform:uppercase" placeholder="e.g. ABC123">
-   <label>First Name</label><input type="text" name="first_name" required placeholder="e.g. Ravi">
-   <label>Last Name</label><input type="text" name="last_name" required placeholder="e.g. Kumar">
-   <label>Sector <span style="text-transform:none;font-weight:600">(optional)</span></label><input type="text" name="sector" maxlength="12" style="text-transform:uppercase" placeholder="e.g. AMD-MAA">
+   <label>PNR</label><input type="text" name="pnr" data-up maxlength="6" required style="text-transform:uppercase" placeholder="e.g. ABC123">
+   <label>First Name</label><input type="text" name="first_name" data-up required placeholder="e.g. RAVI">
+   <label>Last Name</label><input type="text" name="last_name" data-up required placeholder="e.g. KUMAR">
+   <label>Sector <span style="text-transform:none;font-weight:600">(optional)</span></label><input type="text" name="sector" data-up maxlength="12" style="text-transform:uppercase" placeholder="e.g. AMD-MAA">
    <button type="submit">Check</button>
    <div class="msg" id="singleMsg"></div>
   </form>
@@ -682,7 +682,7 @@ button.fv-x:hover { transform: rotate(90deg); }
   <div class="info" id="jobInfo"></div>
   <div class="table-wrap"><table>
    <thead><tr><th>#</th><th>PNR</th><th>Name (Excel)</th><th>Sector</th><th>Status</th><th></th></tr></thead>
-   <tbody id="rows"><tr><td colspan="6" class="hint">No checks yet.</td></tr></tbody>
+   <tbody id="rows"><tr class="es-row"><td colspan="6"><div class="es"><div class="es-ic plane"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div><b>No checks yet</b><div>Upload an Excel file to check if passengers have flown.</div></div></td></tr></tbody>
   </table></div>
   <pre id="log"></pre>
  </section>
@@ -735,6 +735,14 @@ button.fv-x:hover { transform: rotate(90deg); }
  </div>
 </div>
 <script>
+/* Empty state (Web Checkin / Boarding Pass maadhiri) */
+const ES_IC = {
+  plane: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+};
+const esHtml = (ic, t, s) => `<div class="es"><div class="es-ic${ic === "plane" ? " plane" : ""}">${ES_IC[ic] || ""}</div><b>${t}</b>${s ? `<div>${s}</div>` : ""}</div>`;
+const esRow = (cols, ic, t, s) => `<tr class="es-row"><td colspan="${cols}">${esHtml(ic, t, s)}</td></tr>`;
 let current = null, timer = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1169,7 +1177,7 @@ async function poll(){
   const view = j.rows.filter(r => (!fStatus || (TG[fStatus] ? TG[fStatus].includes(r.status) : r.status === fStatus)) && searchMatch(fSearch, r.pnr, r.last_name, r.first_name, r.pax_name, r.sector));
   $("#fsNote").hidden = !fSearch;
   $("#fsNote").innerHTML = fSearch ? `Showing <b>${view.length}</b> of ${j.rows.length} for “${esc(fSearch)}”` : "";
-  $("#rows").innerHTML = ((fSearch || fStatus) && j.rows.length && !view.length) ? `<tr><td colspan="6" class="hint">No check matches ${fSearch ? `“${esc(fSearch)}”` : "this status"}.</td></tr>`
+  $("#rows").innerHTML = ((fSearch || fStatus) && j.rows.length && !view.length) ? esRow(6, "search", "No matches", `No check matches ${fSearch ? `“${esc(fSearch)}”` : "this status"}.`)
     : view.length ? view.map(r => {
       // Row-la PNR / Name / Sector / Status mattum; click panna keezha full details (Web Checkin maadhiri)
       const rk = `${r.job_id || current}:${r.orig_no || r.no}`, k = esc(rk), open = fOpen.has(rk);
@@ -1193,7 +1201,9 @@ async function poll(){
         </div>${i < all.length - 1 ? '<span class="fd-arrow" aria-hidden="true"></span>' : ""}`).join("")}</div>
       ${r.error ? `<div class="fd-err"><b>Error / Note</b>${esc(r.error)}</div>` : ""}
     </div></td></tr>`; }).join("")
-    : `<tr><td colspan="6" class="hint">${j.state === "AUTO" ? "No automatic checks yet. They appear here after a boarding pass is downloaded." : "No valid rows to check."}</td></tr>`;
+    : current === "all" ? esRow(6, "plane", "No checks yet", "Upload an Excel file to check if passengers have flown.")
+    : (j.state === "AUTO" ? esRow(6, "plane", "No automatic checks yet", "They appear here after a boarding pass is downloaded.")
+                          : esRow(6, "file", "No valid rows to check", "Check the Excel file and upload it again."));
   $("#stats").innerHTML = (j.state === "RUNNING" || j.state === "QUEUED" ? `<span class="pill s-CHECKING">${j.state === "RUNNING" ? "Checking…" : j.start_at ? "Starts " + fvWhenText(j.start_at) : "Waiting…"}</span>` : "")
     + (j.issues.length ? `<span class="pill s-FAILED">Missing/Invalid: ${j.issues.length}</span>` : "");
   $("#issuesCard").hidden = !j.issues.length;
@@ -1350,9 +1360,9 @@ function renderAuto(j){
     .filter(r => searchMatch(aSearch, r.pnr, r.last_name, r.first_name, r.passenger, r.phone, r.sector, r.flight));
   $("#asNote").hidden = !aSearch;
   $("#asNote").innerHTML = aSearch ? `Showing <b>${rows.length}</b> of ${all.length} for “${esc(aSearch)}”` : "";
-  if (aSearch && all.length && !rows.length) { $("#aList").innerHTML = `<div class="aempty">No passenger matches “${esc(aSearch)}”</div>`; return; }
+  if (aSearch && all.length && !rows.length) { $("#aList").innerHTML = esHtml("search", "No matches", `No passenger matches “${esc(aSearch)}”.`); return; }
   if (!all.length) {
-    $("#aList").innerHTML = `<div class="aempty"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"/><path d="M6.4 17.4 3 14l2-1 4 1.5L15.5 8 6 4l2.5-1.5 11 3 2.4-2.1a1.5 1.5 0 0 1 2.1 2.1L20 9l-1 9-2 1-2.5-6.5-5 4.5"/></svg></div>No automatic checks yet</div>`;
+    $("#aList").innerHTML = esHtml("plane", "No automatic checks yet", "Passengers appear here after their boarding pass is downloaded.");
     return;
   }
   if (!rows.length) { $("#aList").innerHTML = `<div class="aempty">No ${aFilter === "success" ? "flown" : aFilter} passengers</div>`; return; }
@@ -1374,4 +1384,16 @@ function renderAuto(j){
     }).join("");
 }
 showMode();
-</script></body></html>
+</script><script>
+  // Single Upload: type pannura ellaam CAPITAL letters-la (Email thavira) - data-up inputs
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (!t.matches || !t.matches("input[data-up]")) return;
+    const up = t.value.toUpperCase();
+    if (up === t.value) return;
+    const a = t.selectionStart, b = t.selectionEnd;
+    t.value = up;
+    try { t.setSelectionRange(a, b); } catch (_) {}
+  });
+</script>
+</body></html>

@@ -1,3 +1,12 @@
+/* Empty state (Web Checkin / Boarding Pass maadhiri) */
+const ES_IC = {
+  plane: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+};
+const esHtml = (ic, t, s) => `<div class="es"><div class="es-ic${ic === "plane" ? " plane" : ""}">${ES_IC[ic] || ""}</div><b>${t}</b>${s ? `<div>${s}</div>` : ""}</div>`;
+const esRow = (cols, ic, t, s) => `<tr class="es-row"><td colspan="${cols}">${esHtml(ic, t, s)}</td></tr>`;
 // WhatsApp Sender: Manual | Automatic switch (every page) + Automatic queue view.
 // Manual is off when a Web Checkin / Boarding Pass upload was Automatic (server says "locked").
 (function () {
@@ -248,17 +257,15 @@
       filter === "failed" ? (r.state === "failed" || r.state === "stopped") : r.state === filter)).filter(hit);
     const list = document.getElementById("auto-list");
     if (!allRows.length && D.from && (d.rows || []).length) {
-      list.innerHTML = `<div class="auto-empty"><div>No passengers in the selected dates</div></div>`;
+      list.innerHTML = esHtml("search", "No passengers in these dates", "Choose other dates to see more.");
       return;
     }
     if (!rows.length && allRows.length) {
-      list.innerHTML = `<div class="auto-empty"><div>No ${FILTER_NAME[filter] || ""} passengers</div></div>`;
+      list.innerHTML = esHtml("search", `No ${FILTER_NAME[filter] || ""} passengers`, "Choose another status to see more.");
       return;
     }
     if (!rows.length) {
-      list.innerHTML = `<div class="auto-empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
-        <div>No automatic passengers yet</div></div>`;
+      list.innerHTML = esHtml("plane", "No automatic passengers yet", "Passengers appear here when their boarding pass is downloaded.");
       return;
     }
     list.innerHTML = `<div class="arow ahead-row">

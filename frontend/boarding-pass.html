@@ -1063,7 +1063,7 @@ header > *, .head > *, .grid > *, .hacts > * { min-width: 0; }
     .qrow > .qdet { grid-area: det; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/polish.css?v=9">
+<link rel="stylesheet" href="/assets/css/polish.css?v=15">
 </head>
 <body data-kind="bp">
 <div class="app">
@@ -1133,12 +1133,12 @@ header > *, .head > *, .grid > *, .hacts > * { min-width: 0; }
 
         <form id="singleForm" autocomplete="off">
           <div class="row2">
-            <div class="field"><label for="pnr">PNR <span class="req">*</span></label><input type="text" id="pnr" maxlength="6" placeholder="ABC123"></div>
-            <div class="field"><label for="sector">Sector</label><input type="text" id="sector" maxlength="12" placeholder="BLR-HYD"></div>
+            <div class="field"><label for="pnr">PNR <span class="req">*</span></label><input type="text" id="pnr" data-up maxlength="6" placeholder="ABC123"></div>
+            <div class="field"><label for="sector">Sector</label><input type="text" id="sector" data-up maxlength="12" placeholder="BLR-HYD"></div>
           </div>
           <div class="row2">
-            <div class="field"><label for="first">First Name <span class="req">*</span></label><input type="text" id="first" placeholder="RAVI"></div>
-            <div class="field"><label for="last">Last Name <span class="req">*</span></label><input type="text" id="last" placeholder="SHARMA"></div>
+            <div class="field"><label for="first">First Name <span class="req">*</span></label><input type="text" id="first" data-up placeholder="RAVI"></div>
+            <div class="field"><label for="last">Last Name <span class="req">*</span></label><input type="text" id="last" data-up placeholder="SHARMA"></div>
           </div>
           <!-- Phone Number rendu page-layum mandatory: 10 digit pottaa mattum dhaan button enable aagum -->
           <div class="contact">
@@ -2542,7 +2542,7 @@ async function refresh() {
         ? (rows.some((r) => r.auto_at) ? `${rows.filter((r) => r.auto_at).length} waiting` : "")   // ellaam mudinjaa badge illa (All done kaattaadhu)
         : "");
   $("empty").style.display = rows.length ? "none" : "flex";
-  $("list").style.display = $("qhead").style.display = rows.length ? "" : "none";
+  $("list").style.display = rows.length ? "" : "none";   // header (# PNR ...) data illanaalum kaattum
 
   document.querySelectorAll(".stat[data-f]").forEach((el) => el.classList.toggle("on", el.dataset.f === filter));
   const shown = rows.map((r, i) => ({ r, i })).filter(({ r }) => (!FILTERS[filter] || FILTERS[filter].includes(r.status))
@@ -2606,6 +2606,18 @@ fetch("/api/status").then(r => r.ok ? r.json() : null).then(j => {
   const d = b && b.closest(".drive");
   if (d) d.title = j.save_dir;
 }).catch(() => {});
+</script>
+<script>
+  // Single Upload: type pannura ellaam CAPITAL letters-la (Email thavira) - data-up inputs
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (!t.matches || !t.matches("input[data-up]")) return;
+    const up = t.value.toUpperCase();
+    if (up === t.value) return;
+    const a = t.selectionStart, b = t.selectionEnd;
+    t.value = up;
+    try { t.setSelectionRange(a, b); } catch (_) {}
+  });
 </script>
 </body>
 </html>

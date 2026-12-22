@@ -1673,3 +1673,21 @@ table.data-table td { overflow-wrap: break-word; }
                             border-radius: 0; box-shadow: 0 0 0 4px var(--card, #fff); }
   #auto-list > .ahead-row:hover { background: var(--card, #fff); }
 }
+
+/* Title: WhatsApp Sender (Default Product) */
+.topnav .brand h1 .wa-prod { font-size: .62em; font-weight: 700; color: var(--muted, #64748b); margin-left: 4px; letter-spacing: .01em; white-space: nowrap; }
+@media (max-width: 600px) { .topnav .brand h1 .wa-prod { display: block; margin: 2px 0 0; font-size: .58em; } }
+
+/* Data illaadhapodhu: Boarding Pass page maadhiri - table header illa, card keezha varaikkum, message naduvula */
+@media (max-width: 900px) { table.bp-table:has(tr.es-row) > thead { display: none; } }
+@media (min-width: 901px) {
+  #manual-view:has(#bp-list-body tr.es-row) { display: flex; flex-direction: column; }
+  #manual-view:has(#bp-list-body tr.es-row) > .sm-grid { flex: 1 1 auto; min-height: 0; }
+  #manual-view:has(#bp-list-body tr.es-row) .sm-main { align-self: stretch; display: flex; flex-direction: column; }
+  #manual-view:has(#bp-list-body tr.es-row) .sm-main > .card:has(#bp-list-body) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #manual-view:has(#bp-list-body tr.es-row) .bp-list-wrap { flex: 1 1 auto; min-height: 0; display: flex; }
+  #manual-view:has(#bp-list-body tr.es-row) table.bp-table { flex: 1; height: 100%; }
+  #bp-list-body tr.es-row td { vertical-align: middle; }
+  #manual-view:has(#bp-list-body tr.es-row) table.bp-table > thead tr { height: 1px; }
+  #bp-list-body tr.es-row { height: 100%; }
+}

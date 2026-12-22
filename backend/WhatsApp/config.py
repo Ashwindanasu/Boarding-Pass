@@ -43,7 +43,7 @@ GDRIVE_CACHE_FOLDER = os.path.join(BASE_DIR, "GDrive_Boarding_Pass")
 # Google Drive for Desktop - boarding pass PDFs are read straight from the
 # synced "My Drive" folder (no API key needed).
 # ---------------------------------------------------------------------------
-GDRIVE_LOCAL_SUBFOLDER = os.environ.get("GDRIVE_LOCAL_SUBFOLDER", "Boarding_Pass")
+GDRIVE_LOCAL_SUBFOLDER = os.environ.get("GDRIVE_LOCAL_SUBFOLDER", "Boarding Pass")   # My Drive\Boarding_Pass delete pannitom (2026-12-22)
 GDRIVE_FOLDER_SETTING = ""   # Settings -> 6. WhatsApp Setup -> Google Drive Folder
 
 
@@ -73,7 +73,7 @@ def get_gdrive_local_folders():
         return []
     folders = [main]
     parent = os.path.dirname(main)
-    for name in ("Boarding Pass", "Boarding_Pass"):
+    for name in ("IndiGo Boarding Pass", "Boarding Pass", "Boarding_Pass"):   # IndiGo downloads ippo "IndiGo Boarding Pass"-la
         path = os.path.join(parent, name)
         if os.path.isdir(path) and os.path.normcase(path) not in {os.path.normcase(f) for f in folders}:
             folders.append(path)

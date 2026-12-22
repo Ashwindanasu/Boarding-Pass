@@ -28,7 +28,7 @@ from matcher import (
     format_whatsapp_phone,
     parse_excel_date,
 )
-from whatsapp_client import send_whatsapp_message, check_pdf_url
+from whatsapp_client import send_whatsapp_message, check_pdf_url, header_type
 from gdrive_sync import sync_from_drive
 import tunnel
 from urllib.parse import quote
@@ -186,7 +186,7 @@ def sync_boarding_pass_folder():
     if os.path.isdir(desktop_bp) and desktop_bp not in folders:
         folders.append(desktop_bp)
 
-    # Google Drive for Desktop: main "My Drive\Boarding_Pass" folder (created if missing)
+    # Google Drive for Desktop: main "My Drive\Boarding Pass" folder (created if missing)
     # plus the sibling "Boarding Pass" / "Boarding_Pass" folders that exist
     gdrive_main = config.get_gdrive_local_folder()
     if gdrive_main:
@@ -1278,6 +1278,32 @@ def _single_check(data):
             "product": product_name}, None
 
 
+@app.route("/api/boardingpass/contact")
+def api_bp_contact():
+    """WhatsApp Sender list -> Pending row 'Send': Boarding Pass page-la download pannumbodhu kudutha
+    Name + Phone (bookings table) - indha PDF file-ku. Phone illana error."""
+    fname = str(request.args.get("file") or "").strip()
+    if not fname:
+        return jsonify(error="File name is missing."), 400
+    co = _company.current()
+    q = ("SELECT name, mobile, pnr FROM bookings WHERE company_id = ? AND TRIM(COALESCE(mobile, '')) <> '' AND {} "
+         "ORDER BY id DESC LIMIT 1")
+    row = None
+    try:
+        row = db.query_one(q.format("LOWER(bp_file_name) = LOWER(?)"), (co, fname))
+        if not row:   # file name maari irundhaa: PNR (Name_PNR_FROM.pdf) vechu
+            pnr = _pnr_of({"SPNR": (parse_boarding_pass_filename(fname) or {}).get("spnr"), "PdfFileName": fname})
+            if pnr:
+                row = db.query_one(q.format("UPPER(pnr) = ?"), (co, str(pnr).upper()))
+    except Exception as e:  # noqa: BLE001
+        return jsonify(error=f"Could not read the Boarding Pass details ({e})."), 500
+    digits = re.sub(r"\D", "", str((row or {}).get("mobile") or ""))[-10:]
+    if not row or len(digits) != 10:
+        return jsonify(error="No phone number was saved for this passenger on the Boarding Pass page. "
+                             "Use Single Upload to send it."), 404
+    return jsonify(ok=True, name=" ".join(str(row.get("name") or "").split()), phone=digits, pnr=row.get("pnr") or "", file=fname)
+
+
 @app.route("/api/single/verify", methods=["POST"])
 def api_single_verify():
     """Single Upload -> Verify & Send: details sari-yaa nu paarkkum (anuppaadhu)."""
@@ -1357,6 +1383,7 @@ def _send_records(record_ids, content):
     product_name, map_id, api_url = get_waas_mapping()
 
     success_count, failed_count, details = 0, 0, []
+    no_header = header_type(map_id) == "none"   # Setup > Header = No header: PDF link check vendaam
     batch_results = {}   # BatchId -> {"ok": n, "failed": n} for this send
 
     # Public base URL WhatsApp uses to download PDFs:
@@ -1406,7 +1433,9 @@ def _send_records(record_ids, content):
             header_url = None
 
         pdf_error = None
-        if not header_url:
+        if no_header:
+            pass
+        elif not header_url:
             pdf_error = ("PDF not publicly reachable: set PUBLIC_APP_URL (or BASE_MEDIA_URL) "
                          "so WhatsApp can download the boarding pass PDF.")
         elif not config.DEMO_MODE:
@@ -1451,6 +1480,9 @@ def _send_records(record_ids, content):
             api_url=api_url,
             map_id=map_id,
             product_name=product_name,
+            # template-la {{1}}.. variables irundhaa idhu order-la pogum
+            var_values=[passenger_name, rec.get("SPNR") or rec.get("PNR") or "", rec.get("Sector") or "",
+                        travel_date or "", rec.get("PhoneNumber") or ""],
         )
 
         status = "Success" if ok else "Failed"

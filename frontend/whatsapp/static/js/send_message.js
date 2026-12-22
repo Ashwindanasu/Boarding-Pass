@@ -1,3 +1,4 @@
+/* esHtml / esRow (empty state): auto_mode.js-la irukku (adhu indha file-ku munnaadi load aagum) */
 // ---------------------------------------------------------------------------
 // State
 // ---------------------------------------------------------------------------
@@ -406,6 +407,7 @@ const BP_IC = {
   pnr: BP_SV('<path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/>'),
   pdf: BP_SV('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 18h4"/>'),
   eye: BP_SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  send: BP_SV('<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'),
 };
 const bpItem = (ic, label, val, cls) =>
   `<div class="bp-di${cls ? " " + cls : ""}"><i>${BP_IC[ic]}</i><span><small>${label}</small><b>${val}</b></span></div>`;
@@ -418,8 +420,8 @@ function renderBoardingPassList() {
   const q = (document.getElementById("bp-search")?.value || "").trim().toLowerCase();
 
   const rows = bpFiles.filter(f => {
-    // All files list: Success aanadhu kaattaadhu (Success tile click panna mattum); file choose panna ellaa passengers-um
-    if (!bpFileSel && bpFilter === "all" && f.status === "Sent") return false;
+    // All files list: Pending mattum (Success / Failed tile click panna mattum adhu); file choose panna ellaa passengers-um
+    if (!bpFileSel && bpFilter === "all" && (f.status === "Sent" || f.status === "Failed")) return false;
     if (bpFilter !== "all" && f.status !== bpFilter) return false;
     if (!q) return true;
     return [f.file_name, f.spnr, f.sent_to_name, f.sent_to_phone, formatPhone(f.sent_to_phone), f.last5]
@@ -427,7 +429,11 @@ function renderBoardingPassList() {
   });
 
   if (!rows.length) {
-    body.innerHTML = `<tr class="empty-row"><td colspan="5">${bpFileSel ? "No passengers" : "No boarding pass files"}${q || bpFilter !== "all" ? " match this filter" : bpFileSel ? " in this file" : " in folder"}.</td></tr>`;
+    const filtered = q || bpFilter !== "all";
+    body.innerHTML = filtered
+      ? esRow(5, "search", "No matches", `No ${bpFileSel ? "passengers" : "boarding pass files"} match this filter.`)
+      : bpFileSel ? esRow(5, "file", "No passengers in this file", "Choose another file from the list.")
+      : esRow(5, "file", "No boarding passes yet", "Boarding pass PDFs appear here after they are downloaded.");
     return;
   }
 
@@ -454,13 +460,15 @@ function renderBoardingPassList() {
         ${bpItem("pnr", "PNR", bpPnr(f) ? `<span class="bp-pnr">${bpEsc(bpPnr(f))}</span>` : dash)}
         ${f.file_exists ? "" : bpItem("pdf", "PDF", "Not found in folder", "bad")}
       </div>
-      ${f.file_exists ? `<a class="bp-view" target="_blank" href="/api/boardingpass/file/${encodeURIComponent(f.file_name)}">${BP_IC.eye}<span>View PDF</span></a>` : ""}
+      ${f.file_exists ? `<div class="bp-acts"><a class="bp-view" target="_blank" href="/api/boardingpass/file/${encodeURIComponent(f.file_name)}">${BP_IC.eye}<span>View PDF</span></a>${f.status === "Pending" ? `<button type="button" class="bp-view bp-send" data-file="${bpEsc(f.file_name)}" title="Send to the phone number given on the Boarding Pass page">${BP_IC.send}<span>Send</span></button>` : ""}</div>` : ""}
     </div></td></tr>`;
   }).join("");
 }
 
 var bpOpen = new Set();   // open aana rows (refresh aanaalum open-aave irukkum)
 document.getElementById("bp-list-body")?.addEventListener("click", (e) => {
+  const sb = e.target.closest(".bp-send");   // Pending row: Boarding Pass page phone-ku anuppa -> Cancel / Confirm popup
+  if (sb) { if (window.waRowSend) window.waRowSend({ file: sb.dataset.file }, sb); return; }
   const tr = e.target.closest("tr.bp-row");
   if (!tr || e.target.closest("a")) return;
   const k = tr.dataset.k, det = tr.nextElementSibling;
@@ -504,7 +512,7 @@ async function loadBoardingPassCounts(force) {
     document.getElementById("bp-available").textContent = data.available;
     document.getElementById("bp-total").textContent = data.total;
     const count = s => bpFiles.filter(f => f.status === s).length;
-    document.getElementById("bp-f-all").textContent = bpFiles.length - (want ? 0 : count("Sent"));
+    document.getElementById("bp-f-all").textContent = bpFiles.length - (want ? 0 : count("Sent") + count("Failed"));
     document.getElementById("bp-f-pending").textContent = count("Pending");
     document.getElementById("bp-f-sent").textContent = count("Sent");
     document.getElementById("bp-f-failed").textContent = count("Failed");

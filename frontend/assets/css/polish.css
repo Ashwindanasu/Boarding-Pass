@@ -215,3 +215,38 @@ dialog[open]::backdrop { animation: p-fade .24s ease backwards; -webkit-backdrop
   html:not([data-theme="dark"]) body > .app > header, html:not([data-theme="dark"]) body > header { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .97); }
   .card { animation: none; }
 }
+
+/* ===== Empty state: Web Checkin / Boarding Pass "No bookings yet" maadhiri - ella page-layum (colours appadiye) ===== */
+.es { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px;
+      padding: 40px 16px; color: var(--muted, #64748b); font-size: 1rem; line-height: 1.45; }
+.es-ic { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; margin-bottom: 10px;
+         background: var(--b1s, #e9f2fb); color: var(--b1, #3b6fb6); }
+.es-ic svg { width: 34px; height: 34px; }
+.es-ic.plane svg { transform: rotate(45deg); }
+.es b { color: var(--text, #0f172a); font-size: 1.05rem; font-weight: 700; }
+.es > div:last-child:not(.es-ic) { max-width: 560px; }
+tr.es-row, tr.es-row:hover { background: none !important; box-shadow: none !important; border: 0 !important; transform: none !important; }
+tr.es-row td, tr.es-row:hover td { padding: 0 !important; background: none !important; border: 0 !important; text-align: center !important; }
+tr.es-row td::before { content: none !important; display: none !important; }
+html[data-theme="dark"] .es-ic { background: var(--accent-soft, #1e2350); color: var(--accent, #7cb6e6); }
+@keyframes es-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .es { animation: none; } }
+@media (max-width: 900px) { tr.es-row { display: block !important; } tr.es-row > td { display: block !important; width: 100% !important; } }
+
+/* WhatsApp Sender + Flown table header = Web Checkin / BP .qhead colour (blue gradient + blue left bar) */
+@media (min-width: 901px) {
+  html:not([data-theme="dark"]) table.data-table.bp-table > thead th,
+  html:not([data-theme="dark"]) #manualView table:has(#rows) > thead th {
+    /* cell-wise gradient seams varum, adhanaala BP qhead-oda average light blue (solid); white base = scroll rows keela theriyaathu */
+    background: linear-gradient(rgba(var(--b1rgb, 59, 111, 182), .075), rgba(var(--b1rgb, 59, 111, 182), .075)), var(--card, #fff);
+    color: var(--b1d, #2f5596);
+    border-top-color: rgba(var(--b1rgb, 59, 111, 182), .14); border-bottom-color: rgba(var(--b1rgb, 59, 111, 182), .14); }
+  html:not([data-theme="dark"]) table.data-table.bp-table > thead th:first-child,
+  html:not([data-theme="dark"]) #manualView table:has(#rows) > thead th:first-child { border-left-color: var(--b1, #3b6fb6); }
+  html:not([data-theme="dark"]) table.data-table.bp-table > thead th:last-child,
+  html:not([data-theme="dark"]) #manualView table:has(#rows) > thead th:last-child { border-right-color: rgba(var(--b1rgb, 59, 111, 182), .14); }
+}
+
+/* Single Upload: CAPITAL letters (Email thavira) */
+input[data-up] { text-transform: uppercase; }
+input[data-up]::placeholder { text-transform: none; }

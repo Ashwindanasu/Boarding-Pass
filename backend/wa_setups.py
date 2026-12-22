@@ -37,6 +37,54 @@ def _defaults() -> dict:
         return {"product": "", "map_id": "", "bp_folder": "", "drive_folder": ""}
 
 
+def folder_choices() -> list:
+    """Boarding Pass Folder dropdown: Google Drive 'My Drive'-la irukkura folders (full path) + default folder."""
+    import os
+    out = []
+    try:
+        cfg = automation._cfg()
+        main = cfg.get_gdrive_local_folder()
+        roots = [os.path.dirname(main)] if main else []
+        roots.append(os.path.expanduser(r"~\My Drive"))
+        for root in roots:
+            if not os.path.isdir(root):
+                continue
+            for name in sorted(os.listdir(root), key=str.lower):
+                path = os.path.join(root, name)
+                if not name.startswith((".", "$")) and os.path.isdir(path) and path not in out:
+                    out.append(path)
+            break
+        d = cfg.ENV_DEFAULTS.get("bp_folder") or ""
+        if d and d not in out:
+            out.append(d)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+HDR_TABLE = """CREATE TABLE IF NOT EXISTS settings_wa_headers (
+    MapId     VARCHAR(40) NOT NULL PRIMARY KEY,
+    Header    VARCHAR(10) NOT NULL DEFAULT 'pdf' COMMENT 'pdf = Boarding Pass PDF, none = no header (text only), auto = PDF, else text only',
+    UpdatedAt DATETIME    NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='WhatsApp template header type per Mapping ID'"""
+HEADERS = ("pdf", "none", "auto")
+
+
+def headers() -> dict:
+    """MapId -> 'pdf' / 'none' (row illana = 'pdf')."""
+    automation.run(HDR_TABLE)
+    return {r["MapId"]: r["Header"] for r in automation.run("SELECT MapId, Header FROM settings_wa_headers", fetch=True)}
+
+
+def set_header(map_id: str, header: str) -> None:
+    map_id, header = str(map_id or "").strip(), str(header or "pdf").strip().lower()
+    if not map_id or header not in HEADERS:
+        return
+    automation.run(HDR_TABLE)
+    automation.run("INSERT INTO settings_wa_headers (MapId, Header, UpdatedAt) VALUES (?, ?, NOW()) "
+                   "ON DUPLICATE KEY UPDATE Header = VALUES(Header), UpdatedAt = NOW()", (map_id, header))
+
+
 def _setup() -> None:
     if _READY[0]:
         return
@@ -61,7 +109,8 @@ def _row(r: dict) -> dict:
 
 def all_setups() -> list:
     _setup()
-    return [_row(r) for r in automation.run("SELECT * FROM settings_wa_setups ORDER BY Id", fetch=True)]
+    h = headers()
+    return [dict(_row(r), header=h.get(r["MapId"], "pdf")) for r in automation.run("SELECT * FROM settings_wa_setups ORDER BY Id", fetch=True)]
 
 
 def users() -> list:
@@ -106,13 +155,16 @@ def companies() -> list:
     out = [dict({k: common[k] for _, k in keys}, id=0, client_id=company.ORG, name="TeSePr", source="common",
                 own={}, setup=common["name"], org=True)]
     clients._setup()
+    h = headers()
+    out[0]["header"] = h.get(common["map_id"], "pdf")
     for r in automation.run("SELECT Id, ClientId, CompanyName, WaSetup FROM settings_clients ORDER BY CompanyName", fetch=True):
         own = clients._wa(r.get("WaSetup")) or {}
         row = {k: own.get(wk) or common[k] for wk, k in keys}
         n = sum(1 for wk, _ in keys if own.get(wk))
         row.update(id=r["Id"], client_id=r["ClientId"], name=r.get("CompanyName") or r["ClientId"],
                    source="own" if n == len(keys) else "part" if n else "common",
-                   own={k: own.get(wk, "") for wk, k in keys}, setup=common["name"], org=False)
+                   own={k: own.get(wk, "") for wk, k in keys}, setup=common["name"], org=False,
+                   header=h.get(row["map_id"], "pdf"))
         out.append(row)
     return out
 
@@ -127,6 +179,8 @@ def save_company(d: dict, user: str = "") -> dict:
     w = {"wa.product": str(d.get("product") or "").strip(), "wa.map_id": str(d.get("map_id") or "").strip(),
          "wa.bp_folder": str(d.get("bp_folder") or "").strip(), "wa.drive_folder": str(d.get("drive_folder") or "").strip()}
     value = clients.set_wa(row_id, w if any(w.values()) else None)
+    if d.get("header"):
+        set_header(w["wa.map_id"] or _common()["map_id"], d.get("header"))
     cid = automation.run("SELECT ClientId FROM settings_clients WHERE Id = ?", (row_id,), fetch=True)[0]["ClientId"]
     automation.log("settings", user, "Company WhatsApp Setup Saved" if value else "Company WhatsApp Setup Removed",
                    f"{cid} - Product: {w['wa.product'] or '(TeSePr)'}, MapId: {w['wa.map_id'] or '(TeSePr)'}")
@@ -144,16 +198,19 @@ def _check(d: dict) -> dict:
     w = {"wa.product": str(d.get("product") or "").strip(), "wa.map_id": str(d.get("map_id") or "").strip(),
          "wa.bp_folder": str(d.get("bp_folder") or "").strip(), "wa.drive_folder": str(d.get("drive_folder") or "").strip()}
     if not w["wa.product"]:
-        raise ValueError("Default Product is needed.")
+        raise ValueError("Product is needed.")
     if not w["wa.map_id"]:
-        raise ValueError("Default MapId is needed.")
+        raise ValueError("Mapping ID is needed.")
     clients.check_wa(w)   # MapId numbers only, Drive folder exists, Boarding Pass folder can be made
-    for k, label in (("wa.product", "Default Product"), ("wa.map_id", "Default MapId"),
+    for k, label in (("wa.product", "Product"), ("wa.map_id", "Mapping ID"),
                      ("wa.bp_folder", "Boarding Pass Folder"), ("wa.drive_folder", "Google Drive Folder")):
         if len(w[k]) > 100:   # settings_options.SettingValue is VARCHAR(100)
             raise ValueError(f"{label}: at most 100 characters.")
+    header = str(d.get("header") or "pdf").strip().lower()
+    if header not in HEADERS:
+        raise ValueError("Header must be Document (PDF), No header or Both (Auto).")
     return {"name": name, "product": w["wa.product"], "map_id": w["wa.map_id"],
-            "bp_folder": w["wa.bp_folder"], "drive_folder": w["wa.drive_folder"]}
+            "bp_folder": w["wa.bp_folder"], "drive_folder": w["wa.drive_folder"], "header": header}
 
 
 def _use(row_id: int, v: dict, user: str) -> None:
@@ -172,6 +229,7 @@ def save(d: dict, user: str = "") -> dict:
     Save on an existing one (id): saves it and makes it In use."""
     _setup()
     v = _check(d)
+    set_header(v["map_id"], v["header"])   # Header = andha Mapping ID template-oda type
     row_id = int(d.get("id") or 0)
     if row_id:
         if not automation.run("SELECT 1 AS x FROM settings_wa_setups WHERE Id = ?", (row_id,), fetch=True):
@@ -226,7 +284,8 @@ def init(app) -> None:
     @app.get("/settings/wa-setups/data")
     def wa_setups_data():
         try:
-            return jsonify(setups=all_setups(), defaults=_defaults(), used_by=users(), companies=companies())
+            return jsonify(setups=all_setups(), defaults=_defaults(), used_by=users(), companies=companies(),
+                           folders=folder_choices())
         except Exception as e:  # noqa: BLE001
             return jsonify(error=f"Could not read the WhatsApp setups ({e})."), 500
 

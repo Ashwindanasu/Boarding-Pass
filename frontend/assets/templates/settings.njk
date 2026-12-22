@@ -92,7 +92,7 @@
                       <button type="button" role="menuitem" data-ts="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span><b>Set Time</b><small>Own times for this company</small></span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></button>
                     </div></div></div>
                 <div class="cl-f"><label for="clWinBtn">Chrome Windows</label><button type="button" class="cl-date cl-airbtn cl-cobtn" id="clWinBtn" title="Chrome windows for this company"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg><span id="clWinTxt">Not set</span><svg class="cl-airchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
-                <div class="cl-f"><label for="clWaBtn">WhatsApp Setup</label><button type="button" class="cl-date cl-airbtn cl-cobtn" id="clWaBtn" title="WhatsApp Product / MapId / folders for this company"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span id="clWaTxt">Not set</span><svg class="cl-airchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+                <div class="cl-f"><label for="clWaBtn">WhatsApp Setup</label><button type="button" class="cl-date cl-airbtn cl-cobtn" id="clWaBtn" title="WhatsApp Product / Mapping ID / folders for this company"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span id="clWaTxt">Not set</span><svg class="cl-airchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
                 <div class="cl-f"><label for="clAccBtn">Access</label><button type="button" class="cl-date cl-airbtn cl-cobtn" id="clAccBtn" title="Bulk Upload / Single Upload for each page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="clAccTxt">All pages — Both</span><svg class="cl-airchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
                 <div class="cl-f"><label>Logo</label>
                   <label class="cl-logo" id="clLogoBox"><input type="file" id="clLogoIn" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
@@ -221,10 +221,10 @@
           <div class="cl-dh"><h2>WhatsApp Setup<small class="cl-for" id="clWaFor"></small></h2><button type="button" class="cl-back" data-cpback><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back</button></div>
           <div class="cl-body">
             <div class="cl-wagrid">
-              <div class="cl-f"><label for="cwa-wa.product">Default Product</label><input id="cwa-wa.product" maxlength="300"></div>
-              <div class="cl-f"><label for="cwa-wa.map_id">Default MapId</label><input id="cwa-wa.map_id" maxlength="300" inputmode="numeric"></div>
+              <div class="cl-f"><label for="cwa-wa.product">Product</label><input id="cwa-wa.product" maxlength="300"></div>
+              <div class="cl-f"><label for="cwa-wa.map_id">Mapping ID</label><input id="cwa-wa.map_id" maxlength="300" inputmode="numeric"></div>
               <div class="cl-f cl-span"><label for="cwa-wa.bp_folder">Boarding Pass Folder</label><input id="cwa-wa.bp_folder" maxlength="300"></div>
-              <div class="cl-f cl-span"><label for="cwa-wa.drive_folder">Google Drive Folder</label><input id="cwa-wa.drive_folder" maxlength="300"></div>
+              <input type="hidden" id="cwa-wa.drive_folder"><!-- ore folder box: Apply-la bp_folder value-ae drive_folder-kum -->
             </div>
             <small class="cl-hint">Leave a box empty to use the common WhatsApp Setup (shown in grey).</small>
             <div class="msg err" id="clWaErr" hidden></div>
@@ -814,6 +814,9 @@
             showCoPage("clWaPage");
             try { await loadCommon(); } catch (e) { $("clWaErr").textContent = e.message; $("clWaErr").hidden = false; }
             WA_KEYS.forEach((k) => { $("cwa-" + k).value = waSet && waSet[k] || ""; $("cwa-" + k).placeholder = common ? common.wa[k] || "" : ""; });
+            if (!$("cwa-wa.bp_folder").value) $("cwa-wa.bp_folder").value = waSet && waSet["wa.drive_folder"] || "";
+            if (window.bpFolderPick) bpFolderPick($("cwa-wa.bp_folder"), common && common.folders, common && common.wa["wa.bp_folder"],
+                                                common ? [common.wa["wa.drive_folder"]] : []);
           }
           // Access: per page Both / Only Bulk Upload / Only Single Upload
           const ACC_PAGES = ["checkin", "bp", "whatsapp", "flown"];
@@ -874,9 +877,10 @@
           });
           $("clWaApply").addEventListener("click", () => {
             const out = {};
+            $("cwa-wa.drive_folder").value = $("cwa-wa.bp_folder").value;   // ore folder = save + read
             WA_KEYS.forEach((k) => { const v = $("cwa-" + k).value.trim(); if (v) out[k] = v; });
             if (out["wa.map_id"] && !/^\d+$/.test(out["wa.map_id"])) {
-              $("clWaErr").textContent = "Default MapId must be numbers only."; $("clWaErr").hidden = false; return;
+              $("clWaErr").textContent = "Mapping ID must be numbers only."; $("clWaErr").hidden = false; return;
             }
             applyCo("wa", Object.keys(out).length ? out : null);
           });
@@ -1358,7 +1362,7 @@
           <div class="msg err" id="waErr" hidden></div>
           <div class="msg ok" id="waOk" hidden></div>
           <div class="tw"><table class="cl-table wa-table">
-            <thead><tr><th>S.No</th><th>Name</th><th>Default Product</th><th>Default MapId</th><th>Status</th><th class="r">Action</th></tr></thead>
+            <thead><tr><th>S.No</th><th>Name</th><th>Product</th><th>Mapping ID</th><th>Status</th><th class="r">Action</th></tr></thead>
             <tbody id="waRows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
           </table></div>
         </section>
@@ -1370,13 +1374,18 @@
             <div class="cl-body">
               <div class="cl-grid">
                 <div class="cl-f"><label for="waName">Name <b>*</b></label><input id="waName" maxlength="80" placeholder="e.g. Travrays India"></div>
-                <div class="cl-f"><label for="waProduct">Default Product <b>*</b></label><input id="waProduct" maxlength="100"></div>
-                <div class="cl-f"><label for="waMap">Default MapId <b>*</b></label><input id="waMap" maxlength="40" inputmode="numeric"></div>
+                <div class="cl-f"><label for="waProduct">Product <b>*</b></label><input id="waProduct" maxlength="100"></div>
+                <div class="cl-f"><label for="waMap">Mapping ID <b>*</b></label><input id="waMap" maxlength="40" inputmode="numeric"></div>
               </div>
-              <div class="cl-grid wa-grid2">
-                <div class="cl-f"><label for="waBp">Boarding Pass Folder</label><input id="waBp" maxlength="100"></div>
-                <div class="cl-f"><label for="waDrive">Google Drive Folder</label><input id="waDrive" maxlength="100"></div>
+              <!-- Ore folder box: adhe path-la PDF save aagum + WhatsApp Sender adhula irundhu PDF edukkum
+                   (waDrive hidden, Save-la waBp value-ae anuppurom) -->
+              <div class="cl-f wa-hdr" style="margin-top:14px"><label id="waHdrL">Header <small>(must match the template in WAAS)</small></label>
+                <div class="bpf" id="waHdrBox"><button type="button" class="bpf-btn" id="waHdrBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="waHdrL"></button>
+                  <div class="bpf-pop" id="waHdrPop" role="listbox" aria-labelledby="waHdrL" hidden></div></div>
+                <input type="hidden" id="waHdr" value="pdf">
               </div>
+              <div class="cl-f" style="margin-top:14px"><label for="waBp">Boarding Pass Folder</label><input id="waBp" maxlength="100"></div>
+              <input type="hidden" id="waDrive">
               <p class="sub wa-note" id="waNote"></p>
               <div class="msg err" id="waFormErr" hidden></div>
             </div>
@@ -1405,15 +1414,52 @@
           const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
           const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
             .then((r) => r.json().catch(() => ({})).then((j) => { if (!r.ok || j.error) throw new Error(j.error || "Not saved."); return j; }));
-          let setups = [], defs = {}, usedBy = [], cos = [], rows = [], editing = null, editingCo = null, delRow = null;
+          let folders = [], setups = [], defs = {}, usedBy = [], cos = [], rows = [], editing = null, editingCo = null, delRow = null;
 
+          // Header dropdown (Boarding Pass Folder dropdown style): Document (PDF) / No header
+          const HDR_IC = { pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+                           none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                           auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>' };
+          const HDR_OPTS = [{ v: "auto", name: "Both (Auto)", sub: "PDF if the template allows it, else text only", tag: "Recommended" },
+                            { v: "pdf", name: "Document (PDF)", sub: "Boarding pass PDF is always attached" },
+                            { v: "none", name: "No header", sub: "Template text only, no PDF" }];
+          const HDR_CHEV = '<svg class="bpf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+          const HDR_OK = '<svg class="bpf-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>';
+          const hdrInner = (o) => `<span class="bpf-ic h-${o.v}">${HDR_IC[o.v]}</span><span class="bpf-main"><b>${o.name}${o.tag ? `<em class="bpf-def">${o.tag}</em>` : ""}</b><small>${o.sub}</small></span>`;
+          const getHdr = () => $("waHdr").value || "pdf";
+          function setHdr(h) {
+            const cur = HDR_OPTS.find((o) => o.v === h) || HDR_OPTS[0];
+            $("waHdr").value = cur.v;
+            $("waHdrBtn").innerHTML = hdrInner(cur) + HDR_CHEV;
+            $("waHdrPop").innerHTML = '<div class="bpf-sep">Header type</div>' + HDR_OPTS.map((o) => `<button type="button" class="bpf-item${o.v === cur.v ? " on" : ""}" role="option" aria-selected="${o.v === cur.v}" data-v="${o.v}">${hdrInner(o)}${HDR_OK}</button>`).join("");
+          }
+          function hdrOpen(on) {
+            $("waHdrBox").classList.toggle("open", on); $("waHdrPop").hidden = !on; $("waHdrBtn").setAttribute("aria-expanded", String(on));
+            if (on) { const it = $("waHdrPop").querySelector(".bpf-item.on"); if (it) it.focus(); }
+          }
+          $("waHdrBtn").addEventListener("click", () => hdrOpen($("waHdrPop").hidden));
+          $("waHdrPop").addEventListener("click", (e) => { const it = e.target.closest(".bpf-item"); if (!it) return; setHdr(it.dataset.v); hdrOpen(false); $("waHdrBtn").focus(); });
+          $("waHdrPop").addEventListener("keydown", (e) => {
+            if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+            e.preventDefault(); const items = [...$("waHdrPop").querySelectorAll(".bpf-item")], i = items.indexOf(document.activeElement);
+            items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+          });
+          document.addEventListener("click", (e) => { if (!$("waHdrPop").hidden && !$("waHdrBox").contains(e.target)) hdrOpen(false); });
+          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("waHdrPop").hidden) { hdrOpen(false); $("waHdrBtn").focus(); } });
+          setHdr("pdf");
+          function knownFolders() {   // folder list backend-la varalana: default + setups / companies-la irukkura paths
+            const out = [defs.bp_folder, defs.drive_folder];
+            setups.forEach((x) => out.push(x.bp_folder, x.drive_folder));
+            cos.forEach((c) => c.own && out.push(c.own.bp_folder, c.own.drive_folder));
+            return out;
+          }
           function flash(text) { $("waOk").textContent = text; $("waOk").hidden = !text; }
           async function load() {
             try {
               const r = await fetch("/settings/wa-setups/data", { cache: "no-store" });
               const j = await r.json();
               if (!r.ok) throw new Error(j.error || "Could not load the WhatsApp setups.");
-              setups = j.setups || []; defs = j.defaults || {}; usedBy = j.used_by || []; cos = j.companies || [];
+              setups = j.setups || []; defs = j.defaults || {}; folders = j.folders || []; usedBy = j.used_by || []; cos = j.companies || [];
               $("waErr").hidden = true;
             } catch (e) { $("waErr").textContent = e.message; $("waErr").hidden = false; setups = []; }
             // ore list: TeSePr setups + ovvoru company-oda sondha setup (Client page > WhatsApp Setup)
@@ -1426,7 +1472,7 @@
                 users: [{ id: c.client_id, name: c.name, note: c.source === "part" ? "rest from TeSePr " + (c.setup || "In use") : "" }] })));
             $("waRows").innerHTML = rows.length ? rows.map((r, i) => `
               <tr class="wa-tr${r.in_use ? " on" : ""}" data-row="${i}"><td class="sn">${i + 1}</td>
-                <td class="cco"><b>${esc(r.name)}</b>${r.sub ? `<small class="wa-cid">${esc(r.sub)}</small>` : ""}</td><td data-l="Product">${esc(r.product)}</td><td data-l="MapId">${esc(r.map_id)}</td>
+                <td class="cco"><b>${esc(r.name)}</b>${r.sub ? `<small class="wa-cid">${esc(r.sub)}</small>` : ""}</td><td data-l="Product">${esc(r.product)}</td><td data-l="Mapping ID">${esc(r.map_id)}</td>
                 <td data-l="Status">${r.in_use ? `<span class="wa-use wa-tipon" tabindex="0" data-tip="${i}" aria-label="In use - see which companies">In use</span>` : '<span class="wa-idle">Not used</span>'}</td>
                 <td class="r"><span class="cl-acts"><button type="button" class="btn ghost cl-manage" data-row="${i}">${GEAR}Manage</button>
                   <button type="button" class="btn ghost cl-delb" data-delrow="${i}">${TRASH}Delete</button></span></td></tr>`).join("")
@@ -1444,15 +1490,16 @@
             $("waName").value = s ? s.name : "";
             $("waProduct").value = s ? s.product : (defs.product || "");
             $("waMap").value = s ? s.map_id : (defs.map_id || "");
-            $("waBp").value = s ? s.bp_folder : "";
-            $("waDrive").value = s ? s.drive_folder : "";
+            $("waBp").value = s ? (s.bp_folder || s.drive_folder || "") : "";
+            $("waDrive").value = "";
             $("waBp").placeholder = defs.bp_folder || "";
-            $("waDrive").placeholder = defs.drive_folder || "Found automatically";
+            setHdr(s ? s.header : "pdf");
+            if (window.bpFolderPick) bpFolderPick($("waBp"), folders, defs.bp_folder, knownFolders());
             $("waSaveTxt").textContent = s ? (s.in_use ? "Save" : "Save & Use") : "Add";
             $("waNote").textContent = s
               ? (s.in_use ? "WhatsApp Sender is using this setup now. Save keeps it in use with the changes."
                           : "Press Save & Use — WhatsApp Sender then uses this setup.")
-              : "After adding, open it from the list and press Save to use it in WhatsApp Sender. Empty folders = default.";
+              : "After adding, open it from the list and press Save to use it in WhatsApp Sender. Boarding passes are saved in and sent from this folder. Empty folder = default.";
             $("waFormErr").hidden = true;
             page(true);
             setTimeout(() => $("waName").focus(), 60);
@@ -1491,8 +1538,10 @@
             $("waName").value = `${c.name} (${c.client_id})`; $("waName").readOnly = true;
             $("waProduct").value = c.own.product || ""; $("waProduct").placeholder = t.product || "";
             $("waMap").value = c.own.map_id || ""; $("waMap").placeholder = t.map_id || "";
-            $("waBp").value = c.own.bp_folder || ""; $("waBp").placeholder = t.bp_folder || "";
-            $("waDrive").value = c.own.drive_folder || ""; $("waDrive").placeholder = t.drive_folder || "Found automatically";
+            $("waBp").value = c.own.bp_folder || c.own.drive_folder || ""; $("waBp").placeholder = t.bp_folder || "";
+            $("waDrive").value = "";
+            setHdr(c.header);
+            if (window.bpFolderPick) bpFolderPick($("waBp"), folders, t.bp_folder, knownFolders());
             $("waSaveTxt").textContent = "Save";
             $("waNote").textContent = `Empty fields use the TeSePr In use setup (${c.setup || "In use"}). Clear every field and Save = no setup of its own. Same as Client page > WhatsApp Setup.`;
             $("waFormErr").hidden = true;
@@ -1526,7 +1575,7 @@
               const c = editingCo;
               try {
                 const j = await post("/settings/wa-setups/company", { id: c.id, product: $("waProduct").value.trim(), map_id: $("waMap").value.trim(),
-                                                                      bp_folder: $("waBp").value.trim(), drive_folder: $("waDrive").value.trim() });
+                                                                      bp_folder: $("waBp").value.trim(), drive_folder: $("waBp").value.trim(), header: getHdr() });   // ore folder = save + read
                 await load(); page(false);
                 flash(j.own ? `${c.name} WhatsApp Setup saved.` : `${c.name} now uses the TeSePr In use setup.`);
               } catch (err) { $("waFormErr").textContent = err.message; $("waFormErr").hidden = false; }
@@ -1534,7 +1583,7 @@
               return;
             }
             const body = { id: editing ? editing.id : 0, name: $("waName").value.trim(), product: $("waProduct").value.trim(),
-                           map_id: $("waMap").value.trim(), bp_folder: $("waBp").value.trim(), drive_folder: $("waDrive").value.trim() };
+                           map_id: $("waMap").value.trim(), bp_folder: $("waBp").value.trim(), drive_folder: $("waBp").value.trim(), header: getHdr() };   // ore folder = save + read
             try {
               const j = await post("/settings/wa-setups/save", body);
               await load();
@@ -1744,10 +1793,10 @@
             </tbody>
             {% endif %}
             {% endfor %}
-            <tbody><tr id="xNone" class="none-row" style="display:none"><td colspan="10" class="empty">Nothing matches your filter.</td></tr></tbody>
+            <tbody><tr id="xNone" class="none-row es-row" style="display:none"><td colspan="10"><div class="es"><div class="es-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><b>No matches</b><div>Nothing matches your filter. Try other dates or clear the filter.</div></div></td></tr></tbody>
           </table></div>
           <button type="button" class="x-more" id="xMore" hidden></button>
-          {% else %}<div class="tw"><div class="empty">Nothing yet. Upload an Excel in Web Checkin, Boarding Pass, WhatsApp or Flown.</div></div>{% endif %}
+          {% else %}<div class="tw"><div class="es"><div class="es-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><b>No records yet</b><div>Upload an Excel in Web Checkin, Boarding Pass, WhatsApp or Flown.</div></div></div>{% endif %}
         </section>
 
         {# View / Edit content for each file (opened in a pop-up) #}
@@ -2615,6 +2664,80 @@
   .pd-yes { border: 0; background: #dc2626; color: #fff; }
   .pd-yes:hover { background: #b91c1c; }
 </style>
+<script>
+  // Boarding Pass Folder dropdown (styled): My Drive folders list-la select; "Other path…" = type panna input kaattum.
+  // input = form-oda unmaiyaana value (Save adhaiye anuppum). folders empty (pazhaya backend) = input mattum.
+  (function () {
+    const OTHER = "__other__";
+    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const last = (p) => { const a = String(p).split(/[\\/]/).filter(Boolean); return a.length ? a[a.length - 1] : p; };
+    const IC = {
+      folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+      def: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+      other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+      chev: '<svg class="bpf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+      ok: '<svg class="bpf-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>' };
+    let openBox = null;
+    function close() { if (!openBox) return; openBox.classList.remove("open"); openBox.querySelector(".bpf-pop").hidden = true;
+      openBox.querySelector(".bpf-btn").setAttribute("aria-expanded", "false"); openBox = null; }
+    document.addEventListener("click", (e) => { if (openBox && !openBox.contains(e.target)) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openBox) { const b = openBox.querySelector(".bpf-btn"); close(); b.focus(); } });
+    window.bpFolderPick = function (input, folders, defPath, known) {
+      let box = input.previousElementSibling;
+      if (!box || !box.classList.contains("bpf")) {
+        box = document.createElement("div"); box.className = "bpf";
+        box.innerHTML = '<button type="button" class="bpf-btn" aria-haspopup="listbox" aria-expanded="false"></button><div class="bpf-pop" role="listbox" hidden></div>';
+        input.parentNode.insertBefore(box, input);
+        const btn = box.querySelector(".bpf-btn"), pop = box.querySelector(".bpf-pop");
+        if (input.id) { const lb = document.querySelector('label[for="' + input.id + '"]'); if (lb) { btn.id = input.id + "-pick"; lb.htmlFor = btn.id; } }
+        btn.addEventListener("click", () => {
+          if (openBox === box) return close();
+          close(); openBox = box; box.classList.add("open"); pop.hidden = false; btn.setAttribute("aria-expanded", "true");
+          const on = pop.querySelector(".bpf-item.on") || pop.querySelector(".bpf-item"); if (on) { on.scrollIntoView({ block: "nearest" }); on.focus(); }
+        });
+        pop.addEventListener("keydown", (e) => {
+          if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+          e.preventDefault(); const items = [...pop.querySelectorAll(".bpf-item")], i = items.indexOf(document.activeElement);
+          const n = items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]; if (n) n.focus();
+        });
+        pop.addEventListener("click", (e) => {
+          const it = e.target.closest(".bpf-item"); if (!it) return;
+          const v = it.dataset.v; close();
+          if (v === OTHER) { box.dataset.other = "1"; input.hidden = false; input.value = ""; paint(box, input); input.focus(); }
+          else { box.dataset.other = ""; input.hidden = true; input.value = v; paint(box, input); btn.focus(); }
+        });
+      }
+      const norm = (f) => String(f || "").trim().replace(/[\\/]+$/, "");
+      box._list = []; box._def = norm(defPath); box.dataset.other = "";
+      (folders || []).forEach((f) => { f = norm(f); if (f && !box._list.some((x) => x.toLowerCase() === f.toLowerCase())) box._list.push(f); });
+      if (!box._list.length) {   // backend folder list illa (pazhaya backend): therinja paths-ae list
+        [defPath].concat(known || []).forEach((f) => { f = String(f || "").trim();
+          if (f && !box._list.some((x) => x.toLowerCase() === f.toLowerCase())) box._list.push(f); });
+      }
+      const cur = input.value.trim();
+      if (!box._list.length) { box.hidden = true; input.hidden = false; return; }
+      if (cur && !box._list.some((f) => f.toLowerCase() === cur.toLowerCase())) box._list.push(cur);
+      box.hidden = false; input.hidden = true; paint(box, input);
+    };
+    function paint(box, input) {
+      const cur = input.value.trim().toLowerCase(), other = box.dataset.other === "1";
+      const row = (v, ic, name, sub, on, isDef) => `<button type="button" class="bpf-item${on ? " on" : ""}" role="option" aria-selected="${on}" data-v="${esc(v)}" title="${esc(sub)}">
+          <span class="bpf-ic ${ic}">${IC[ic]}</span><span class="bpf-main"><b>${esc(name)}${isDef ? '<em class="bpf-def">Default</em>' : ""}</b><small>${esc(sub)}</small></span>${IC.ok}</button>`;
+      // Default path My Drive list-laye irundhaa thaniya "Default" row illa (duplicate) - andha folder-la "Default" tag
+      const defL = (box._def || "").toLowerCase(), defIn = !!defL && box._list.some((f) => f.toLowerCase() === defL);
+      let html = defIn ? "" : row("", "def", "Default", box._def || "Built-in folder", !other && !cur);
+      html += '<div class="bpf-sep">My Drive folders</div>';
+      box._list.forEach((f) => { const isDef = f.toLowerCase() === defL;
+        html += row(f, "folder", last(f), f, !other && (f.toLowerCase() === cur || (isDef && !cur)), isDef); });
+      html += row(OTHER, "other", "Other path…", "Type a folder path", other);
+      box.querySelector(".bpf-pop").innerHTML = html;
+      const hit = box._list.find((f) => f.toLowerCase() === cur) || (!cur && defIn ? box._list.find((f) => f.toLowerCase() === defL) : null);
+      const [ic, name, sub] = other ? ["other", "Other path…", "Type the folder path below"]
+        : hit ? ["folder", last(hit), hit] : ["def", "Default", box._def || "Built-in folder"];
+      box.querySelector(".bpf-btn").innerHTML = `<span class="bpf-ic ${ic}">${IC[ic]}</span><span class="bpf-main"><b>${esc(name)}</b><small>${esc(sub)}</small></span>${IC.chev}`;
+    }
+  })();
+</script>
 <script>
   // Delete buttons: "Delete permanently?" -> Yes = delete for good, No = nothing happens
   // (function-kulla: page thirumba draw aagumbodhu indha script thirumba odum - top-level "let" irundhaa 2nd time error aagi Yes velai seyyaadhu)

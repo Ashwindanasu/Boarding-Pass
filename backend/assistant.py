@@ -46,7 +46,7 @@ BOARDING PASS tab (download boarding pass PDFs)
 - Click Start Auto Download and keep Chrome open.
 - Statuses: Queued, Opening booking, Downloading, Saved, Already Downloaded,
   Not Available Boarding Pass (check-in not done yet), Failed (reason shown under it).
-- PDFs are saved to Google Drive: My Drive\\Boarding Pass. File name: <Full Name>_<PNR>_<From airport>.pdf
+- PDFs are saved to Google Drive: My Drive\\IndiGo Boarding Pass. File name: <Full Name>_<PNR>_<From airport>.pdf
 - Uploading the same Excel again only downloads what is missing.
 - PNR must be 6 letters or digits. Last name is required.
 - Runs 2 Chromes at a time. A failed booking is tried 3 times.
@@ -113,11 +113,11 @@ FAQ = [
     (("sector", "blr", "route"),
      "Sector is airport codes like BLR-HYD. BLR alone means the trip from BLR. Leave empty for all trips."),
     (("boarding pass", "download", "bp", "pdf"),
-     "1. Open Boarding Pass tab.\n2. Upload Excel (PNR, Last Name) or use Single Upload.\n3. Click Start Auto Download.\nPDFs go to My Drive\\Boarding Pass."),
+     "1. Open Boarding Pass tab.\n2. Upload Excel (PNR, Last Name) or use Single Upload.\n3. Click Start Auto Download.\nPDFs go to My Drive\\IndiGo Boarding Pass."),
     (("not available",),
      "Not Available means IndiGo has no boarding pass yet. Usually web check-in is not done. Do check-in first."),
     (("where", "saved", "folder", "drive", "file name"),
-     "PDFs are saved in Google Drive: My Drive\\Boarding Pass.\nName: Full Name_PNR_From.pdf"),
+     "PDFs are saved in Google Drive: My Drive\\IndiGo Boarding Pass.\nName: Full Name_PNR_From.pdf"),
     (("excel", "sample", "column", "format", "template"),
      "Click \"Download sample Excel\" on the tab. Fill the same columns and upload it."),
     (("whatsapp", "send message", "waas"),

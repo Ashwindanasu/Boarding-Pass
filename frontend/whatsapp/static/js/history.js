@@ -1,3 +1,4 @@
+/* esHtml / esRow (empty state): auto_mode.js-la irukku (adhu indha file-ku munnaadi load aagum) */
 let allHistory = [];
 let shownRows = [];                 // rows after the time filter + search (what the Excel export contains)
 let range = { from: null, to: null, label: "All", quick: "all" };
@@ -262,7 +263,7 @@ function applyFilters() {
 function render(rows) {
   const body = $("history-body");
   if (!rows.length) {
-    body.innerHTML = '<tr class="empty-row"><td colspan="9">No history found for this time range.</td></tr>';
+    body.innerHTML = esRow(9, "clock", "No history yet", "WhatsApp messages sent in this time range will show here.");
     return;
   }
   body.innerHTML = rows.map((r) => {

@@ -1614,3 +1614,58 @@ dialog#popBox:has(form.ed.one) { width: min(680px, calc(100vw - 32px)); }
   .ed-pax { padding: 12px; }
   .ed-foot { flex-wrap: wrap; } .ed-foot .btn { flex: 1 1 140px; min-height: 44px; }
 }
+
+/* Boarding Pass Folder dropdown (WhatsApp Setup + Client page > WhatsApp Setup) - Records "All files" picker style */
+.bpf { position: relative; }
+.bpf[hidden] { display: none; }
+.bpf-btn { display: flex; align-items: center; gap: 11px; width: 100%; margin: 0; padding: 7px 14px 7px 8px; border-radius: 11px;
+  border: 1px solid var(--line-strong); background: var(--card, #fff); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: .2s; }
+.bpf-btn:hover { border-color: rgba(var(--b1rgb, 59, 111, 182), .45); }
+.bpf-btn:focus-visible, .bpf.open .bpf-btn { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--b1rgb, 59, 111, 182), .12); }
+.bpf-chev { width: 17px; height: 17px; flex: none; color: var(--muted); transition: transform .2s; }
+.bpf.open .bpf-chev { transform: rotate(180deg); }
+.bpf-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+.bpf-ic svg { width: 17px; height: 17px; }
+.bpf-ic.folder { background: rgba(217, 119, 6, .14); color: #d97706; }
+.bpf-ic.def { background: var(--accent-soft); color: var(--accent); }
+.bpf-ic.other { background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+.bpf-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bpf-main b { font-size: .88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bpf-main small { font-size: .72rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: none; letter-spacing: 0; }
+.bpf-pop { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 40; max-height: 330px; overflow-y: auto; padding: 8px;
+  background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 44px rgba(15, 23, 42, .16); overscroll-behavior: contain;
+  animation: bpf-in .16s ease-out; }
+.bpf-pop[hidden] { display: none; }
+@keyframes bpf-in { from { opacity: 0; transform: translateY(-4px); } }
+.bpf-sep { padding: 10px 10px 6px; font: 800 .66rem var(--font); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.bpf-item { display: flex; align-items: center; gap: 11px; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 11px;
+  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.bpf-item:hover, .bpf-item:focus-visible { background: var(--soft); outline: none; }
+.bpf-item:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.bpf-item.on { background: var(--accent-soft); }
+.bpf-item.on b { color: var(--accent); }
+.bpf-ok { width: 17px; height: 17px; flex: none; color: var(--accent); visibility: hidden; }
+.bpf-item.on .bpf-ok { visibility: visible; }
+.bpf + input { margin-top: 8px !important; }
+@media (max-width: 600px) { .bpf-pop { max-height: 55vh; } .bpf-item { min-height: 50px; } }
+.bpf-def { margin-left: 8px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 800 .62rem var(--font);
+  font-style: normal; letter-spacing: .05em; text-transform: uppercase; vertical-align: 1px; }
+
+/* WhatsApp Setup > Header dropdown (uses .bpf dropdown style) */
+.wa-hdr label small { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.bpf-ic.h-pdf { background: rgba(229, 57, 53, .12); color: #e53935; }
+.bpf-ic.h-none { background: rgba(22, 163, 74, .13); color: #16a34a; }
+.bpf-ic.h-auto { background: var(--accent-soft); color: var(--accent); }
+
+/* Dropdowns (Header + Boarding Pass Folder) - polish */
+.bpf-btn { min-height: 56px; padding: 8px 10px 8px 8px; border-radius: 13px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.bpf-btn:hover { background: var(--soft); }
+.bpf-btn .bpf-chev { width: 30px; height: 30px; padding: 7px; box-sizing: border-box; border-radius: 9px; background: var(--soft); transition: transform .2s, background .2s, color .2s; }
+.bpf.open .bpf-btn .bpf-chev { background: var(--accent); color: #fff; }
+.bpf-ic { width: 38px; height: 38px; border-radius: 11px; }
+.bpf-ic svg { width: 18px; height: 18px; }
+.bpf-pop { padding: 6px; border-radius: 16px; box-shadow: 0 22px 50px rgba(15, 23, 42, .18), 0 2px 6px rgba(15, 23, 42, .06); }
+.bpf-item { gap: 12px; padding: 9px 10px; border: 1px solid transparent; border-radius: 12px; margin-top: 2px; transition: background .15s, border-color .15s; }
+.bpf-item.on { border-color: rgba(var(--b1rgb, 59, 111, 182), .3); }
+.bpf-ok { width: 22px; height: 22px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: var(--accent); color: #fff; }
+.bpf-sep { padding: 8px 10px 4px; }

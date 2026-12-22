@@ -1009,7 +1009,7 @@ def _all_job():
     rows = []
     for i in reversed(list(JOB_ORDER)):
         j = _my_job(i)
-        if not j:
+        if not j or j.get("hidden"):   # Clear (X) panna file "All files" display-la illa; dropdown-la irukkum
             continue
         for r in j["rows"]:
             rows.append({**r, "no": len(rows) + 1, "orig_no": r["no"], "job_id": i, "job_state": j["state"],
@@ -1043,7 +1043,7 @@ def busy():
 @app.get("/jobs")
 def jobs():
     out = [{"id": j["id"], "kind": j["kind"], "source": j["source"], "created": j["created"],
-            "state": j["state"], "count": len(j["rows"]), "start_at": j.get("start_at")}
+            "state": j["state"], "count": len(j["rows"]), "start_at": j.get("start_at"), "hidden": bool(j.get("hidden"))}
            for j in (JOBS[i] for i in reversed(JOB_ORDER)) if _my_job(j["id"])]
     auto = _auto_job()
     if auto is not None:  # Automatic checks eppovume list-la (kadaisi-la)
@@ -1074,14 +1074,14 @@ def records_retry():
 
 @app.post("/jobs/clear")
 def clear_finished():
-    """Clear finished: mudinja (Done / Stopped) uploads-ai list-la irundhu remove (Master Excel / Records-la irukkum).
+    """Clear finished (X): mudinja (Done / Stopped) uploads "All files" display-la irundhu mattum maraiyum (hidden).
+    "All files" dropdown-la day-wise apdiye irukkum (Single Upload-um) - choose panna results theriyum.
     Odittu irukkuradhu, Automatic checks clear aagaadhu."""
-    gone = [i for i in JOB_ORDER if i in JOBS and _my_job(i)
+    gone = [i for i in JOB_ORDER if i in JOBS and _my_job(i) and not JOBS[i].get("hidden")
             and JOBS[i]["state"] in ("DONE", "STOPPED") and not JOBS[i].get("busy")]
     for i in gone:
-        JOBS.pop(i, None)
+        JOBS[i]["hidden"] = True
         JOB_DRIVERS.pop(i, None)
-    JOB_ORDER[:] = [i for i in JOB_ORDER if i in JOBS]
     _save_jobs()
     n = len(gone)
     return jsonify(ok=True, count=n, message=f"Cleared {n} finished file{'s' if n != 1 else ''}" if n
@@ -1152,6 +1152,7 @@ def retry_job(job_id):
     job["run"] = job.get("run", 0) + 1
     job["start_at"] = None   # Retry = udane check
     job["state"] = "QUEUED"
+    job.pop("hidden", None)   # Clear panna file-ai Retry panna thirumba "All files" display-la varum
     job["log"].append(f"{datetime.now():%H:%M:%S}  Retry: checking {len(rows)} row(s) again...")
     threading.Thread(target=run_job, args=(job_id,), daemon=True).start()
     return jsonify(ok=True, count=len(rows), message=f"Retry started for {len(rows)} row(s)")
@@ -2053,6 +2054,52 @@ except Exception as _e:  # noqa: BLE001
 
 AUTO_FLOWN_TICK_SECONDS = 60
 
+_REC_STATUS = {"FLOWN": "FLOWN", "UNFLOWN": "UN-FLOWN", "UN-FLOWN": "UN-FLOWN", "MIXED": "PARTIAL", "FAILED": "ERROR"}
+
+
+def _recover_from_records():
+    """Records-la irukka Flown files (fl<job id>), "All files" list-la illana -> thirumba kondu vaa (hidden, Done).
+    Pazhaya Clear (X) delete panna files-um dropdown-la day-wise varum."""
+    if automation is None:
+        return
+    try:
+        files = automation.run("SELECT FileId, FileName, CompanyId, BatchId, UploadedAt FROM settings_records_files "
+                               "WHERE Kind='flown' AND BatchId LIKE 'fl%' ORDER BY UploadedAt", (), fetch=True) or []
+        added = 0
+        for f in files:
+            jid = str(f["BatchId"])[2:]
+            if not jid or jid in JOBS:
+                continue
+            pax = automation.run(
+                "SELECT p.RowNo, p.PNR, p.FirstName, p.LastName, p.Sector, s.FlownStatus, s.FlownRemark, s.FlownAt "
+                "FROM settings_records_passengers p LEFT JOIN settings_records_status s ON s.PNR=p.PNR "
+                "AND s.FirstName=p.FirstName AND s.LastName=p.LastName WHERE p.FileId=? ORDER BY p.RowNo",
+                (f["FileId"],), fetch=True) or []
+            rows = []
+            for i, p in enumerate(pax, start=1):
+                st, remark = str(p.get("FlownStatus") or "").upper(), str(p.get("FlownRemark") or "")
+                status = _REC_STATUS.get(st) or (remark.split(":", 1)[1].strip().upper()
+                                                 if remark.lower().startswith("indigo shows:") else "NOT CHECKED")
+                rows.append({"no": i, "excel_row": p.get("RowNo") or i, "pnr": p["PNR"], "last_name": p["LastName"],
+                             "first_name": p.get("FirstName") or "", "full_name": "", "sector": p.get("Sector") or "",
+                             "status": status or "NOT CHECKED", "pnr_status": status, "pax_name": "", "checked_with": "",
+                             "legs": [], "passengers": [], "pax_count": "", "details": "", "error": remark,
+                             "checked_at": str(p["FlownAt"]) if p.get("FlownAt") else ""})
+            name = str(f["FileName"] or "")
+            single = name.startswith("Single Check")
+            JOBS[jid] = {"start_at": None, "id": jid, "kind": "single" if single else "bulk",
+                         "company": (f.get("CompanyId") or _company.ORG), "parallel": 1,
+                         "source": "Single check" if single else name, "info": "", "created": str(f["UploadedAt"]),
+                         "state": "DONE", "log": [], "issues": [], "rows": rows, "hidden": True, "busy": False}
+            JOB_ORDER.append(jid)
+            added += 1
+        if added:   # created time order-la (pazhaiyadhu mudhalla)
+            JOB_ORDER[:] = sorted((i for i in JOB_ORDER if i in JOBS), key=lambda i: str(JOBS[i].get("created") or ""))
+            _save_jobs()
+            print(f"[jobs] {added} file(s) brought back from Records")
+    except Exception as e:  # noqa: BLE001
+        print(f"[jobs] Records recovery skipped ({e})")
+
 
 def _passenger_status(res, last_name, passenger):
     """Site kudutha passengers-la indha passenger-oda status (illana booking status)."""
@@ -2169,6 +2216,7 @@ if __name__ == "__main__":
     # BP project-la ellaa app-um onna odum: Boarding Pass 5000, WhatsApp 5050, Flown 5100
     PORT = int(os.environ.get("FLOWN_PORT", "5100"))
     _load_jobs()   # munnaadi upload panna files (restart aanaalum Results list-la irukkum)
+    _recover_from_records()   # Records-la irundhu missing files (pazhaya Clear) dropdown-kku
     threading.Thread(target=_save_loop, daemon=True, name="jobs-save").start()
     if automation is not None:
         threading.Thread(target=_auto_flown_loop, daemon=True, name="auto-flown").start()

@@ -1000,7 +1000,7 @@ const jobPick = AshFilePick($("#jobPick"), { all: "All files", align: "right", t
 
 // Clear finished: Done / Stopped files list-la irundhu poidum (Web Checkin page maadhiri)
 $("#clearBtn").onclick = async () => {
-  if (!(await askStop("Finished files (Done / Stopped) will be removed from this list. Their results stay in Records.", "Do you want to clear?", {ok: "Confirm", cancel: "Cancel", icon: "x"}))) return;   // Cancel = onnum maaradhu
+  if (!(await askStop("Finished files (Done / Stopped) will be removed from this display only. They stay in the All files list (day by day) and in Records.", "Do you want to clear?", {ok: "Confirm", cancel: "Cancel", icon: "x"}))) return;   // Cancel = onnum maaradhu
   const b = $("#clearBtn"); b.disabled = true;
   try {
     const r = await fetch("/jobs/clear", {method: "POST"});
@@ -1009,8 +1009,7 @@ $("#clearBtn").onclick = async () => {
     popup(j.message || "Cleared", j.count ? "ok" : "warn");
     if (j.count) {
       clearInterval(timer); current = null;
-      const jobs = await (await fetch("/jobs")).json();
-      if (jobs.length) loadJobs(); else location.reload();   // list kaali -> page fresh
+      select("all");   // display fresh; clear aana files "All files" dropdown-la day-wise irukkum
     }
   } catch (e) { popup(e.message || "Server not reachable.", "err"); }
   finally { loadJobs(); }   // X enable / disable list-ai paarthu
@@ -1044,7 +1043,7 @@ async function loadJobs(){
     fetch("/auto/status").then(r => r.ok ? r.json() : null).catch(() => null)]);
   if (current === "auto") current = null;
   if (auto) afRows = auto.rows || [];
-  $("#clearBtn").disabled = !jobs.some(j => j.state === "DONE" || j.state === "STOPPED");   // clear panna onnum illana X off
+  $("#clearBtn").disabled = !jobs.some(j => !j.hidden && (j.state === "DONE" || j.state === "STOPPED"));   // clear panna onnum illana X off (clear aanadhu dropdown-la mattum)
   const STATE = { DONE: "Done", RUNNING: "Running", QUEUED: "Waiting", STOPPED: "Stopped", ERROR: "Error" };
   jobPick.set(jobs.map(j => j.id === "auto"
       ? { v: "auto", top: true, kind: "auto", name: "Automatic checks", sub: `After departure · ${j.count} passenger${j.count === 1 ? "" : "s"}` }

@@ -178,6 +178,23 @@ def after_save(path):
     return path
 
 
+def ensure_on_server(path):
+    """Already-downloaded PDF: SERVER on and the server does not have it -> upload (background)."""
+    if not server_on() or not path or not os.path.isfile(path):
+        return
+
+    def _job():
+        try:
+            import requests
+            link = server_link(path)
+            if link and requests.head(link, timeout=15).status_code == 200:
+                return
+        except Exception:
+            pass
+        upload(path)
+    threading.Thread(target=_job, daemon=True).start()
+
+
 # ---------------------------------------------------------------- WhatsApp send (port 5050)
 def send_url(path, file_name=""):
     """Link WhatsApp uses to download the PDF: the server link when SERVER is on

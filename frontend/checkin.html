@@ -2216,6 +2216,8 @@ $("singleForm").addEventListener("submit", (ev) => {
   const inp = document.getElementById("nationality"), pop = document.getElementById("natPop");
   if (!inp || !pop) return;
   const box = inp.closest(".natbox");
+  // Card-la transform/animation irundhaa position:fixed thappaa (keezha) pogum -> list-ah body-kku nagarthuvom
+  document.body.appendChild(pop);
   const ALL = JSON.parse(pop.dataset.list || "[]"), DEMO = JSON.parse(pop.dataset.demo || "{}");
   let items = [], hi = -1;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

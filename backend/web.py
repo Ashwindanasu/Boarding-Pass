@@ -707,6 +707,20 @@ def already_downloaded(pnr: str, sector: str = "", include_missing: bool = False
     return out
 
 
+_already_downloaded_folder = already_downloaded
+
+
+def already_downloaded(pnr: str, sector: str = "", include_missing: bool = False) -> list:
+    """Same as above, but first .env GOOGLE_DRIVE / SERVER-ah check pannum (bp_storage.py):
+    GOOGLE_DRIVE=True -> Google Drive folder-la irukkaa nu paakkum (illana download aagum).
+    SERVER on -> already irukkura PDF server-la illana server-ku upload aagum."""
+    bp.refresh_save_dir()
+    out = _already_downloaded_folder(pnr, sector, include_missing)
+    for p in out:
+        bp.bp_storage.ensure_on_server(p)
+    return out
+
+
 def _incomplete_source(data: bytes, kind: str) -> str:
     """Upload aana Excel, Incomplete folder-la irukkura oru file-ae-vaa (adhe content)?
     Aamaa-na andha file path (run mudinja apram adhu delete aagi, meedhi incomplete rows mattum

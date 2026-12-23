@@ -88,6 +88,9 @@ def _default_save_dir() -> str:
 
 
 SAVE_DIR = _default_save_dir()
+# .env GOOGLE_DRIVE / SERVER (bp_storage.py): GOOGLE_DRIVE=False -> PDFs saved on this PC (not Drive) + server
+import bp_storage  # noqa: E402
+SAVE_DIR = bp_storage.bp_save_dir(SAVE_DIR)
 MAX_ATTEMPTS = 3
 BOARDING_PASS_CLICK_DELAY = 10  # Boarding Pass button click pannradhukku munnaadi wait (seconds)
 
@@ -547,6 +550,14 @@ def save_with_name(path: str, name: tuple | None, pnr: str, sector_from: str = "
     shutil.move(path, target)  # vera drive-ku move panna os.replace work aagaadhu
     print(f"  Boarding pass saved: {target}")
     return target
+
+
+_save_with_name_drive = save_with_name
+
+
+def save_with_name(path: str, name: tuple | None, pnr: str, sector_from: str = "") -> str:
+    """Same as above + .env SERVER on -> the saved PDF is also uploaded to the server (bp_storage.py)."""
+    return bp_storage.after_save(_save_with_name_drive(path, name, pnr, sector_from))
 
 
 FLIGHT_RE = re.compile(r"\b6E[\s-]*(\d{2,4})\b")

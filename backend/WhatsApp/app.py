@@ -32,6 +32,7 @@ from whatsapp_client import send_whatsapp_message, check_pdf_url, header_type
 from gdrive_sync import sync_from_drive
 import tunnel
 from urllib.parse import quote
+import bp_storage as _bp_storage   # backend/bp_storage.py: .env GOOGLE_DRIVE / SERVER
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = config.SECRET_KEY
@@ -197,6 +198,9 @@ def sync_boarding_pass_folder():
     for gdrive_folder in config.get_gdrive_local_folders() + _co_folders():
         if gdrive_folder not in folders:
             folders.append(gdrive_folder)
+    # .env GOOGLE_DRIVE=False -> boarding passes are kept in backend/downloads/Server Boarding Pass
+    if _bp_storage.LOCAL_DIR not in folders:
+        folders.append(_bp_storage.LOCAL_DIR)
 
     added = 0
     for folder in folders:
@@ -530,6 +534,7 @@ def api_boardingpass_upload():
             own_folder = config.BOARDING_PASS_FOLDER
         save_path = os.path.join(own_folder, filename)
         f.save(save_path)
+        save_path = _bp_storage.after_save(save_path)   # .env GOOGLE_DRIVE / SERVER (backend/bp_storage.py)
 
         db.execute(
             "INSERT INTO whatsappsender_pdfs (FileName, FilePath, SPNR, Last5Digits, IsSent) "
@@ -1459,6 +1464,9 @@ def _send_records(record_ids, content):
             header_url = f"{config.BASE_MEDIA_URL.rstrip('/')}/{quote(pdf_name)}"
         else:
             header_url = None
+        # .env SERVER on -> WhatsApp downloads the PDF from the server's https link (uploaded first if needed)
+        if not no_header:
+            header_url = _bp_storage.send_url(rec.get("DocFilePath"), pdf_name) or header_url
 
         pdf_error = None
         if no_header:
